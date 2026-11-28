@@ -109,7 +109,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
       b.breakChannel = (u, why) => { if (u && u.channel) tally.singularityBroken = (tally.singularityBroken || 0) + 1; return k(u, why); }; }
     const waitIdle = async () => { const t = Date.now(); while ((b.busy || b.inCinematic) && Date.now() - t < 6000) await sleep(5); };
     const alive = (s) => b.units.filter((u) => u.alive && u.side === s);
-    const t0 = Date.now(); let lastSig = '', lastChange = Date.now(), stuck = false;
+    const t0 = Date.now(); let lastSig = '', lastChange = Date.now(), lastGame = b.time.now, stuck = false, slowSaid = false;
     while (!b.battleOver && Date.now() - t0 < 400000) {
       const u = b.activeUnit;
       const sig = u.label + b.turnCount + b.busy + b.mode + b.inCinematic;
@@ -123,9 +123,13 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
           if (h === 3 && u.row >= 3 && u.row <= 7) tally[side + 'Tower'] = (tally[side + 'Tower'] || 0) + 1;
           if (u.range > 1) tally[side + 'RangedH' + h] = (tally[side + 'RangedH' + h] || 0) + 1;
         }
-        lastSig = sig; lastChange = Date.now();
+        lastSig = sig; lastChange = Date.now(); lastGame = b.time.now; slowSaid = false;
       }
-      if (Date.now() - lastChange > 7000) { stuck = true; console.log('STUCK', u.label, 'busy', b.busy, 'mode', b.mode, 'cine', b.inCinematic, 'acted', u.hasActed, 'steps', b.stepsLeft(u), 'pinned', St.isPinned(u), 'endWait', b.endTurnWaiting, 'knock', Math.round((b.knockUntil || 0) - b.time.now), 'zone', !!u.zone, 'reach', b.reachableKeys && b.reachableKeys.size, '| last:', (b.__trail || []).slice(-10).join(' > ')); break; }
+      // 1.129: 7 real seconds with no change is only STUCK if the battle's clock ran too. When the machine pauses (8 battles
+      // fill this Mac's memory) every frame stops with it: that is SLOW, and the battle goes on when the machine does.
+      if (Date.now() - lastChange > 7000 && b.time.now - lastGame < 7000 && Date.now() - lastChange < 120000) {
+        if (!slowSaid) { slowSaid = true; tally.slow = (tally.slow || 0) + 1; console.log('SLOW machine: ' + Math.round((Date.now() - lastChange) / 1000) + ' s real, the battle clock ran ' + Math.round(b.time.now - lastGame) + ' ms (not counted as stuck)'); }
+      } else if (Date.now() - lastChange > 7000) { stuck = true; console.log('STUCK', u.label, 'busy', b.busy, 'mode', b.mode, 'cine', b.inCinematic, 'acted', u.hasActed, 'steps', b.stepsLeft(u), 'pinned', St.isPinned(u), 'endWait', b.endTurnWaiting, 'knock', Math.round((b.knockUntil || 0) - b.time.now), 'zone', !!u.zone, 'reach', b.reachableKeys && b.reachableKeys.size, '| last:', (b.__trail || []).slice(-10).join(' > ')); { const C = b.time; const ev = (C._active || []).concat(C._pendingInsertion || []).map((e) => Math.round(e.elapsed) + '/' + Math.round(e.delay) + (e.paused ? 'P' : '') + (e.repeatCount ? 'R' : '') + ':' + String(e.callback).replace(/\s+/g, ' ').slice(0, 70)); console.log('CLOCK now', Math.round(C.now), 'scale', C.timeScale, 'paused', C.paused, 'frame', w.__game.loop.frame, 'events', ev.length, '\n  ' + ev.slice(0, 40).join('\n  ')); setTimeout(() => console.log('CLOCK+3s now', Math.round(b.time.now), 'frame', w.__game.loop.frame, 'busy', b.busy, 'turn', b.turnCount), 3000); await sleep(3200); } break; }
       if (u.side === 'hero' && !b.aiBoth && !b.busy && !b.inCinematic) {
         // every figure must be standing on the middle of its tile (roadmap 13.47): checked twice,
         // a moment apart, so a body still settling is not counted
@@ -221,6 +225,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
     const r = allTexts(b).includes('Victory') ? 'Victory' : allTexts(b).includes('Defeat') ? 'Defeat' : !alive('enemy').length ? 'Victory' : !alive('hero').length ? 'Defeat' : 'NONE';
     if (tally[r] !== undefined) tally[r]++;
     turnsList.push(b.turnCount);
+    if (b.stall) { tally.longestBusy = Math.max(tally.longestBusy || 0, b.stall.longestBusy); tally.longestAiIdle = Math.max(tally.longestAiIdle || 0, b.stall.longestAiIdle); if (b.stall.recovered) tally.netRescues = (tally.netRescues || 0) + b.stall.recovered; } // the freeze safety net (1.129)
     console.log(`battle ${n}: ${r} after ${b.turnCount} turns (${b.__bal.rounds.toFixed(1)} rounds) | fell ${b.__bal.deaths.join(' ')} | healed ${b.__bal.heal} | misses ${b.__bal.miss} | spent ${JSON.stringify(b.__bal.spent || {})} | damage dealt ${JSON.stringify(b.__dmg)} | attacks ${JSON.stringify(b.__acts)} | hp left ${b.units.map(u => u.label + ':' + (u.alive ? u.hp : 'x')).join(' ')}`);
     // sanity: no leftover engagement with a fallen unit
     if (b.units.some((u) => u.engagedWith && (!u.alive || !u.engagedWith.alive))) console.log('  WARNING: engaged with a fallen unit');

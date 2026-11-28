@@ -129,6 +129,15 @@ const TARGET_MODES = ['attack', 'engage', 'spellTarget', 'huskTile', 'approach',
 // settles; any turn ends this long after the fall if no new turn has started (the safety net).
 const DEAD_TURN_SETTLE_MS = 600;
 const DEAD_TURN_NET_MS = 5000;
+// The freeze safety net for ANY turn (1.129): it counts on the battle's own clock (so a slow phone, a hit-stop or the
+// slow motion stretch it exactly as they stretch the animations), every STALL_TICK_MS.
+//   - busy (or a cut-in) for STALL_BUSY_MS without a break: the action is let go (see recoverStall)
+//   - an AI turn (enemy, or both sides in test mode) standing idle for STALL_AI_IDLE_MS: it ends
+// The longest real action seen in 24 bot battles (28 Nov, kings and the 4 v 4) was busy 10.25 s and an AI turn idle
+// 2.25 s, so these limits (about twice that) never cut a real one short.
+const STALL_TICK_MS = 250;
+const STALL_BUSY_MS = 20000;
+const STALL_AI_IDLE_MS = 6000;
 
 const BAR_WIDTH = 48;    // width of a unit's health bar, in pixels
 const UNIT_RADIUS = 22;  // size of a unit's circle
@@ -941,6 +950,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const o of [veil, ...sheetRows]) if (o.input) o.input.enabled = false;
     this.ui(sheet);
     fxWatchFrameRate(this);
+    this.watchStalls(); // the freeze safety net for any turn (1.129)
     if (typeof window !== "undefined") window.__setFxMode = setFxMode; // (browser checks switch Full and Light: dev/browser/summon_fps.cjs)
     const rx = muteX - r * 2 - S(16);
     if (isPhone(this)) {
@@ -4628,11 +4638,11 @@ export default class BattleScene extends Phaser.Scene {
     this.watchingDead = unit;
     const turn = this.turnCount;
     const player = unit.side === 'hero' && !this.aiBoth;
-    const started = this.time.now;
+    let waited = 0; // counted on the battle's clock, 200 at a look (1.129: a slow phone stretches it as it stretches the fall)
     const look = () => {
       if (this.battleOver || this.turnCount !== turn || this.activeUnit !== unit) { this.watchingDead = null; return; }
       const idle = !this.busy && !this.inCinematic && !((this.knockUntil || 0) > this.time.now);
-      const waited = this.time.now - started;
+      waited += 200;
       if ((player && idle && waited >= DEAD_TURN_SETTLE_MS) || waited >= DEAD_TURN_NET_MS) {
         this.watchingDead = null;
         this.busy = false;
@@ -4645,6 +4655,56 @@ export default class BattleScene extends Phaser.Scene {
       this.time.delayedCall(200, look);
     };
     this.time.delayedCall(200, look);
+  }
+
+  // ---------- The freeze safety net for any turn (1.129) ----------
+  // 28 Nov: bot battles 8 at a time reported turns "stuck" after a Verse cast. The cause was the test machine, not the
+  // game: 8 battles fill this Mac's memory, every process stopped at the same second, and the bot's watch (real
+  // seconds) saw 7 seconds pass with the cast half done. The cast finishes on the battle's own clock, which a paused
+  // or slow machine slows the same way (Phaser counts a frame slower than 200 ms as a normal one). Still, nothing
+  // guarded a turn that stops after a cast; only one whose fighter fell (watchDeadTurn). This does, for every turn.
+  // Counted in ticks of the battle's own clock, so it never cuts short an action that is only slow.
+  watchStalls() {
+    if (this.stallTimer) this.stallTimer.remove(false); // (started again: one watch, never two)
+    this.stall = this.stall || { key: null, busyMs: 0, idleMs: 0, longestBusy: 0, longestAiIdle: 0, recovered: 0 };
+    this.stallTimer = this.time.addEvent({ delay: STALL_TICK_MS, loop: true, callback: () => this.stallTick() });
+  }
+
+  stallTick() {
+    const unit = this.activeUnit;
+    if (this.battleOver || !unit) return;
+    const st = this.stall;
+    const key = this.turnCount + ':' + unit.id;
+    if (key !== st.key) { st.key = key; st.busyMs = 0; st.idleMs = 0; } // a new turn: start counting again
+    const ai = unit.side === 'enemy' || !!this.aiBoth;
+    const held = this.busy || this.inCinematic;
+    // a push still flying or a turn already waiting to end is not a stall (endTurn waits for it by itself)
+    const waiting = this.endTurnWaiting || (this.knockUntil || 0) > this.time.now || !!this.watchingDead;
+    st.busyMs = held ? st.busyMs + STALL_TICK_MS : 0;
+    st.idleMs = ai && this.aiRanTurn === key && !held && !waiting ? st.idleMs + STALL_TICK_MS : 0;
+    st.longestBusy = Math.max(st.longestBusy, st.busyMs); // (bot battles print these: the longest seen)
+    st.longestAiIdle = Math.max(st.longestAiIdle, st.idleMs);
+    if (st.busyMs >= (this.stallBusyMs || STALL_BUSY_MS)) this.recoverStall('busy for ' + st.busyMs + ' ms');
+    else if (st.idleMs >= (this.stallIdleMs || STALL_AI_IDLE_MS)) this.recoverStall('an AI turn idle for ' + st.idleMs + ' ms');
+  }
+
+  // A turn has stopped: let go of the action and carry on. An AI turn, a fallen fighter, or a hero with nothing left
+  // to do ends its turn; a hero who can still walk or act gets the menu back (nothing the player chose is lost).
+  recoverStall(why) {
+    const unit = this.activeUnit;
+    this.stall.recovered++;
+    this.stall.busyMs = 0; this.stall.idleMs = 0;
+    console.warn('Fabien: turn ' + this.turnCount + ' of ' + (unit.label || unit.id) + ' stopped (' + why + '); the safety net carries on (1.129)');
+    this.busy = false;
+    if (this.inCinematic) this.endCinematic();
+    this.cancelMode();
+    if (unit.alive) this.backToStance(unit);
+    const outcome = this.checkBattleEnd();
+    if (outcome) { this.battleOver = true; this.showResult(outcome); return; }
+    const ai = unit.side === 'enemy' || !!this.aiBoth;
+    if (ai || !unit.alive || (unit.hasActed && this.stepsLeft(unit) <= 0)) { this.endTurn(); return; }
+    this.refreshButtons();
+    this.refreshStatus();
   }
 
   // ---------- Attack animation ----------
@@ -5832,6 +5892,7 @@ export default class BattleScene extends Phaser.Scene {
 
   runEnemyTurn() {
     const unit = this.activeUnit;
+    this.aiRanTurn = this.turnCount + ':' + (unit && unit.id); // (the safety net watches an AI turn only once its AI has started, 1.129)
 
     // Locked in an engagement: press the fight, or try to get away if losing
     if (unit.engagedWith) {

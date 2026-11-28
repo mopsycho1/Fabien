@@ -696,7 +696,7 @@ export function fxWatchFrameRate(scene) {
       const fps = scene.game.loop.actualFps;
       if (document.hidden || !fps || fps >= 40) { fxState.lowSince = 0; return; }
       fxState.lowSince = fxState.lowSince || scene.time.now;
-      if (scene.time.now - fxState.lowSince >= 3000 && fxState.mode === 'full') setFxMode('light', { auto: true }); scene.events.emit('fxmode');
+      if (scene.time.now - fxState.lowSince >= 3000 && fxState.mode === 'full') { setFxMode('light', { auto: true }); scene.events.emit('fxmode'); } // (once, not every half second, 1.129)
     },
   });
 }

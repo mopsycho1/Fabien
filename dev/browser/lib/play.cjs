@@ -32,6 +32,7 @@ exports.openBattle = async function openBattle(view, opts = {}) {
   if (opts.water) await page.addInitScript((style) => { window.__waterStyle = style; }, opts.water); // 'drawn' or 'blender' (roadmap 1.48)
   const errors = [];
   page.on('pageerror', (e) => errors.push((e.stack || e.message).split('\n').slice(0, 4).join(' | ')));
+  page.on('console', (m) => { if (m.text().includes('safety net carries on')) errors.push('freeze safety net: ' + m.text()); }); // a turn that stopped (1.129) is a failure too
   // GAME_URL plays another build, for example the live site (https://mopsycho1.github.io/Fabien/)
   const url = process.env.GAME_URL || 'http://localhost:' + (process.env.PORT || 4173) + '/';
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
