@@ -102,6 +102,11 @@ const EFFECTS = {
   tayo_punch: MOVES.tayo_punch,
   archer_shot: MOVES.archer_shot,
   clash: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [4, 7], js: 'b.performEngage(who, foe, done);' },
+  // Phase 20 (Clash 2.0): run with LOOKS=clash2 for the new clash, without for the old one (before and after)
+  clash_beats: { who: 'h1', at: [3, 7], foe: 'e1', foeAt: [4, 7], js: "b.performEngage(who, foe, () => { const answers = ['press', 'guard', 'press']; const go = (list) => { if (!list.length || who.engagedWith !== foe) return setTimeout(done, 1200); b.activeUnit = who; who.hasActed = false; b.busy = true; b.duelBeat(who, list[0], foe, answers[list.length - 1], false, false, () => { b.busy = false; setTimeout(() => go(list.slice(1)), 1300); }); }; setTimeout(() => go(['guard', 'slip', 'press']), 1400); });" },
+  clash_gif: { who: 'h2', at: [3, 7], foe: 'e2', foeAt: [4, 7], js: "b.performEngage(who, foe, () => { const answers = ['press', 'guard', 'press']; const go = (list) => { if (!list.length || who.engagedWith !== foe) return setTimeout(done, 1200); b.activeUnit = who; who.hasActed = false; b.busy = true; b.duelBeat(who, list[0], foe, answers[list.length - 1], false, false, () => { b.busy = false; setTimeout(() => go(list.slice(1)), 1300); }); }; setTimeout(() => go(['guard', 'slip', 'press']), 1400); });" },
+  clash_finisher: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [4, 7], js: "b.performEngage(who, foe, () => { if (who.engagedWith !== foe) return setTimeout(done, 800); const e = who.engagement; e.track = e.first === who ? 2 : -2; setTimeout(() => { if (window.__clash2 && window.__look2 && window.__look2.lookOn('clash2')) window.__clash2.playFinisher(b, who, foe, 150); setTimeout(done, 1800); }, 1000); });" },
+  clash_assist: { who: 'h1', at: [3, 7], foe: 'e1', foeAt: [4, 7], js: "const ally = b.units.find((u) => u.id === 'h2'); b.placeUnit(ally, 3, 8); b.performEngage(who, foe, () => { if (who.engagedWith !== foe) return setTimeout(done, 800); setTimeout(() => { b.activeUnit = ally; ally.hasActed = false; b.performAssist(ally, who, () => { setTimeout(() => { b.activeUnit = who; who.hasActed = false; b.busy = true; b.duelBeat(who, 'press', foe, 'slip', false, false, () => { b.busy = false; setTimeout(done, 1200); }); }, 600); }); }, 900); });" },
   death: { who: 'e4', at: [4, 7], foe: 'h2', foeAt: [3, 7], js: 'foe.hp = 0; b.updateHpBar(foe); b.playDefeat(foe, -1); setTimeout(done, 2600);', revive: true },
   smoke_bomb: { who: 'e3', at: [4, 7], foe: 'h1', foeAt: [3, 7], cast: 'smokeBomb', tile: [6, 7], hold: 1200 },
 };
@@ -143,7 +148,8 @@ const FIXES = {
   const LIST = process.argv[4] === 'effects' || process.env.EFFECTS ? EFFECTS : { ...EFFECTS, ...MOVES, ...FIXES };
   const names = process.argv[4] && process.argv[4] !== 'effects' ? process.argv[4].split(',') : Object.keys(process.argv[4] === 'effects' ? EFFECTS : MOVES);
   fs.mkdirSync(out, { recursive: true });
-  const { browser, page, errors } = await openBattle(view, { everyone: true });
+  const looks = process.env.LOOKS ? Object.fromEntries(process.env.LOOKS.split(',').map((l) => [l, true])) : { clash2: false }; // (Phase 20: LOOKS=clash2)
+  const { browser, page, errors } = await openBattle(view, { everyone: true, looks });
   await page.waitForTimeout(1200);
   const report = [];
   for (const name of names) {

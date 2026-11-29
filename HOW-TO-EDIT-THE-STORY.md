@@ -634,3 +634,11 @@ Rabdul (Oct 27, evening) keeps his job's own health (34) and is slower than Gaha
 ## The kings, 28 Nov (roadmap 10.55, 10.56)
 - Gadara's masks: src/data/kings.json "gadara" "mask": "start" (masks at the start of a battle, 1) and "turn" (masks at the start of each of his turns, 1). "perFoeHit" and "hitCap" are the hits.
 - Alagara's Claim from spirits: src/data/spells.json "claim": "spirits" (which Verse each spirit gives), "spiritRange" (2 tiles), "turns" (2), "friendCost" (turns of life a friendly spirit loses, 1). The light stream is claimStream in src/kingsScene.js (MOTES, how many specks of light).
+
+## Clash 2.0, 29 Nov (roadmap Phase 20, 20.1 to 20.11)
+- Everything new sits behind the Settings row "Clash 2.0" (Off by default) and "Clash timing" (Off, needs Clash 2.0). The defaults are the "on" next to each in src/look2.js; `?g2=clash2` in the address turns it on for a look.
+- Finishers: src/data/finishers.json. Each fighter (by its id) has a "name", a "windup" and a "strike" pose (names from art.json), "dash" (how far it drives in, board pixels), "fx" (sparks, burst, streak, sonic, earth, flame, lightning, crack, waves:<element>) and "draw" (what Suleiman could draw to make it better). "slowMo" and "slowMs" at the top: how slow and for how long (real milliseconds).
+- Tells: src/data/aiStyles.json, each style's "tellHonest" (0 to 1: how often its tell shows its real answer; aggressive 0.8, protector 0.85, support 0.7, skirmisher 0.55).
+- Assist: src/data/engagement.json "assist": "bonus" (added to the assisted side's beat score, 1), "extraShift" (extra meter steps on a win, 1), "damageShare" (the ally's strike, half a normal blow).
+- The stage, the sway and the tug of war: the numbers at the top of their parts in src/clash2.js (STAGE_DIM, STAGE_CLEAR, TUG_PX, STRAIN_MS, LEAN_DEG, PRESS_PX). Perfect timing: TIMING (ring time, the window, the bonus).
+- The heartbeat starts at a quarter health (HEART_AT in src/clash2.js); the drums are clashDrums in src/audio.js.

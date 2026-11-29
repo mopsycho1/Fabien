@@ -120,8 +120,10 @@ function spotTexture(scene) {
   return 'clash2:spot';
 }
 
+// (20.11: a slow phone skips the blur, the costliest piece: only while the game keeps 50 frames a second or more)
 function blurOn(scene) {
-  return fxMode() !== 'light' && !!(scene.renderer && scene.renderer.gl);
+  const fps = scene.game && scene.game.loop ? scene.game.loop.actualFps : 60;
+  return fxMode() !== 'light' && !!(scene.renderer && scene.renderer.gl) && fps >= 50;
 }
 
 // The stage comes up round two fighters (a and b) over ms.
@@ -289,8 +291,8 @@ function shoveFx(scene, winner, loser, big) {
 }
 
 function dustPuffs(scene, x, y, dir, n) {
-  if (!scene.textures.exists('fx-dot')) return;
-  for (let i = 0; i < (fxMode() === 'light' ? Math.ceil(n / 2) : n); i++) {
+  if (!scene.textures.exists('fx-dot') || fxMode() === 'light') return; // (Effects Light, a slow phone: his sand picture alone)
+  for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI - Math.PI / 2;
     const p = scene.add.image(x + Math.cos(a) * 8, y - 2, 'fx-dot').setTint(0xc9a06a).setAlpha(0.7).setScale(0.35 + (i % 3) * 0.12).setDepth(80);
     scene.tweens.add({
@@ -379,7 +381,7 @@ export function beatLands(scene, beat) {
   play('clash');
   if (kind === 'shock') {
     clashShock(scene, a, b, true);
-    energyWaves(scene, feet.x, feet.y, elementOf('fire').glow, { count: 3, size: 1.4, gap: 70 });
+    if (fxMode() !== 'light') energyWaves(scene, feet.x, feet.y, elementOf('fire').glow, { count: 3, size: 1.4, gap: 70 }); // (Light: his shock GIF alone)
     play('impact');
     for (const u of [a, b]) recoilPicture(scene, u, u === a ? b : a, 9);
   } else if (kind === 'slip') {

@@ -14,6 +14,8 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
   const brain = require('./bot_brain.cjs')(w, tally);
   for (let n = 1; n <= N; n++) {
     b.setSpeed('base', 8);
+    if (process.env.CLASH2 && w.__look2) w.__look2.setLook('clash2', true); // Phase 20: bot battles with Clash 2.0 on (CLASH2=1)
+    if (!b.__clash2Counted) { b.__clash2Counted = true; b.events.on('clash2:assist', (e) => { const k = e.by.side === 'hero' ? 'heroAssists' : 'enemyAssists'; tally[k] = (tally[k] || 0) + 1; }); b.events.on('clash2:finisher', () => { tally.finishers = (tally.finishers || 0) + 1; }); }
     b.aiBoth = !!process.env.AI_BOTH; // 13.69: the game's AI plays both sides, so every fighter's kit use is measured
     if (b.aiBoth) { const t = Date.now(); while ((b.busy || b.inCinematic) && Date.now() - t < 6000) await sleep(20); if (b.activeUnit && b.activeUnit.side === 'hero') b.runEnemyTurn(); } // (the first turn began before the switch)
     if (process.env.NO_WARD) for (const u of b.units) u.wardOff = true; // measuring others' damage: Sudeen's Ward off (19.3)
@@ -109,7 +111,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
       b.breakChannel = (u, why) => { if (u && u.channel) tally.singularityBroken = (tally.singularityBroken || 0) + 1; return k(u, why); }; }
     const waitIdle = async () => { const t = Date.now(); while ((b.busy || b.inCinematic) && Date.now() - t < 6000) await sleep(5); };
     const alive = (s) => b.units.filter((u) => u.alive && u.side === s);
-    const t0 = Date.now(); let lastSig = '', lastChange = Date.now(), lastGame = b.time.now, stuck = false, slowSaid = false;
+    const t0 = Date.now(); let lastSig = '', lastChange = Date.now(), lastGame = b.time.now, lastFrame = game.loop.frame, stuck = false, slowSaid = false;
     while (!b.battleOver && Date.now() - t0 < 400000) {
       const u = b.activeUnit;
       const sig = u.label + b.turnCount + b.busy + b.mode + b.inCinematic;
@@ -123,12 +125,14 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
           if (h === 3 && u.row >= 3 && u.row <= 7) tally[side + 'Tower'] = (tally[side + 'Tower'] || 0) + 1;
           if (u.range > 1) tally[side + 'RangedH' + h] = (tally[side + 'RangedH' + h] || 0) + 1;
         }
-        lastSig = sig; lastChange = Date.now(); lastGame = b.time.now; slowSaid = false;
+        lastSig = sig; lastChange = Date.now(); lastGame = b.time.now; lastFrame = game.loop.frame; slowSaid = false;
       }
       // 1.129: 7 real seconds with no change is only STUCK if the battle's clock ran too. When the machine pauses (8 battles
       // fill this Mac's memory) every frame stops with it: that is SLOW, and the battle goes on when the machine does.
-      if (Date.now() - lastChange > 7000 && b.time.now - lastGame < 7000 && Date.now() - lastChange < 120000) {
-        if (!slowSaid) { slowSaid = true; tally.slow = (tally.slow || 0) + 1; console.log('SLOW machine: ' + Math.round((Date.now() - lastChange) / 1000) + ' s real, the battle clock ran ' + Math.round(b.time.now - lastGame) + ' ms (not counted as stuck)'); }
+      // (29 Nov: judged by frames drawn: STUCK needs 400 or more frames, about 7 s of play, with nothing changing; a pause
+      // of the whole machine draws none, however long it lasts. After 10 minutes with no change it is STUCK anyway.)
+      if (Date.now() - lastChange > 7000 && game.loop.frame - lastFrame < 400 && Date.now() - lastChange < 600000) {
+        if (!slowSaid) { slowSaid = true; tally.slow = (tally.slow || 0) + 1; console.log('SLOW machine: ' + Math.round((Date.now() - lastChange) / 1000) + ' s real, ' + (game.loop.frame - lastFrame) + ' frames drawn (not counted as stuck)'); }
       } else if (Date.now() - lastChange > 7000) { stuck = true; console.log('STUCK', u.label, 'busy', b.busy, 'mode', b.mode, 'cine', b.inCinematic, 'acted', u.hasActed, 'steps', b.stepsLeft(u), 'pinned', St.isPinned(u), 'endWait', b.endTurnWaiting, 'knock', Math.round((b.knockUntil || 0) - b.time.now), 'zone', !!u.zone, 'reach', b.reachableKeys && b.reachableKeys.size, '| last:', (b.__trail || []).slice(-10).join(' > ')); { const C = b.time; const ev = (C._active || []).concat(C._pendingInsertion || []).map((e) => Math.round(e.elapsed) + '/' + Math.round(e.delay) + (e.paused ? 'P' : '') + (e.repeatCount ? 'R' : '') + ':' + String(e.callback).replace(/\s+/g, ' ').slice(0, 70)); console.log('CLOCK now', Math.round(C.now), 'scale', C.timeScale, 'paused', C.paused, 'frame', w.__game.loop.frame, 'events', ev.length, '\n  ' + ev.slice(0, 40).join('\n  ')); setTimeout(() => console.log('CLOCK+3s now', Math.round(b.time.now), 'frame', w.__game.loop.frame, 'busy', b.busy, 'turn', b.turnCount), 3000); await sleep(3200); } break; }
       if (u.side === 'hero' && !b.aiBoth && !b.busy && !b.inCinematic) {
         // every figure must be standing on the middle of its tile (roadmap 13.47): checked twice,
@@ -229,7 +233,9 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
     console.log(`battle ${n}: ${r} after ${b.turnCount} turns (${b.__bal.rounds.toFixed(1)} rounds) | fell ${b.__bal.deaths.join(' ')} | healed ${b.__bal.heal} | misses ${b.__bal.miss} | spent ${JSON.stringify(b.__bal.spent || {})} | damage dealt ${JSON.stringify(b.__dmg)} | attacks ${JSON.stringify(b.__acts)} | hp left ${b.units.map(u => u.label + ':' + (u.alive ? u.hp : 'x')).join(' ')}`);
     // sanity: no leftover engagement with a fallen unit
     if (b.units.some((u) => u.engagedWith && (!u.alive || !u.engagedWith.alive))) console.log('  WARNING: engaged with a fallen unit');
-    b.resultButtons[b.resultButtons.length - 1].hit.emit('pointerdown');
+    const again = b.resultButtons && b.resultButtons[b.resultButtons.length - 1]; // (no result screen: the battle ran out of time, 29 Nov)
+    if (!again) { console.log('battle ' + n + ' had no result screen: stopping here'); break; }
+    again.hit.emit('pointerdown');
     const tr = Date.now(); while (Date.now() - tr < 6000) { const s2 = game.scene.getScene('BattleScene'); if (s2.units && s2.units.every((x) => x.alive) && !s2.battleOver && s2.activeUnit && s2.slots) break; await sleep(30); }
     b = game.scene.getScene('BattleScene'); b.clashLifeOn = true;
   }

@@ -137,10 +137,10 @@ const DEAD_TURN_NET_MS = 5000;
 // slow motion stretch it exactly as they stretch the animations), every STALL_TICK_MS.
 //   - busy (or a cut-in) for STALL_BUSY_MS without a break: the action is let go (see recoverStall)
 //   - an AI turn (enemy, or both sides in test mode) standing idle for STALL_AI_IDLE_MS: it ends
-// The longest real action seen in 24 bot battles (28 Nov, kings and the 4 v 4) was busy 10.25 s and an AI turn idle
-// 2.25 s, so these limits (about twice that) never cut a real one short.
+// The longest real action seen in bot battles was busy 18.75 s (29 Nov, the smart test player) and an AI turn idle 2.25 s
+// (28 Nov), so these limits (about twice that) never cut a real one short.
 const STALL_TICK_MS = 250;
-const STALL_BUSY_MS = 20000;
+const STALL_BUSY_MS = 40000; // (29 Nov: raised from 20 s; with the smart test player one real action held busy 18.75 s)
 const STALL_AI_IDLE_MS = 6000;
 
 const BAR_WIDTH = 48;    // width of a unit's health bar, in pixels
@@ -2373,6 +2373,7 @@ export default class BattleScene extends Phaser.Scene {
 
   // Finishes the current turn and starts the next one.
   endTurn() {
+    this.trailNote('end');
     if (this.battleOver) return;
     this.stopUnitHold(); hideTip(this); // a turn ending puts any tooltip away
     // a pushed unit is still flying or getting up: the turn ends when it has come to rest
@@ -4719,7 +4720,8 @@ export default class BattleScene extends Phaser.Scene {
     const unit = this.activeUnit;
     this.stall.recovered++;
     this.stall.busyMs = 0; this.stall.idleMs = 0;
-    console.warn('Fabien: turn ' + this.turnCount + ' of ' + (unit.label || unit.id) + ' stopped (' + why + '); the safety net carries on (1.129)');
+    const last = (this.stallTrail || []).slice(-4).join(' > '); // (29 Nov: what the turn did last, to trace the cause)
+    console.warn('Fabien: turn ' + this.turnCount + ' of ' + (unit.label || unit.id) + ' stopped (' + why + '); the safety net carries on (1.129). Last: ' + last);
     this.busy = false;
     if (this.inCinematic) this.endCinematic();
     this.cancelMode();
@@ -5942,8 +5944,15 @@ export default class BattleScene extends Phaser.Scene {
     return !!unit && (unit.side === 'enemy' || !!this.aiBoth);
   }
 
+  // A short trail of what the turn did (the safety net's warning quotes it): name and the battle clock.
+  trailNote(what) {
+    (this.stallTrail = this.stallTrail || []).push(what + '@' + Math.round(this.time.now));
+    if (this.stallTrail.length > 12) this.stallTrail.shift();
+  }
+
   runEnemyTurn() {
     const unit = this.activeUnit;
+    this.trailNote('ai ' + (unit && unit.id));
     this.aiRanTurn = this.turnCount + ':' + (unit && unit.id); // (the safety net watches an AI turn only once its AI has started, 1.129)
 
     // Locked in an engagement: press the fight, or try to get away if losing
@@ -6120,6 +6129,7 @@ export default class BattleScene extends Phaser.Scene {
 
   // Attacks the weakest hero in range, if any, then ends the turn.
   enemyAttack(unit) {
+    this.trailNote('act ' + unit.id);
     if (!unit.alive) return this.enemyWrapUp(unit); // it fell on the way (a trap, a ward): no blow from beyond, the turn ends (27 Nov)
     this.aiPickWeapon(unit); // her one free weapon switch: dagger next to a foe, bow otherwise (13.29)
     const finish = () => {
@@ -6409,6 +6419,7 @@ export default class BattleScene extends Phaser.Scene {
   // It never walks out of a fight it is standing in, and the choice of tile is
   // in src/enemyAi.js (chooseAfterTile). Then the turn ends.
   enemyWrapUp(unit) {
+    this.trailNote('wrap ' + unit.id);
     const end = () => this.time.delayedCall(300, () => this.endTurn());
     const cannot = () => this.battleOver || !unit.alive || unit !== this.activeUnit || unit.engagedWith || unit.knock || unit.hidden || unit.smokeHidden || this.stepsLeft(unit) <= 0;
     if (this.enemySecondWalk === false || cannot()) return end(); // (tests can switch the second walk off)
@@ -7356,6 +7367,7 @@ export default class BattleScene extends Phaser.Scene {
   // "free": the spell is cast as part of another one that has already been paid for (Kofi's
   // Infuse casts a Verse), so no MP, cooldown or action is taken again.
   castSpell(caster, target, id, onDone, free = false) {
+    this.trailNote('cast ' + id);
     const spell = spells[id];
     // Every skill ends with the caster back in his stance (26 Nov bug: Leol stayed frozen in his sling or hammer
     // picture after Concussive Shot and Hammer Strike, which never put him back). The skills that already do it lose

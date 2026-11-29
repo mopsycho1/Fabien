@@ -61,6 +61,13 @@ module.exports = function makeBrain(w, tally) {
 
     // ---------- a turn outside a clash ----------
     async smartTurn(b, u, waitIdle) {
+      // 20.8 (Clash 2.0): next to a friend's clash, join it with the same rule as the game's AI (friend behind or hurt,
+      // else often), through the real button
+      const ally = b.assistableClash ? b.assistableClash(u) : null;
+      if (ally && (E.momentumOf(ally) < 0 || ally.hp < ally.maxHp * 0.5 || Math.random() < 0.45)) {
+        b.onAssistButton(); await waitIdle();
+        if (u.hasActed) { note('bot assist'); return; }
+      }
       // the two kings (Phase 10) on the heroes' side play the same kit AI as when they are enemies (src/kingsScene.js)
       if (u.grip || u.attune) {
         const turn = b.turnCount;

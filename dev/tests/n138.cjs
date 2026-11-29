@@ -38,6 +38,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
       b.performEngage(gaha, tayo, () => { done = true; b.busy = false; });
       let t = Date.now(); while (!done && Date.now() - t < 15000) await sleep(30);
       if (gaha.engagedWith !== tayo) continue;
+      finishes.length = 0; // (only this try's finisher counts)
       const e = gaha.engagement; e.track = e.first === gaha ? 2 : -2;
       const real = w.Math.random; let n = 0; w.Math.random = () => { n++; return n % 2 ? 0.97 : 0.03 + (n % 7) * 0.001; }; // (varied numbers, never one constant)
       let seenSlow = 1, beat = null; const pb = b.playBeat.bind(b); b.playBeat = (o, op, d) => { beat = o.beat; return pb(o, op, d); };
@@ -66,10 +67,13 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const bull = U('e2');
   let t = Date.now(); while (b.load.isLoading() && Date.now() - t < 30000) await sleep(100);
   b.placeUnit(tayo, 0, 0); b.placeUnit(gaha, 7, 6); b.placeUnit(bull, 7, 5);
-  for (const u of [gaha, bull]) { u.hp = u.maxHp; u.engagedWith = null; u.engagement = null; }
-  b.activeUnit = gaha; gaha.hasActed = false; let dn = false; b.busy = true;
-  b.performEngage(gaha, bull, () => { dn = true; b.busy = false; });
-  t = Date.now(); while (!dn && Date.now() - t < 15000) await sleep(30); await sleep(400);
+  for (let k = 0; k < 8 && gaha.engagedWith !== bull; k++) { // (again if the opening beat already ended it: dice)
+    for (const u of [gaha, bull]) { u.hp = u.maxHp; u.alive = true; u.engagedWith = null; u.engagement = null; u.status = { ...(u.status || {}), offBalance: false }; if (u.view) u.view.setVisible(true); }
+    b.placeUnit(gaha, 7, 6); b.placeUnit(bull, 7, 5);
+    b.activeUnit = gaha; gaha.hasActed = false; let dn = false; b.busy = true;
+    b.performEngage(gaha, bull, () => { dn = true; b.busy = false; });
+    t = Date.now(); while (!dn && Date.now() - t < 15000) await sleep(30); await sleep(400);
+  }
   const gl = (b.clashLoops || [])[0];
   if (gaha.engagedWith === bull && gl) {
     w.__clash2.playFinisher(b, gaha, bull, 150);

@@ -15,7 +15,7 @@ const { openBattle, startPlayer, waitForEnd } = require('./lib/play.cjs');
   let bad = 0;
   // the screens play side by side to save time; rounds follow one another
   for (let round = 1; round <= rounds; round++) await Promise.all(views.map(async (view) => {
-    const { browser, page, errors } = await openBattle(view, process.env.LINEUP ? { lineUp: JSON.parse(process.env.LINEUP) } : {});
+    const { browser, page, errors } = await openBattle(view, { ...(process.env.LINEUP ? { lineUp: JSON.parse(process.env.LINEUP) } : {}), ...(process.env.LOOKS ? { looks: Object.fromEntries(process.env.LOOKS.split(',').map((l) => [l, true])) } : {}) }); // (LOOKS=clash2: Phase 20)
     await startPlayer(page);
     const end = await waitForEnd(page);
     await browser.close();
