@@ -7,7 +7,7 @@ import { fxMode, sandImpact, clashShock, speedStreak, lightningStrike, earthBurs
 import finishers from './data/finishers.json';
 import { hitSpark, screenShake } from './effects.js';
 import { energyWaves, elementOf } from './fxLayers.js';
-import { play } from './audio.js';
+import { play, clashDrums, heartbeat } from './audio.js';
 import { answerStance } from './engagement.js';
 import { styleOf } from './aiStyle.js';
 import engagementRules from './data/engagement.json';
@@ -52,6 +52,7 @@ export function clash2Frame(scene, ms) {
   });
   stageFrame(scene);
   rigFrame(scene, pairs, ms);
+  heartFrame(scene, pairs);
 }
 
 // The loop playing for this unit's clash, or null.
@@ -531,4 +532,31 @@ export function playFinisher(scene, winner, loser, strikeIn = 230) {
   });
   scene.events.emit('clash2:finisher', { winner, loser, recipe: f }); // (tests)
   return f;
+}
+
+// ---------- 20.9 Sound ----------
+// The drums lead into each beat (beatDrums, called as a beat starts), faster with each beat of that clash. The heartbeat
+// plays while anyone locked in a clash is at or under HEART_AT of its health (faster under HEART_FAST_AT); it stops when
+// no one is, when the battle ends or the switch goes off.
+const HEART_AT = 0.25, HEART_FAST_AT = 0.12;
+
+export function beatDrums(scene, a, b) {
+  if (!clash2On()) return null;
+  const eng = a.engagement || b.engagement;
+  const n = eng ? (eng.beats = (eng.beats || 0) + 1) : 1;
+  const d = clashDrums(n);
+  scene.events.emit('clash2:drums', { beat: n, ...d });
+  return d;
+}
+
+function heartFrame(scene, pairs) {
+  let low = 1;
+  if (!scene.battleOver) for (const p of pairs) for (const u of [p.a, p.b]) low = Math.min(low, u.hp / u.maxHp);
+  const want = low <= HEART_AT;
+  const fast = low <= HEART_FAST_AT;
+  if (want !== !!scene.heartOn || (want && fast !== scene.heartFast)) {
+    scene.heartOn = want; scene.heartFast = fast;
+    heartbeat(want, fast);
+    scene.events.emit('clash2:heart', { on: want, fast });
+  }
 }

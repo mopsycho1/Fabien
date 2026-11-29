@@ -244,6 +244,44 @@ const SOUNDS = {
   },
 };
 
+// ---------- Clash 2.0 sound (roadmap 20.9) ----------
+// A drum roll leading into each clash beat, faster with each beat of the clash: beat 1 is 3 hits 210 ms apart, then one
+// more hit and a shorter gap each beat (up to 7 hits, 90 ms apart). The last hit is the loudest.
+export function clashDrums(beatNo = 1) {
+  const n = Math.min(7, 2 + Math.max(1, beatNo));
+  const gap = Math.max(0.09, 0.21 - (beatNo - 1) * 0.03);
+  if (!ready() || muted) return { hits: n, gap };
+  try {
+    for (let i = 0; i < n; i++) {
+      const last = i === n - 1;
+      tone({ type: 'sine', from: last ? 170 : 210 + (i % 2) * 40, to: last ? 70 : 120, start: i * gap, length: last ? 0.38 : 0.16, volume: last ? 0.6 : 0.28 + i * 0.03 });
+      hiss({ start: i * gap, length: 0.03, volume: 0.06, filter: 'highpass', from: 2500 });
+    }
+  } catch (e) { /* a sound failing never stops the game */ }
+  return { hits: n, gap };
+}
+
+// A heartbeat (lub-dub) while someone in a clash is close to falling: faster the closer it is. on(false) stops it.
+let heart = null;
+export function heartbeat(on, fast = false) {
+  const period = fast ? 620 : 860;
+  if (!on) { if (heart) { clearInterval(heart.timer); heart = null; } return; }
+  if (heart && heart.period === period) return;
+  if (heart) clearInterval(heart.timer);
+  const beat = () => {
+    if (!ready() || muted) return;
+    try {
+      tone({ type: 'sine', from: 62, to: 40, length: 0.16, volume: 0.55 });
+      tone({ type: 'sine', from: 58, to: 38, start: 0.17, length: 0.2, volume: 0.42 });
+    } catch (e) { /* never stops the game */ }
+  };
+  beat();
+  heart = { period, timer: setInterval(beat, period) };
+}
+export function heartbeatOn() {
+  return !!heart;
+}
+
 export function play(name) {
   if (!ready() || muted) return;
   const recipe = SOUNDS[name];

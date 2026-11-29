@@ -51,14 +51,14 @@ import { uiScaleFor, isPhone } from '../layout.js';
 import { skillElement } from '../skillIcons.js';
 import { DomHud, domHudWanted } from '../domHud.js'; // the HUD in HTML over the canvas, sharp on every screen (18.44)
 import clashData from '../data/clashBanner.json';
-import { play, startBattleMusic, stopMusic, isMuted, setMuted } from '../audio.js';
+import { play, startBattleMusic, stopMusic, isMuted, setMuted, heartbeat } from '../audio.js';
 import { installLighting } from '../lighting.js';
 import { installFighterLight } from '../fighterLight.js';
 import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
 import * as clash2All from '../clash2.js';
-import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell, playFinisher } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell, playFinisher, beatDrums } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -381,6 +381,7 @@ export default class BattleScene extends Phaser.Scene {
     this.clashLoops = []; // (a new battle: no clash GIF playing)
     this.stage = null; // (20.2: no clash on the stage)
     this.tellStats = { shown: 0, honest: 0 }; // (20.6: how often a tell was honest)
+    this.heartOn = false; this.events.once('shutdown', () => heartbeat(false)); // (20.9: the heartbeat stops with the battle)
     // Clash 2.0 (Phase 20): its pieces run every frame on the battle's clock; switching it on fetches the clash GIFs (20.1)
     this.events.on('update', (time, delta) => clash2Frame(this, delta * this.time.timeScale));
     const unlook = onLookChange((id, on) => { if (id === 'clash2' && on && loadClashGifs(this, this.units || [])) this.load.start(); });
@@ -6801,6 +6802,7 @@ export default class BattleScene extends Phaser.Scene {
 
     this.beginCinematic();
     if (clash2On()) {
+      beatDrums(this, a, b); // 20.9: the drums lead into the beat, faster each beat
       // 20.2: the clash takes the stage: a slower, closer ease in, and the rest of the board steps back
       this.focusCamera(mid.x, mid.y + 30, opening || beat.decisive ? 1.45 : 1.3, opening ? 420 : 320);
       stageIn(this, a, b, opening ? 380 : 260);
