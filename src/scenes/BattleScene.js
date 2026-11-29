@@ -56,7 +56,8 @@ import { installLighting } from '../lighting.js';
 import { installFighterLight } from '../fighterLight.js';
 import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
-import { LOOKS, lookOn, setLook } from '../look2.js';
+import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
+import { clash2Frame } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -373,6 +374,12 @@ export default class BattleScene extends Phaser.Scene {
     createHudTextures(this);
     this.buildHud();
     this.loadClashArt(); // his clash banners, in the background (roadmap 8.15)
+    this.watchStalls(); // the freeze safety net for any turn (1.129)
+    this.clashLoops = []; // (a new battle: no clash GIF playing)
+    // Clash 2.0 (Phase 20): its pieces run every frame on the battle's clock; switching it on fetches the clash GIFs (20.1)
+    this.events.on('update', (time, delta) => clash2Frame(this, delta * this.time.timeScale));
+    const unlook = onLookChange((id, on) => { if (id === 'clash2' && on && loadClashGifs(this, this.units || [])) this.load.start(); });
+    this.events.once('shutdown', unlook);
     // A small gold diamond floats over the unit whose turn it is (roadmap 8.4)
     this.activeMarker = this.add.graphics().setDepth(77);
     // 20 Nov polish (his mock-up): a small gold arrow pointing down at the fighter whose turn it is (it was a diamond)
@@ -950,7 +957,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const o of [veil, ...sheetRows]) if (o.input) o.input.enabled = false;
     this.ui(sheet);
     fxWatchFrameRate(this);
-    this.watchStalls(); // the freeze safety net for any turn (1.129)
+    if (typeof window !== "undefined") window.__look2 = { setLook, lookOn }; // (tests switch Clash 2.0 and the other looks)
     if (typeof window !== "undefined") window.__setFxMode = setFxMode; // (browser checks switch Full and Light: dev/browser/summon_fps.cjs)
     const rx = muteX - r * 2 - S(16);
     if (isPhone(this)) {

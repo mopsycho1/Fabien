@@ -10,6 +10,8 @@ export const LOOKS = [
   { id: 'streaks', name: 'Weapon streaks', on: true }, // 18.57 (On by default since 1.123)
   { id: 'lighting', name: 'Fighter lighting', on: true }, // 18.58 (On by default since 1.123)
   { id: 'mood', name: 'Mood', on: false }, // 18.59
+  { id: 'clash2', name: 'Clash 2.0', on: false }, // Phase 20: the clash rebuilt (src/clash2.js), Off until Baiyee approves
+  { id: 'clashTiming', name: 'Clash timing', on: false }, // 20.10: a well-timed tap as a beat lands gives a small bonus (Off by default)
 ];
 
 const KEY = 'fabien.look2.';

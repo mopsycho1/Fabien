@@ -24,10 +24,12 @@ __export(clashGif_exports, {
   boardPlacement: () => boardPlacement,
   clashFilmsOn: () => clashFilmsOn,
   hasClashGif: () => hasClashGif,
+  isGifPair: () => isGifPair,
   loadClashGifs: () => loadClashGifs,
   pickClashGif: () => pickClashGif,
   playClashGif: () => playClashGif,
-  setClashFilms: () => setClashFilms
+  setClashFilms: () => setClashFilms,
+  startClashLoop: () => startClashLoop
 });
 module.exports = __toCommonJS(clashGif_exports);
 
@@ -59,6 +61,50 @@ var clashGifs_default = {
   }
 };
 
+// src/look2.js
+var LOOKS = [
+  { id: "streaks", name: "Weapon streaks", on: true },
+  // 18.57 (On by default since 1.123)
+  { id: "lighting", name: "Fighter lighting", on: true },
+  // 18.58 (On by default since 1.123)
+  { id: "mood", name: "Mood", on: false },
+  // 18.59
+  { id: "clash2", name: "Clash 2.0", on: false },
+  // Phase 20: the clash rebuilt (src/clash2.js), Off until Baiyee approves
+  { id: "clashTiming", name: "Clash timing", on: false }
+  // 20.10: a well-timed tap as a beat lands gives a small bonus (Off by default)
+];
+var KEY = "fabien.look2.";
+var listeners = /* @__PURE__ */ new Set();
+var state = {};
+for (const l of LOOKS) {
+  try {
+    const v = localStorage.getItem(KEY + l.id);
+    state[l.id] = v === "on" || v !== "off" && !!l.on;
+  } catch (e) {
+    state[l.id] = !!l.on;
+  }
+}
+try {
+  const q = new URLSearchParams(window.location.search).get("g2");
+  if (q) {
+    const want = q === "all" ? LOOKS.map((l) => l.id) : q === "off" ? [] : q.split(",");
+    for (const l of LOOKS) setLook(l.id, want.includes(l.id));
+  }
+} catch (e) {
+}
+function lookOn(id) {
+  return !!state[id];
+}
+function setLook(id, on) {
+  state[id] = !!on;
+  try {
+    localStorage.setItem(KEY + id, on ? "on" : "off");
+  } catch (e) {
+  }
+  for (const fn of listeners) fn(id, !!on);
+}
+
 // src/clashGif.js
 var CLASH_GIF_PAIR = ["h2", "e2"];
 var NAMES = Object.keys(clashGifs_default.gifs);
@@ -78,13 +124,19 @@ function setClashFilms(on) {
   } catch (e) {
   }
 }
-function hasClashGif(a, b) {
-  if (!clashFilmsOn()) return false;
+function isGifPair(a, b) {
   const ids = [a.id, b.id];
   return ids.includes(CLASH_GIF_PAIR[0]) && ids.includes(CLASH_GIF_PAIR[1]);
 }
+function hasClashGif(a, b) {
+  if (!clashFilmsOn() || lookOn("clash2")) return false;
+  return isGifPair(a, b);
+}
+function gifsWanted() {
+  return clashFilmsOn() || lookOn("clash2");
+}
 function loadClashGifs(scene, units) {
-  if (!clashFilmsOn()) return 0;
+  if (!gifsWanted()) return 0;
   const ids = units.map((u) => u.id);
   if (!CLASH_GIF_PAIR.every((id) => ids.includes(id))) return 0;
   let queued = 0;
@@ -188,6 +240,57 @@ function playClashGif(scene, name, a, b, onDone) {
   };
   scene.time.delayedCall(delay(0) + 140, next);
 }
+function startClashLoop(scene, a, b) {
+  const name = pickClashGif(scene);
+  if (!name || !bakeSoftFrames(scene, name) || !a.view || !b.view) return null;
+  const g = clashGifs_default.gifs[name];
+  const gaha = a.id === CLASH_GIF_PAIR[0] ? a : b;
+  const bull = gaha === a ? b : a;
+  const img = scene.add.image(0, 0, softKey(name, 1)).setOrigin(0.5, FEET).setAlpha(0);
+  const hidden = [];
+  for (const u of [gaha, bull]) {
+    const keep = new Set([u.plate, u.tagRow, u.tileMark, u.miniBar].filter(Boolean));
+    for (const o of u.view.list) if (!keep.has(o)) hidden.push({ o, alpha: o.alpha });
+  }
+  const frameMs = (i) => Array.isArray(g.ms) ? g.ms[i] : g.ms;
+  let frame = 0, t = 0, fade = 0, stopping = false;
+  const loop = {
+    name,
+    gaha,
+    bull,
+    img,
+    shift: { x: 0, y: 0 },
+    // 20.4: the tug of war moves the painting the way it moves the figures
+    update(ms) {
+      if (!img.active || stopping) return;
+      const place = boardPlacement(gaha.view, bull.view, gaha.topY - 12, g);
+      img.setPosition(place.x + loop.shift.x, place.y + 6 + loop.shift.y).setScale(place.scale).setFlipX(place.flip);
+      img.setDepth(Math.min(gaha.view.depth, bull.view.depth) - 0.05);
+      fade = Math.min(1, fade + ms / 160);
+      img.setAlpha(fade);
+      for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha * (1 - fade));
+      t += ms;
+      let guard = 0;
+      while (t >= frameMs(frame) && guard++ < g.frames) {
+        t -= frameMs(frame);
+        frame = (frame + 1) % g.frames;
+        img.setTexture(softKey(name, frame + 1));
+      }
+    },
+    // the clash is over: the painting fades into the real fighters
+    stop() {
+      if (stopping) return;
+      stopping = true;
+      for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha);
+      if (!img.active) return;
+      scene.tweens.add({ targets: img, alpha: 0, duration: 200, onComplete: () => img.destroy() });
+    },
+    get running() {
+      return !stopping && img.active;
+    }
+  };
+  return loop;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CLASH_GIF_PAIR,
@@ -195,8 +298,10 @@ function playClashGif(scene, name, a, b, onDone) {
   boardPlacement,
   clashFilmsOn,
   hasClashGif,
+  isGifPair,
   loadClashGifs,
   pickClashGif,
   playClashGif,
-  setClashFilms
+  setClashFilms,
+  startClashLoop
 });

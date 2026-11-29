@@ -1,4 +1,5 @@
 import clashGifs from './data/clashGifs.json';
+import { lookOn } from './look2.js';
 
 // Suleiman's clash GIFs (roadmap 6.62): painted scenes of Gaha and the Bull Commander trading
 // spear and mace blows, on a flat brown floor. They are not see-through, so each one is shown as a
@@ -27,16 +28,27 @@ export function setClashFilms(on) {
   try { window.localStorage.setItem(MODE_KEY, on ? 'on' : 'off'); } catch (e) { /* not remembered, still works */ }
 }
 
-export function hasClashGif(a, b) {
-  if (!clashFilmsOn()) return false;
+// True if these two are the pair his GIFs show (either way round), whatever the Settings say.
+export function isGifPair(a, b) {
   const ids = [a.id, b.id];
   return ids.includes(CLASH_GIF_PAIR[0]) && ids.includes(CLASH_GIF_PAIR[1]);
+}
+
+// The one-time clip at the opening (6.80). With Clash 2.0 on it is gone: the GIF loops for the whole clash instead (20.1).
+export function hasClashGif(a, b) {
+  if (!clashFilmsOn() || lookOn('clash2')) return false;
+  return isGifPair(a, b);
+}
+
+// The frames are fetched when either use of them is on.
+function gifsWanted() {
+  return clashFilmsOn() || lookOn('clash2');
 }
 
 // Queues every frame of the three GIFs, if the pair is in this battle (the loader is started by the caller).
 // Returns how many pictures it queued.
 export function loadClashGifs(scene, units) {
-  if (!clashFilmsOn()) return 0; // switched off: nothing to fetch
+  if (!gifsWanted()) return 0; // switched off: nothing to fetch
   const ids = units.map((u) => u.id);
   if (!CLASH_GIF_PAIR.every((id) => ids.includes(id))) return 0;
   let queued = 0;
@@ -142,4 +154,58 @@ export function playClashGif(scene, name, a, b, onDone) {
     }
   };
   scene.time.delayedCall(delay(0) + 140, next);
+}
+
+// ---------- 20.1 (Clash 2.0): the GIF loops for the whole clash ----------
+// From the moment Gaha and the Bull lock until the clash ends, his painting stands on their two tiles in place of the two
+// figures and loops at his own frame delay. Only the figures step out (picture, floor ring, shadow): their health plates,
+// tags and tile marks stay, and the painting is drawn just under the two fighters, so the meter, the beats' words, sparks and
+// hit numbers all show over it. It follows the two fighters (a shove, the camera turning) every frame, slows with the
+// battle's clock (a hit-stop freezes it too), and fades back into the real fighters when the clash ends.
+// Returns { update(ms), stop() } or null when no GIF is loaded yet (the next frame tries again).
+export function startClashLoop(scene, a, b) {
+  const name = pickClashGif(scene);
+  if (!name || !bakeSoftFrames(scene, name) || !a.view || !b.view) return null;
+  const g = clashGifs.gifs[name];
+  const gaha = a.id === CLASH_GIF_PAIR[0] ? a : b;
+  const bull = gaha === a ? b : a;
+  const img = scene.add.image(0, 0, softKey(name, 1)).setOrigin(0.5, FEET).setAlpha(0);
+  // every piece of the two views but the ones that must stay over the painting
+  const hidden = [];
+  for (const u of [gaha, bull]) {
+    const keep = new Set([u.plate, u.tagRow, u.tileMark, u.miniBar].filter(Boolean));
+    for (const o of u.view.list) if (!keep.has(o)) hidden.push({ o, alpha: o.alpha });
+  }
+  const frameMs = (i) => (Array.isArray(g.ms) ? g.ms[i] : g.ms);
+  let frame = 0, t = 0, fade = 0, stopping = false;
+  const loop = {
+    name, gaha, bull, img,
+    shift: { x: 0, y: 0 }, // 20.4: the tug of war moves the painting the way it moves the figures
+    update(ms) {
+      if (!img.active || stopping) return;
+      const place = boardPlacement(gaha.view, bull.view, gaha.topY - 12, g);
+      img.setPosition(place.x + loop.shift.x, place.y + 6 + loop.shift.y).setScale(place.scale).setFlipX(place.flip);
+      img.setDepth(Math.min(gaha.view.depth, bull.view.depth) - 0.05);
+      fade = Math.min(1, fade + ms / 160);
+      img.setAlpha(fade);
+      for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha * (1 - fade));
+      t += ms;
+      let guard = 0;
+      while (t >= frameMs(frame) && guard++ < g.frames) {
+        t -= frameMs(frame);
+        frame = (frame + 1) % g.frames;
+        img.setTexture(softKey(name, frame + 1));
+      }
+    },
+    // the clash is over: the painting fades into the real fighters
+    stop() {
+      if (stopping) return;
+      stopping = true;
+      for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha);
+      if (!img.active) return;
+      scene.tweens.add({ targets: img, alpha: 0, duration: 200, onComplete: () => img.destroy() });
+    },
+    get running() { return !stopping && img.active; },
+  };
+  return loop;
 }
