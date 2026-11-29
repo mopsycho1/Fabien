@@ -60,6 +60,7 @@ settings_for() {
     n131) echo 'FABIEN_MAP=cavern FABIEN_BENCH= FABIEN_KINGS=1 FABIEN_SIDES={"e5":"hero"}' ;; # a player casts Shadow Passage; the greyed Spells group opens (10.57)
     n132) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # no turn stops after a cast: taps, camera, slow frames, hidden page, the freeze safety net (1.129)
     n133) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: the clash GIF loops for the whole clash (20.1)
+    n134) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: the clash takes the stage (20.2)
     n125) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=" ;; # the Thief's Steal (19.11)
     n122) echo "FABIEN_MAP=cavern FABIEN_BENCH= FABIEN_KINGS=1" ;; # Gadara the tank, Shadow Step and Shadow Passage (10.53)
     n119|n120) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_KINGS=1 FABIEN_BENCH=" ;; # part 0 bugs 26 Nov: Sudeen walks after each skill, everyone back in his stance

@@ -57,7 +57,7 @@ import { installFighterLight } from '../fighterLight.js';
 import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
-import { clash2Frame } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import { clash2Frame, clash2On, stageIn, stageOut } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -376,6 +376,7 @@ export default class BattleScene extends Phaser.Scene {
     this.loadClashArt(); // his clash banners, in the background (roadmap 8.15)
     this.watchStalls(); // the freeze safety net for any turn (1.129)
     this.clashLoops = []; // (a new battle: no clash GIF playing)
+    this.stage = null; // (20.2: no clash on the stage)
     // Clash 2.0 (Phase 20): its pieces run every frame on the battle's clock; switching it on fetches the clash GIFs (20.1)
     this.events.on('update', (time, delta) => clash2Frame(this, delta * this.time.timeScale));
     const unlook = onLookChange((id, on) => { if (id === 'clash2' && on && loadClashGifs(this, this.units || [])) this.load.start(); });
@@ -6610,6 +6611,11 @@ export default class BattleScene extends Phaser.Scene {
     if (opening) {
       this.beginCinematic();
       play('drum');
+      if (clash2On()) { // 20.2: the camera is already easing in on the pair while the face-off banners slam
+        const mx = (actor.view.x + holder.view.x) / 2, my = (actor.view.y + holder.view.y) / 2 - 30;
+        this.focusCamera(mx, my, 1.35, 420);
+        stageIn(this, actor, holder, 380);
+      }
       this.clashBanner(actor, holder, () => this.playBeat(outcome, true, onDone));
     } else {
       this.playBeat(outcome, false, onDone);
@@ -6734,7 +6740,11 @@ export default class BattleScene extends Phaser.Scene {
     const stancePose = (u, stance) => this.clashPose(u, stance);
 
     this.beginCinematic();
-    this.focusCamera(mid.x, mid.y + 30, opening || beat.decisive ? 1.35 : 1.18, 260);
+    if (clash2On()) {
+      // 20.2: the clash takes the stage: a slower, closer ease in, and the rest of the board steps back
+      this.focusCamera(mid.x, mid.y + 30, opening || beat.decisive ? 1.45 : 1.3, opening ? 420 : 320);
+      stageIn(this, a, b, opening ? 380 : 260);
+    } else this.focusCamera(mid.x, mid.y + 30, opening || beat.decisive ? 1.35 : 1.18, 260);
     this.faceToward(a, dx, dy);
     this.faceToward(b, -dx, -dy);
     this.showPose(a, stancePose(a, beat.actorStance), dx);
@@ -6882,6 +6892,7 @@ export default class BattleScene extends Phaser.Scene {
     const last = beat.decisive ? 2300 : beat.kind === 'break' ? 1100 : 1300;
     at(last - 380, () => {
       if (ring) ring.destroy();
+      stageOut(this, 300); // (20.2)
       this.resetCamera(300);
       this.hideDuelFaces();
     });
@@ -9994,14 +10005,28 @@ export default class BattleScene extends Phaser.Scene {
       .text(x, y + 38, sub || '', { fontFamily: 'Georgia, serif', fontSize: '22px', color: '#f1e6c8', stroke: '#1a1410', strokeThickness: 5 })
       .setOrigin(0.5)
       .setDepth(88);
-    // kept inside the screen (17.3): a clash at the board's edge used to cut the words
-    const v = this.cameras.main.worldView;
-    const half = Math.max(big.width, small.width) / 2 + 8;
-    const cx = Phaser.Math.Clamp(x, v.x + half, v.right - half);
-    const cy = Phaser.Math.Clamp(y, v.y + v.height * 0.14 + 30, v.bottom - 70);
-    big.setPosition(cx, cy); small.setPosition(cx, cy + 38);
-    this.tweens.add({ targets: big, scale: 1, duration: 160, ease: 'Back.easeOut' });
+    // kept inside the screen (17.3): a clash at the board's edge used to cut the words. 29 Nov (20.2): measured against the
+    // view the camera is easing TO (it is often still zooming in when the words come), and long words shrink to fit a phone
+    const v = this.viewAfterCamera();
+    const fit = Math.min(1, (v.width * 0.92) / Math.max(1, big.width), (v.width * 0.92) / Math.max(1, small.width));
+    small.setScale(fit);
+    const half = Math.max(big.width, small.width) * fit / 2 + 8;
+    const cx = half * 2 >= v.width ? v.x + v.width / 2 : Phaser.Math.Clamp(x, v.x + half, v.x + v.width - half);
+    const cy = Phaser.Math.Clamp(y, v.y + v.height * 0.14 + 30, v.y + v.height - 70);
+    big.setPosition(cx, cy); small.setPosition(cx, cy + 38 * fit);
+    big.setScale(0.6 * fit);
+    this.tweens.add({ targets: big, scale: fit, duration: 160, ease: 'Back.easeOut' });
     this.tweens.add({ targets: [big, small], alpha: 0, delay: 480, duration: 260, onComplete: () => { big.destroy(); small.destroy(); } });
+  }
+
+  // The part of the board the camera will show once its pan and zoom have finished: { x, y, width, height }.
+  viewAfterCamera() {
+    const cam = this.cameras.main;
+    const z = cam.zoomEffect.isRunning ? cam.zoomEffect.destination : cam.zoom;
+    const pe = cam.panEffect;
+    const mid = pe.isRunning ? { x: pe.destination.x, y: pe.destination.y } : { x: cam.midPoint.x, y: cam.midPoint.y };
+    const w = cam.width / z, h = cam.height / z;
+    return { x: mid.x - w / 2, y: mid.y - h / 2, width: w, height: h };
   }
 
   // While a cut-in or clash plays, taps speed it up instead of doing anything else.
@@ -10068,6 +10093,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   endCinematic() {
+    stageOut(this, 200); // (20.2: the board comes back with the camera)
     if (!this.inCinematic) return;
     // Never hand control back with the camera still zoomed in
     const cam = this.cameras.main;
@@ -10182,18 +10208,19 @@ export default class BattleScene extends Phaser.Scene {
     const placeAll = () => sides.forEach((side) => side.place(side.dir * t.p * W));
     placeAll();
     // slam in from both sides
-    this.tweens.add({ targets: t, p: 0, duration: 200, ease: 'Cubic.easeOut', onUpdate: placeAll, onComplete: placeAll });
-    this.time.delayedCall(200, () => {
+    const T = clash2On() ? { slam: 120, out: 300, done: 500 } : { slam: 200, out: 1000 * CLASH_PACE, done: 1240 * CLASH_PACE }; // (20.2: half a second)
+    this.tweens.add({ targets: t, p: 0, duration: T.slam, ease: 'Cubic.easeOut', onUpdate: placeAll, onComplete: placeAll });
+    this.time.delayedCall(T.slam, () => {
       play('clash');
       screenShake(this, 0.006, 160);
       const flash = this.ui(this.add.rectangle(cx, cy, W, (fh * k) * 0.9, 0xffffff, 0.6).setDepth(254));
       this.tweens.add({ targets: flash, alpha: 0, duration: 220, onComplete: () => flash.destroy() });
     });
     // then fly apart
-    this.time.delayedCall(Math.round(1000 * CLASH_PACE), () => {
-      this.tweens.add({ targets: t, p: 1, duration: 220, ease: 'Cubic.easeIn', onUpdate: placeAll });
+    this.time.delayedCall(Math.round(T.out), () => {
+      this.tweens.add({ targets: t, p: 1, duration: Math.min(220, T.done - T.out - 20), ease: 'Cubic.easeIn', onUpdate: placeAll });
     });
-    this.time.delayedCall(Math.round(1240 * CLASH_PACE), () => {
+    this.time.delayedCall(Math.round(T.done), () => {
       for (const side of sides) {
         side.objs.forEach((o) => o.destroy());
         if (side.mask) side.mask.destroy();
@@ -10237,18 +10264,20 @@ export default class BattleScene extends Phaser.Scene {
     const t = { p: 1 };
     const placeAll = () => sides.forEach((side) => side.place(side.dir * t.p * W));
     placeAll();
-    this.tweens.add({ targets: t, p: 0, duration: 200, ease: 'Cubic.easeOut', onUpdate: placeAll, onComplete: placeAll });
-    this.time.delayedCall(200, () => {
+    // 20.2 (Clash 2.0): a half-second face-off: in 120 ms, held, gone by 500 ms (it was 1.24 s)
+    const T = clash2On() ? { slam: 120, out: 300, done: 500 } : { slam: 200, out: 1000, done: 1240 };
+    this.tweens.add({ targets: t, p: 0, duration: T.slam, ease: 'Cubic.easeOut', onUpdate: placeAll, onComplete: placeAll });
+    this.time.delayedCall(T.slam, () => {
       play('clash');
       screenShake(this, 0.006, 160);
       // a thin bright slash where the points meet, widening as it fades
       const flash = this.ui(this.add.rectangle(cx, cy, Math.round(W * 0.012), Math.round(H * 0.46), 0xfff6e0, 0.95).setAngle(14).setDepth(256).setBlendMode(Phaser.BlendModes.ADD));
       this.tweens.add({ targets: flash, alpha: 0, scaleX: 5, duration: 200, ease: 'Cubic.easeOut', onComplete: () => flash.destroy() });
     });
-    this.time.delayedCall(1000, () => {
-      this.tweens.add({ targets: t, p: 1, duration: 220, ease: 'Cubic.easeIn', onUpdate: placeAll });
+    this.time.delayedCall(T.out, () => {
+      this.tweens.add({ targets: t, p: 1, duration: T.done - T.out - 20, ease: 'Cubic.easeIn', onUpdate: placeAll });
     });
-    this.time.delayedCall(1240, () => {
+    this.time.delayedCall(T.done, () => {
       for (const side of sides) side.objs.forEach((o) => o.destroy());
       onDone();
     });
