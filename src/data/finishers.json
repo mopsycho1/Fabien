@@ -1,0 +1,20 @@
+{
+  "note": "Roadmap 20.7 (Clash 2.0): each fighter's signature finisher, played in slow motion when it wins a clash (a decisive beat). Built from the poses it already has (art.json) and effects already in the game. windup and strike are pose names; dash = board pixels it drives in on the strike; fx = effects on the foe at the strike: sparks, burst, streak (a speed streak), sonic (Gaha's sonic ring), earth (an earth burst), flame, lightning, crack (cracked ground), waves:<element>. draw = what Suleiman could draw to make it better.",
+  "slowMo": 0.4,
+  "slowMs": 520,
+  "default": { "name": "Finishing Blow", "windup": "windup", "strike": "attack", "dash": 14, "fx": ["sparks", "burst"] },
+  "fighters": {
+    "h1": { "name": "Desert Wind Riposte", "windup": "guard", "strike": "slipStrike", "dash": 18, "fx": ["streak", "sparks"], "draw": "a spinning two-frame counter-slash with his scimitar, the cloth trailing" },
+    "h2": { "name": "Piercing Lunge", "windup": "strikeWindup", "strike": "lungeAttack", "dash": 28, "fx": ["sonic", "sparks"], "draw": "the full-body spear thrust held at its furthest point, with a speed-blur frame before it" },
+    "h3": { "name": "Verse of Ending", "windup": "chant", "strike": "cast", "dash": 0, "fx": ["lightning", "burst"], "draw": "Layra with her staff raised over her head and the lightning gathering in it, then the release" },
+    "h4": { "name": "Spirit Break", "windup": "chant", "strike": "clashPress", "dash": 12, "fx": ["waves:spirit", "burst"], "draw": "Kofi driving a spirit-lit palm into the foe, the spirits swirling round his arm" },
+    "h5": { "name": "Royal Gale", "windup": "drawn", "strike": "gale", "dash": 16, "fx": ["waves:wind", "streak"], "draw": "a wide crescent slash in two frames, the king's cape whipping" },
+    "h6": { "name": "Quake Hammer", "windup": "hammerRaise", "strike": "hammerStrike", "dash": 10, "fx": ["earth", "crack"], "draw": "the hammer overhead at the top of the swing, then the ground-splitting smash" },
+    "e1": { "name": "Earthshaker", "windup": "fistRaised", "strike": "groundPound", "dash": 8, "fx": ["earth", "crack"], "draw": "Tayo leaping with both fists raised, then the landing punch into the ground" },
+    "e2": { "name": "Bull Rush", "windup": "charge", "strike": "attack", "dash": 30, "fx": ["burst", "crack"], "draw": "the mace swung up from below with the horns down, a dust trail behind" },
+    "e3": { "name": "Hidden Fang", "windup": "dodge", "strike": "dagger", "dash": 20, "fx": ["streak", "sparks"], "draw": "a low dash past the foe with the dagger drawn across" },
+    "e4": { "name": "Pyre Ward", "windup": "chant", "strike": "fireAttack", "dash": 10, "fx": ["flame", "burst"], "draw": "Rabdul's spear planted with a pillar of fire bursting up round the foe" },
+    "e5": { "name": "Hollow Cleave", "windup": "cleaveWindup", "strike": "cleave", "dash": 16, "fx": ["waves:hex", "crack", "burst"], "draw": "the twin-prong blade brought down in a full circle, the mask glowing" },
+    "e6": { "name": "Shadow Cut", "windup": "ambush", "strike": "attack", "dash": 24, "fx": ["streak", "sparks"], "draw": "the Thief appearing behind the foe out of smoke, mid-cut" }
+  }
+}

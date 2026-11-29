@@ -58,7 +58,7 @@ import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
 import * as clash2All from '../clash2.js';
-import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell, playFinisher } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -5449,6 +5449,14 @@ export default class BattleScene extends Phaser.Scene {
 
   // The finishing blow: a white flash, the world slows right down for a moment,
   // then the camera eases back out.
+  // Slow motion for a moment (20.7: a clash finisher): the battle runs at "factor" for realMs of real time. Its own
+  // speed factor, so it never undoes a hit-stop or a skip; a cut-in ending clears it too.
+  slowMotion(factor, realMs) {
+    this.setSpeed('finish', factor);
+    clearTimeout(this.finishSlowTimer);
+    this.finishSlowTimer = setTimeout(() => { if (this.sys.isActive()) this.setSpeed('finish', 1); }, realMs);
+  }
+
   finisherSlowMotion() {
     const flash = this.ui(this.add.rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0xffffff, 0.55).setDepth(240));
     this.tweens.add({ targets: flash, alpha: 0, duration: 260, onComplete: () => flash.destroy() });
@@ -6899,6 +6907,8 @@ export default class BattleScene extends Phaser.Scene {
       const winner = beat.winner;
       const loser = beat.loser;
       const awayX = loser.view.x - winner.view.x;
+      // 20.7 (Clash 2.0): the winner's signature finisher, in slow motion; its strike lands with the decisive hit
+      if (clash2On() && strike) at(820, () => playFinisher(this, winner, loser, Math.round(230 * CLASH_PACE)));
       at(1050, () => {
         if (strike) this.showImpact(winner, loser, strike, -awayX >= 0 ? -1 : 1, false);
       });
@@ -10133,6 +10143,7 @@ export default class BattleScene extends Phaser.Scene {
     this.goHome();
     this.setSpeed('skip', 1);
     this.setSpeed('slowMo', 1);
+    if (this.speed.finish !== undefined) this.setSpeed('finish', 1); // (20.7)
     this.inCinematic = false;
     this.skipped = false;
   }

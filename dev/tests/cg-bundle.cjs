@@ -253,7 +253,7 @@ function startClashLoop(scene, a, b) {
     for (const o of u.view.list) if (!keep.has(o)) hidden.push({ o, alpha: o.alpha });
   }
   const frameMs = (i) => Array.isArray(g.ms) ? g.ms[i] : g.ms;
-  let frame = 0, t = 0, fade = 0, stopping = false;
+  let frame = 0, t = 0, fade = 0, stopping = false, pausedMs = 0;
   const loop = {
     name,
     gaha,
@@ -266,7 +266,8 @@ function startClashLoop(scene, a, b) {
       const place = boardPlacement(gaha.view, bull.view, gaha.topY - 12, g);
       img.setPosition(place.x + loop.shift.x, place.y + 6 + loop.shift.y).setScale(place.scale).setFlipX(place.flip);
       img.setDepth(Math.min(gaha.view.depth, bull.view.depth) - 0.05);
-      fade = Math.min(1, fade + ms / 160);
+      pausedMs = Math.max(0, pausedMs - ms);
+      fade = pausedMs > 0 ? Math.max(0, fade - ms / 120) : Math.min(1, fade + ms / 160);
       img.setAlpha(fade);
       for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha * (1 - fade));
       t += ms;
@@ -284,6 +285,12 @@ function startClashLoop(scene, a, b) {
       for (const h of hidden) if (h.o.active) h.o.setAlpha(h.alpha);
       if (!img.active) return;
       scene.tweens.add({ targets: img, alpha: 0, duration: 200, onComplete: () => img.destroy() });
+    },
+    pauseFor(ms) {
+      pausedMs = Math.max(pausedMs, ms);
+    },
+    get paused() {
+      return pausedMs > 0;
     },
     get running() {
       return !stopping && img.active;

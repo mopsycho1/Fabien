@@ -19,7 +19,19 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   // the pair side by side in the middle, everyone else away
   let i = 0; for (const u of b.units) if (u !== gaha && u !== bull) b.placeUnit(u, i++ % 11, 0);
   b.placeUnit(gaha, 5, 6); b.placeUnit(bull, 5, 5);
-  const engage = async () => { b.activeUnit = gaha; gaha.hasActed = false; let done = false; b.busy = true; b.performEngage(gaha, bull, () => { done = true; b.busy = false; }); const t = Date.now(); while (!done && Date.now() - t < 15000) await sleep(30); return done; };
+  // engage; again if the opening beat already ended the clash (a decisive push: dice)
+  const engage = async () => {
+    for (let k = 0; k < 8; k++) {
+      for (const u of [gaha, bull]) { u.hp = u.maxHp; u.engagedWith = null; u.engagement = null; u.status = { ...(u.status || {}), offBalance: false }; }
+      b.placeUnit(gaha, 5, 6); b.placeUnit(bull, 5, 5);
+      b.activeUnit = gaha; gaha.hasActed = false; let done = false; b.busy = true;
+      b.performEngage(gaha, bull, () => { done = true; b.busy = false; });
+      const t = Date.now(); while (!done && Date.now() - t < 15000) await sleep(30);
+      if (gaha.engagedWith === bull) return true;
+      await sleep(300);
+    }
+    return false;
+  };
   const figureAlpha = (u) => u.sprite.alpha;
 
   // ---------- Off ----------
@@ -35,14 +47,14 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   if (b.load.isLoading()) await sleep(200);
   let t = Date.now(); while (b.load.isLoading() && Date.now() - t < 30000) await sleep(100);
   check('On: the GIF frames are loaded', b.textures.exists('clashgif:' + Object.keys(require('../../src/data/clashGifs.json').gifs)[0] + ':1'));
-  const plateBefore = gaha.plate.alpha;
   check('On: the clash opens', await engage());
   await sleep(500);
   const loops = b.clashLoops || [];
   check('a painting loops on the pair', loops.length === 1 && loops[0].loop.running, loops.length);
   const lp = loops[0] && loops[0].loop;
   check('their figures have stepped out', figureAlpha(gaha) < 0.05 && figureAlpha(bull) < 0.05, figureAlpha(gaha).toFixed(2) + ' ' + figureAlpha(bull).toFixed(2));
-  check('their health plates are left alone (shown or hidden as before)', gaha.plate.alpha === plateBefore, plateBefore + ' ' + gaha.plate.alpha);
+  gaha.plate.setAlpha(1); await sleep(100); // (a plate shows when its fighter is hit: the painting must never hide it)
+  check('their health plates are left alone (never hidden by the painting)', gaha.plate.alpha === 1, gaha.plate.alpha);
   check('it is drawn just under the two fighters (bars, words, meter over it)', lp && lp.img.depth < Math.min(gaha.view.depth, bull.view.depth) && lp.img.depth > Math.min(gaha.view.depth, bull.view.depth) - 1, lp && lp.img.depth);
   // it loops: the frame changes over time, and goes round past its last frame
   const G = require('../../src/data/clashGifs.json').gifs[lp.name];
@@ -50,6 +62,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const one = (Array.isArray(G.ms) ? G.ms.reduce((x, y) => x + y, 0) : G.ms * G.frames);
   check('it plays every frame and goes round again', seen.size === G.frames && 4000 > one, seen.size + ' of ' + G.frames + ', one round ' + one + ' ms');
   // follows a fighter that moves
+  gaha.engagement.track = 0; await sleep(400); // (the tug of war, 20.4, slides it too: no lead for this check)
   const x0 = lp.img.x; gaha.view.x += 30; await sleep(60);
   check('it follows the fighters', Math.abs(lp.img.x - x0 - 15) < 2, (lp.img.x - x0).toFixed(1));
   gaha.view.x -= 30;

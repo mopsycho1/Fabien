@@ -3,7 +3,8 @@
 // clash plays exactly as before. BattleScene calls clash2Frame every frame and the beat hooks below at the right moments.
 import Phaser from 'phaser';
 import { lookOn } from './look2.js';
-import { fxMode, sandImpact, clashShock } from './spellArt.js';
+import { fxMode, sandImpact, clashShock, speedStreak, lightningStrike, earthBurst, flameBurst, sonicRing, decisiveBurst, clashSparks } from './spellArt.js';
+import finishers from './data/finishers.json';
 import { hitSpark, screenShake } from './effects.js';
 import { energyWaves, elementOf } from './fxLayers.js';
 import { play } from './audio.js';
@@ -483,4 +484,51 @@ function tellGlow(scene, unit, stance) {
   // gone with the turn, whatever happens
   const turn = scene.turnCount;
   const check = scene.time.addEvent({ delay: 300, loop: true, callback: () => { if (scene.turnCount !== turn || !g.active || unit.engagedWith !== tell.actor) { if (g.active) g.destroy(); check.remove(false); } } });
+}
+
+// ---------- 20.7 Finishers ----------
+// A fighter that wins a clash (a decisive beat) plays its signature finisher in slow motion: its wind-up pose (drawn back a
+// little), its name in the lane under the turn strip, then the strike pose driving in with its effects on the foe; the
+// game's own decisive strike lands in the same moment. Recipes in src/data/finishers.json (with what Suleiman could draw).
+export function finisherOf(unit) {
+  return { ...finishers.default, ...(finishers.fighters[unit.id] || {}) };
+}
+
+// winner, loser: the units. strikeIn: ms until the strike (the decisive hit lands then). Returns the recipe used.
+export function playFinisher(scene, winner, loser, strikeIn = 230) {
+  if (!winner.view || !loser.view || !winner.alive) return null;
+  const f = finisherOf(winner);
+  const gif = (scene.clashLoops || []).find(({ loop }) => loop.gaha === winner || loop.bull === winner);
+  if (gif) gif.loop.pauseFor(1600); // his painting steps aside: the real fighters play the finisher
+  const dx = loser.view.x - winner.view.x;
+  const dir = dx >= 0 ? 1 : -1;
+  const pose = (p, fallback) => (scene.hasPose(winner, p) ? p : fallback);
+  scene.slowMotion(finishers.slowMo, finishers.slowMs);
+  scene.showPose(winner, pose(f.windup, 'windup'), dx);
+  const s = winner.sprite;
+  const x0 = s && s.active ? s.x : 0;
+  if (s && s.active) scene.tweens.add({ targets: s, x: x0 - dir * 8, duration: strikeIn * 0.8, ease: 'Sine.easeOut' });
+  scene.floatText(winner, f.name, '#ffe08a', { pop: true });
+  play('whoosh');
+  scene.time.delayedCall(strikeIn, () => {
+    if (!winner.view || !winner.alive) return;
+    scene.showPose(winner, pose(f.strike, 'attack'), dx);
+    if (s && s.active) scene.tweens.add({ targets: s, x: x0 + dir * f.dash, duration: 110, ease: 'Quad.easeOut', yoyo: true, hold: 220, onComplete: () => { if (s.active) s.x = x0; } });
+    const lx = loser.view.x, ly = loser.view.y, cy = loser.view.y - loser.centerY;
+    for (const fx of f.fx) {
+      if (fx === 'sparks') clashSparks(scene, lx - dir * 10, cy, 82, true);
+      else if (fx === 'burst') decisiveBurst(scene, lx, ly, loser.view.depth + 2);
+      else if (fx === 'streak') speedStreak(scene, winner.view.x, winner.view.y - winner.centerY, dx);
+      else if (fx === 'sonic') sonicRing(scene, lx - dir * 20, cy, dir > 0 ? 0 : 180, 1.2);
+      else if (fx === 'earth') earthBurst(scene, lx, ly, 1.1, dir < 0);
+      else if (fx === 'flame') flameBurst(scene, lx, ly);
+      else if (fx === 'lightning') lightningStrike(scene, lx, ly, { big: true });
+      else if (fx === 'crack') groundCrack(scene, lx, ly, loser.view.depth - 0.2);
+      else if (fx.startsWith('waves:')) energyWaves(scene, lx, ly, elementOf(fx.slice(6)).glow, { count: 3, size: 1.3, gap: 70 });
+    }
+    play('impact');
+    screenShake(scene, 0.008, 220);
+  });
+  scene.events.emit('clash2:finisher', { winner, loser, recipe: f }); // (tests)
+  return f;
 }
