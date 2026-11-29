@@ -3,7 +3,7 @@
 // clash plays exactly as before. BattleScene calls clash2Frame every frame and the beat hooks below at the right moments.
 import Phaser from 'phaser';
 import { lookOn } from './look2.js';
-import { fxMode } from './spellArt.js';
+import { fxMode, sandImpact } from './spellArt.js';
 import { isGifPair, startClashLoop } from './clashGif.js';
 
 export function clash2On() {
@@ -44,6 +44,7 @@ export function clash2Frame(scene, ms) {
     return true;
   });
   stageFrame(scene);
+  rigFrame(scene, pairs, ms);
 }
 
 // The loop playing for this unit's clash, or null.
@@ -168,4 +169,141 @@ function stageFrame(scene) {
     st.pipe.radius = (STAGE_CLEAR / v.height) * 0.9;
     st.pipe.amount = st.amount;
   }
+}
+
+// ---------- 20.3 Living poses and 20.4 the tug of war ----------
+// A "rig" per locked pair moves only the figures' pictures inside their views (never the views: a fighter's tile and
+// everything measured from it stay put; the bot's OFF TILE check reads the views). Every frame, on the battle's clock:
+//   - 20.4 the meter moves the fighters: both slide along the line between them by TUG_PX a point of momentum, the
+//     leader forward and the loser back across the tile (at 3 points, about a third of a tile). A change of the meter is
+//     a shove: it springs over about 150 ms, kicks up dust at the loser's feet, and a big one (2 points at once, or up to
+//     the last point) cracks the ground under it. With his GIF on the pair, the painting moves instead.
+//   - 20.3 pairs without a GIF hold their clash poses (BattleScene.clashHoldPose) and push-and-strain: both lean into the
+//     other from the feet in a slow rhythm, trembling a little at the peak. The sway rests while a beat plays (the beat
+//     has its own moves) and comes back after it. Never a constant: nothing stands frozen.
+const TUG_PX = 11;          // board pixels the pair slides per point of momentum
+const STRAIN_MS = 1500;     // one push-and-strain breath
+const LEAN_DEG = [1.2, 4];  // the lean from the feet: at rest, at the peak of the push
+const PRESS_PX = 2.5;       // and how far the body presses in at the peak
+
+function rigFrame(scene, pairs, ms) {
+  scene.clashRigs = scene.clashRigs || [];
+  const now = scene.time.now;
+  for (const p of pairs) if (!scene.clashRigs.some((r) => r.eng === p.eng)) scene.clashRigs.push(newRig(scene, p));
+  scene.clashRigs = scene.clashRigs.filter((rig) => {
+    if (!pairs.some((p) => p.eng === rig.eng)) { releaseRig(scene, rig); return false; }
+    stepRig(scene, rig, ms, now);
+    return true;
+  });
+}
+
+function newRig(scene, { a, b, eng }) {
+  const rig = { eng, a, b, shift: 0, target: null, sway: 0, poseAt: 0, base: new Map() };
+  for (const u of [a, b]) if (u.sprite) rig.base.set(u, { x: 0, y: u.restY !== undefined ? u.restY : u.sprite.y });
+  return rig;
+}
+
+// the fighter the meter counts from (its track is "first"'s lead) and the other
+function sidesOf(rig) {
+  const first = rig.eng.first && (rig.eng.first === rig.a || rig.eng.first === rig.b) ? rig.eng.first : rig.a;
+  return { first, other: first === rig.a ? rig.b : rig.a };
+}
+
+function stepRig(scene, rig, ms, now) {
+  const { first, other } = sidesOf(rig);
+  const track = Math.max(-3, Math.min(3, rig.eng.track || 0));
+  // 20.4: a change of the meter is a shove
+  if (rig.target === null) { rig.target = track; rig.shift = track; }
+  if (track !== rig.target) {
+    const delta = track - rig.target;
+    rig.target = track;
+    const loser = delta > 0 ? other : first;
+    const winner = loser === first ? other : first;
+    shoveFx(scene, winner, loser, Math.abs(delta) >= 2 || Math.abs(track) === 3);
+  }
+  rig.shift += (rig.target - rig.shift) * Math.min(1, ms / 70);
+  // the line from first to other on the screen
+  let ux = other.view.x - first.view.x, uy = other.view.y - first.view.y;
+  const len = Math.hypot(ux, uy) || 1;
+  ux /= len; uy /= len;
+  const tug = { x: ux * rig.shift * TUG_PX, y: uy * rig.shift * TUG_PX };
+  const loop = (scene.clashLoops || []).find((l) => l.eng === rig.eng);
+  if (loop) { loop.loop.shift = tug; return; } // his painting slides instead (its figures are hidden)
+  // 20.3: the sway rests while a beat plays, and comes back after it
+  const idle = !scene.busy && !scene.inCinematic;
+  rig.sway += ((idle ? 1 : 0) - rig.sway) * Math.min(1, ms / 220);
+  const breath = 0.5 - 0.5 * Math.cos((now / STRAIN_MS) * Math.PI * 2); // 0 to 1 and back
+  const tremble = breath > 0.8 ? Math.sin(now / 23) * 0.7 * (breath - 0.8) * 5 : 0;
+  if (idle && now >= rig.poseAt) { rig.poseAt = now + 250; scene.clashHoldPose(first); scene.clashHoldPose(other); }
+  for (const u of [first, other]) {
+    const s = u.sprite;
+    if (!s || !s.active || u.knock) continue;
+    const base = rig.base.get(u) || { x: 0, y: s.y };
+    const toFoe = (u === first ? 1 : -1) * Math.sign(ux || 1); // which way across the screen its foe is
+    const lean = (LEAN_DEG[0] + (LEAN_DEG[1] - LEAN_DEG[0]) * breath) * rig.sway;
+    s.setAngle(toFoe * lean);
+    if (scene.tweens.isTweening(s)) continue; // a beat's own move on the picture (a recoil, a lunge) plays out first
+    s.x = base.x + tug.x + toFoe * (PRESS_PX * breath + tremble) * rig.sway;
+    s.y = (u.restY !== undefined ? u.restY : base.y) + tug.y;
+  }
+}
+
+// The pair is no longer locked: the pictures go back to the middle of their views, upright.
+function releaseRig(scene, rig) {
+  for (const u of [rig.a, rig.b]) {
+    const s = u.sprite;
+    if (!s || !s.active) continue;
+    const base = rig.base.get(u) || { x: 0, y: s.y };
+    s.setAngle(0);
+    s.x = base.x;
+    if (!u.knock) s.y = u.restY !== undefined ? u.restY : base.y;
+    if (u.alive && !u.engagedWith && !scene.busy) scene.showStanding(u);
+  }
+}
+
+// A shove: dust at the loser's feet; a big one cracks the ground under it.
+function shoveFx(scene, winner, loser, big) {
+  if (!loser.view || !winner.view) return;
+  const dir = loser.view.x >= winner.view.x ? 1 : -1;
+  sandImpact(scene, loser.view.x, loser.view.y, dir);
+  dustPuffs(scene, loser.view.x, loser.view.y, dir, big ? 9 : 5);
+  if (big) groundCrack(scene, loser.view.x, loser.view.y, loser.view.depth - 0.2);
+  scene.events.emit('clash2:shove', { winner, loser, big }); // (tests, and the sound in 20.9)
+}
+
+function dustPuffs(scene, x, y, dir, n) {
+  if (!scene.textures.exists('fx-dot')) return;
+  for (let i = 0; i < (fxMode() === 'light' ? Math.ceil(n / 2) : n); i++) {
+    const a = (i / n) * Math.PI - Math.PI / 2;
+    const p = scene.add.image(x + Math.cos(a) * 8, y - 2, 'fx-dot').setTint(0xc9a06a).setAlpha(0.7).setScale(0.35 + (i % 3) * 0.12).setDepth(80);
+    scene.tweens.add({
+      targets: p, x: p.x + dir * (14 + (i % 4) * 7) + Math.cos(a) * 10, y: p.y - 10 - (i % 3) * 6,
+      alpha: 0, scale: p.scale * 2.2, duration: 520 + (i % 3) * 120, ease: 'Quad.easeOut', onComplete: () => p.destroy(),
+    });
+  }
+}
+
+// Cracks in the floor: jagged dark lines out from the feet, flattened onto the tile (the board is seen at an angle),
+// with a thin lit edge; they hold a moment and fade.
+export function groundCrack(scene, x, y, depth) {
+  const g = scene.add.graphics().setPosition(x, y).setDepth(depth);
+  const arms = 6;
+  for (let i = 0; i < arms; i++) {
+    const ang = (i / arms) * Math.PI * 2 + Math.sin(i * 7.3) * 0.35;
+    let px = 0, py = 0;
+    const pts = [{ x: 0, y: 0 }];
+    const segs = 3 + (i % 2);
+    for (let k = 1; k <= segs; k++) {
+      const r = k * (11 + (i % 3) * 3);
+      const wob = Math.sin(i * 3.1 + k * 5.7) * 0.4;
+      px = Math.cos(ang + wob) * r; py = Math.sin(ang + wob) * r * 0.5;
+      pts.push({ x: px, y: py });
+    }
+    g.lineStyle(3, 0x1c120a, 0.85).strokePoints(pts, false);
+    g.lineStyle(1, 0xe0b878, 0.45).strokePoints(pts.map((p) => ({ x: p.x, y: p.y - 1.5 })), false);
+  }
+  g.setScale(0.4);
+  scene.tweens.add({ targets: g, scale: 1, duration: 120, ease: 'Quad.easeOut' });
+  scene.tweens.add({ targets: g, alpha: 0, delay: 1100, duration: 600, onComplete: () => g.destroy() });
+  return g;
 }

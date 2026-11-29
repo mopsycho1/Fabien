@@ -4762,6 +4762,24 @@ export default class BattleScene extends Phaser.Scene {
 
   // The picture for a stance in a clash: his close-up poses when the unit
   // has them (Gaha, roadmap 9.9), else the usual ones.
+  // 20.3 (Clash 2.0): between beats a locked fighter holds the pose of the stance it last took (his own clash poses where
+  // drawn, Gaha and Kofi; else wind-up for Press, guard for Guard, the ready stance for Slip). Hurt fighters keep their weak
+  // look (1.32), and a fighter holding its close weapon (the archer's dagger) keeps that stance.
+  clashHoldPose(unit) {
+    const foe = unit.engagedWith;
+    if (!foe || !unit.alive || unit.knock || !unit.sprite || !unit.sprite.active || !foe.view) return;
+    if (unit.closeWeapon || (unit.hp / unit.maxHp <= HURT_FACE_AT)) return;
+    const eng = unit.engagement || foe.engagement;
+    const stance = (eng && eng.lastStance && eng.lastStance[unit.id]) || unit.stance || autoStance(unit);
+    const own = { press: 'clashPress', guard: 'clashGuard', slip: 'clashSlip', break: 'clashSlip' }[stance];
+    const pose = own && this.hasPose(unit, own) ? own : { press: 'windup', guard: 'guard', slip: 'ready', break: 'ready' }[stance];
+    if (!pose || !this.hasPose(unit, pose)) return;
+    if (unit.heldPose === pose && unit.sprite.texture.key === unit.heldKey) return;
+    this.showPose(unit, pose, foe.view.x - unit.view.x);
+    unit.heldPose = pose;
+    unit.heldKey = unit.sprite.texture.key;
+  }
+
   clashPose(unit, stance) {
     const own = { press: 'clashPress', guard: 'clashGuard', slip: 'clashSlip', break: 'clashSlip' }[stance];
     if (own && this.hasPose(unit, own)) return own;
@@ -6605,6 +6623,8 @@ export default class BattleScene extends Phaser.Scene {
     actor.hasActed = true;
     this.refreshButtons();
     const beat = resolveBeat(actor, stance, holder, holderStance, CONTEST_CTX, empowered, opening);
+    const eng = actor.engagement || holder.engagement; // (20.3: each fighter holds the pose of the stance it last took)
+    if (eng) eng.lastStance = { ...(eng.lastStance || {}), [actor.id]: stance, [holder.id]: holderStance };
     // Gadara's Mask Gauge: +1 for holding a clash (a beat he wins or stands even), once between his turns (10.53)
     for (const u of [actor, holder]) if (beat.kind !== 'break' && beat.loser !== u) feedMaskOnce(u, 'beat', KING_RULES.gadara.mask.beat);
     const outcome = this.applyBeat(beat);
@@ -10384,7 +10404,7 @@ export default class BattleScene extends Phaser.Scene {
       delay: 450,
       loop: true,
       callback: () => {
-        if (!this.clashLifeOn || this.busy || this.inCinematic || this.battleOver || this.rotating) return;
+        if (!this.clashLifeOn || this.busy || this.inCinematic || this.battleOver || this.rotating || clash2On()) return; // (Clash 2.0: the living poses take over, 20.3)
         const now = this.time.now;
         const done = new Set();
         for (const a of this.units) {

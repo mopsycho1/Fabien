@@ -51,6 +51,13 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
       await waitIdle(); await page.waitForTimeout(900);
       const between = await state();
       await page.screenshot({ path: out + '/' + view + '_' + tag + '_3_between.png' });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: out + '/' + view + '_' + tag + '_3b_between.png' }); // (20.3: the sway, 0.7 s later)
+      // 20.4: a big shove (the meter jumps two points): dust and a crack
+      const shoved = await page.evaluate(() => { const b = window.__game.scene.getScene('BattleScene'); const h = b.units.find((u) => u.side === 'hero' && u.engagedWith); if (!h) return false; const e = h.engagement; e.track = (e.track || 0) >= 0 ? Math.max(-3, (e.track || 0) - 2) : Math.min(3, e.track + 2); return true; });
+      await page.waitForTimeout(160);
+      if (shoved) await page.screenshot({ path: out + '/' + view + '_' + tag + '_3c_shove.png' });
+      await page.waitForTimeout(600);
       for (const s of ['guard', 'slip', 'press']) {
         await beat(s); await page.waitForTimeout(650);
         await page.screenshot({ path: out + '/' + view + '_' + tag + '_4_' + s + '.png' });
