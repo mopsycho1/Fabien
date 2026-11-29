@@ -57,7 +57,7 @@ import { installFighterLight } from '../fighterLight.js';
 import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
-import { clash2Frame, clash2On, stageIn, stageOut } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -6779,8 +6779,11 @@ export default class BattleScene extends Phaser.Scene {
     // (side: which way is away from the foe, for the small cards beside a fighter)
     const away = (u) => (u === a ? (dx > 0 ? -1 : 1) : dx > 0 ? 1 : -1);
     at(80, () => {
-      this.floatText(a, stanceName(beat.actorStance).toUpperCase() + (beat.empowered ? '+' : ''), stanceColor[beat.actorStance]);
-      this.floatText(b, stanceName(beat.holderStance).toUpperCase(), stanceColor[beat.holderStance]);
+      if (clash2On()) stancesSlam(this, a, beat.actorStance, b, beat.holderStance, beat.empowered); // 20.5: both choices slam in together
+      else {
+        this.floatText(a, stanceName(beat.actorStance).toUpperCase() + (beat.empowered ? '+' : ''), stanceColor[beat.actorStance]);
+        this.floatText(b, stanceName(beat.holderStance).toUpperCase(), stanceColor[beat.holderStance]);
+      }
       // spending Poise to Empower shows his Empower card beside the fighter
       if (beat.empowered) {
         this.statusCard(a, 'empower', { label: 'Empower', color: '#ffd27a', side: away(a) });
@@ -6833,6 +6836,7 @@ export default class BattleScene extends Phaser.Scene {
         if (ring) ring.pulse(beat.winner, beat.decisive); // 16.1 step 10
         clashShock(this, a, b, beat.decisive); // his clash shockwave GIF (6.88)
         this.clashPunch(opening || beat.decisive); // 16.1 step 9: zoom punch, plus slow-mo on big beats
+        if (clash2On()) beatLands(this, beat); // 20.5: the exchange for the matchup, a freeze, layered sound
         this.refreshEngagementMarks(); // the momentum bar moves
       });
       at(700, () => {

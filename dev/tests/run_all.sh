@@ -62,6 +62,7 @@ settings_for() {
     n133) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: the clash GIF loops for the whole clash (20.1)
     n134) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: the clash takes the stage (20.2)
     n135) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: living poses and the tug of war (20.3, 20.4)
+    n136) echo "FABIEN_MAP=cavern FABIEN_BENCH=" ;; # Clash 2.0: every beat lands (20.5)
     n125) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=" ;; # the Thief's Steal (19.11)
     n122) echo "FABIEN_MAP=cavern FABIEN_BENCH= FABIEN_KINGS=1" ;; # Gadara the tank, Shadow Step and Shadow Passage (10.53)
     n119|n120) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_KINGS=1 FABIEN_BENCH=" ;; # part 0 bugs 26 Nov: Sudeen walks after each skill, everyone back in his stance

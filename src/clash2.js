@@ -3,7 +3,10 @@
 // clash plays exactly as before. BattleScene calls clash2Frame every frame and the beat hooks below at the right moments.
 import Phaser from 'phaser';
 import { lookOn } from './look2.js';
-import { fxMode, sandImpact } from './spellArt.js';
+import { fxMode, sandImpact, clashShock } from './spellArt.js';
+import { hitSpark, screenShake } from './effects.js';
+import { energyWaves, elementOf } from './fxLayers.js';
+import { play } from './audio.js';
 import { isGifPair, startClashLoop } from './clashGif.js';
 
 export function clash2On() {
@@ -306,4 +309,109 @@ export function groundCrack(scene, x, y, depth) {
   scene.tweens.add({ targets: g, scale: 1, duration: 120, ease: 'Quad.easeOut' });
   scene.tweens.add({ targets: g, alpha: 0, delay: 1100, duration: 600, onComplete: () => g.destroy() });
   return g;
+}
+
+// ---------- 20.5 Every beat lands ----------
+// Both choices slam in together: two plates (the stance, in its colour) fly in from either side over the pair and hit in
+// the middle with a flash; then, at the contact, a short exchange for the matchup:
+//   - two Presses collide: a shockwave (his clash shock, strong, and waves along the ground), both thrown back a little
+//   - a Slip: the slipper sidesteps (off the line, then back) and counters with a strike
+//   - a Guard: the blow lands on the guard in a shower of sparks, and the guard gives a little
+// and on every one a short freeze (hit-stop), a light shake and layered sound.
+export const STANCE_COLOR = { press: '#ff9a6a', guard: '#e8c690', slip: '#9fd4ff', break: '#cfe8ff' };
+const STANCE_WORD = { press: 'PRESS', guard: 'GUARD', slip: 'SLIP', break: 'BREAK' };
+
+// The two plates. a is the actor (its stance first), b the holder. Returns the moment (ms) they meet.
+export function stancesSlam(scene, a, aStance, b, bStance, empowered) {
+  const meet = 220;
+  const midX = (a.view.x + b.view.x) / 2;
+  const top = Math.min(a.view.y - a.topY, b.view.y - b.topY) - 26;
+  const aLeft = a.view.x <= b.view.x;
+  const plate = (stance, plus, fromLeft) => {
+    const t = scene.add.text(0, 0, STANCE_WORD[stance] + (plus ? '+' : ''), { fontFamily: 'Georgia, serif', fontSize: '30px', fontStyle: 'bold', color: STANCE_COLOR[stance], stroke: '#1a1410', strokeThickness: 6 }).setOrigin(fromLeft ? 1 : 0, 0.5);
+    const c = scene.add.container(midX + (fromLeft ? -150 : 150), top, [t]).setDepth(88).setAlpha(0).setScale(0.72);
+    scene.tweens.add({ targets: c, x: midX + (fromLeft ? -4 : 4), alpha: 1, duration: meet, ease: 'Cubic.easeIn' });
+    scene.tweens.add({ targets: c, alpha: 0, y: top - 14, delay: meet + 520, duration: 260, onComplete: () => c.destroy() });
+    return c;
+  };
+  const pa = plate(aStance, empowered, aLeft);
+  const pb = plate(bStance, false, !aLeft);
+  scene.time.delayedCall(meet, () => {
+    hitSpark(scene, midX, top, 0xfff0c8, 7);
+    screenShake(scene, 0.003, 90);
+    play('bash');
+    for (const p of [pa, pb]) if (p.active) scene.tweens.add({ targets: p, scale: 0.86, duration: 80, yoyo: true });
+  });
+  return meet;
+}
+
+// Which exchange a matchup plays.
+export function exchangeKind(aStance, bStance) {
+  if (aStance === 'press' && bStance === 'press') return 'shock';
+  if (aStance === 'slip' || bStance === 'slip') return 'slip';
+  if (aStance === 'guard' || bStance === 'guard') return 'guard';
+  return 'shock';
+}
+
+// The contact. beat is the resolved beat (actor, holder, their stances, winner). Returns the kind it played.
+export function beatLands(scene, beat) {
+  const a = beat.actor, b = beat.holder;
+  if (!a.view || !b.view) return null;
+  const kind = exchangeKind(beat.actorStance, beat.holderStance);
+  const mid = { x: (a.view.x + b.view.x) / 2, y: (a.view.y - a.centerY + b.view.y - b.centerY) / 2 };
+  const feet = { x: (a.view.x + b.view.x) / 2, y: (a.view.y + b.view.y) / 2 };
+  scene.hitStop(kind === 'shock' ? 110 : 75); // the freeze on impact
+  screenShake(scene, kind === 'shock' ? 0.006 : 0.004, 140);
+  play('clash');
+  if (kind === 'shock') {
+    clashShock(scene, a, b, true);
+    energyWaves(scene, feet.x, feet.y, elementOf('fire').glow, { count: 3, size: 1.4, gap: 70 });
+    play('impact');
+    for (const u of [a, b]) recoilPicture(scene, u, u === a ? b : a, 9);
+  } else if (kind === 'slip') {
+    play('whoosh');
+    for (const u of [a, b]) {
+      const st = u === a ? beat.actorStance : beat.holderStance;
+      if (st !== 'slip') continue;
+      const foe = u === a ? b : a;
+      sidestepCounter(scene, u, foe);
+    }
+    scene.time.delayedCall(170, () => play('slash'));
+  } else {
+    const guard = beat.holderStance === 'guard' ? b : a;
+    const striker = guard === a ? b : a;
+    const at = { x: guard.view.x + (striker.view.x - guard.view.x) * 0.3, y: guard.view.y - guard.centerY };
+    hitSpark(scene, at.x, at.y, 0xffe08a, 14);
+    hitSpark(scene, at.x, at.y, 0xffffff, 6);
+    scene.time.delayedCall(70, () => hitSpark(scene, at.x, at.y - 8, 0xffc070, 8));
+    play('bash');
+    recoilPicture(scene, guard, striker, 6);
+  }
+  scene.events.emit('clash2:exchange', { kind, beat }); // (tests)
+  return kind;
+}
+
+// The picture gives a little, away from the foe, and comes back (x only, from its rest: never a relative y move).
+function recoilPicture(scene, u, foe, px) {
+  const s = u.sprite;
+  if (!s || !s.active || u.knock) return;
+  const dir = u.view.x >= foe.view.x ? 1 : -1;
+  const x0 = s.x;
+  scene.tweens.add({ targets: s, x: x0 + dir * px, duration: 90, ease: 'Quad.easeOut', yoyo: true, hold: 60, onComplete: () => { if (s.active) s.x = x0; } });
+}
+
+// A Slip: off the line to one side, then back in with a strike.
+function sidestepCounter(scene, u, foe) {
+  const s = u.sprite;
+  if (!s || !s.active || u.knock) return;
+  const dx = foe.view.x - u.view.x;
+  const away = dx >= 0 ? -1 : 1;
+  const x0 = s.x, y0 = u.restY !== undefined ? u.restY : s.y;
+  scene.showPose(u, scene.hasPose(u, 'dodge') ? 'dodge' : 'ready', dx);
+  scene.tweens.add({ targets: s, x: x0 + away * 14, y: y0 + 7, duration: 110, ease: 'Quad.easeOut' });
+  scene.time.delayedCall(150, () => {
+    if (!s.active) return;
+    scene.showPose(u, scene.hasPose(u, 'slipStrike') ? 'slipStrike' : 'attack', dx);
+    scene.tweens.add({ targets: s, x: x0 - away * 8, y: y0, duration: 90, ease: 'Quad.easeIn', yoyo: true, hold: 70, onComplete: () => { if (s.active) { s.x = x0; s.y = y0; } } });
+  });
 }

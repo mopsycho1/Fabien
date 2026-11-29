@@ -59,7 +59,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
       if (shoved) await page.screenshot({ path: out + '/' + view + '_' + tag + '_3c_shove.png' });
       await page.waitForTimeout(600);
       for (const s of ['guard', 'slip', 'press']) {
-        await beat(s); await page.waitForTimeout(650);
+        await beat(s); await page.waitForTimeout(+(process.env.SHOT_MS || 650));
         await page.screenshot({ path: out + '/' + view + '_' + tag + '_4_' + s + '.png' });
         await waitIdle(); await page.waitForTimeout(400);
       }
