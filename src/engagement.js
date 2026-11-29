@@ -418,6 +418,7 @@ export function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empow
     offBalance: isOffBalance(unit) ? -rules.offBalance.contest : 0,
     empower: empowered ? rules.poise.empower : 0,
     assist: assistOn(unit) ? rules.assist.bonus : 0, // 20.8: an ally has joined this clash on its side
+    timing: unit.timingBonus || 0, // 20.10: a perfectly timed tap (Clash timing, the player only)
   };
 }
 

@@ -560,3 +560,58 @@ function heartFrame(scene, pairs) {
     scene.events.emit('clash2:heart', { on: want, fast });
   }
 }
+
+// ---------- 20.10 Optional perfect timing ----------
+// Its own Settings row, "Clash timing" (Off by default), and only with Clash 2.0 on. When the player picks a stance, a gold
+// ring closes on the fighter's feet over TIMING.ms; the beat resolves the moment it closes. A tap (or Space) within
+// TIMING.perfect ms of that moment is "Perfect!" and adds TIMING.bonus to the fighter's score for that beat. No tap: no
+// bonus, nothing lost. The computer never gets it.
+export const TIMING = { ms: 900, perfect: 110, bonus: 1, grace: 220 };
+
+export function timingOn() {
+  return clash2On() && lookOn('clashTiming');
+}
+
+// Shows the ring on "unit" and calls onResult({ bonus, dt, tapped }) once the beat resolves (dt: the tap's distance from
+// the close, in ms; negative = early). While it runs, scene.timingRing.tap() is how a tap reaches it.
+export function timingRing(scene, unit, onResult) {
+  const R0 = 118, R1 = 30;
+  const g = scene.add.graphics().setDepth(86);
+  const t0 = scene.time.now;
+  const closeAt = t0 + TIMING.ms;
+  let tapped = null, done = false;
+  const draw = () => {
+    if (!g.active || !unit.view) return;
+    const p = Math.min(1, (scene.time.now - t0) / TIMING.ms);
+    const r = R0 + (R1 - R0) * p;
+    g.clear().setPosition(unit.view.x, unit.view.y);
+    g.lineStyle(3, 0xffe08a, 0.9).strokeEllipse(0, 0, R1 * 2, R1);   // the target
+    g.lineStyle(4, 0xfff6e0, 0.35 + 0.6 * p).strokeEllipse(0, 0, r * 2, r); // the closing ring
+  };
+  const tick = scene.time.addEvent({ delay: 16, loop: true, callback: draw });
+  draw();
+  const finish = () => {
+    if (done) return;
+    done = true;
+    tick.remove(false);
+    scene.timingRing = null;
+    const dt = tapped === null ? null : tapped - closeAt;
+    const perfect = dt !== null && Math.abs(dt) <= TIMING.perfect;
+    if (perfect) { play('select'); hitSpark(scene, unit.view.x, unit.view.y - 10, 0xffe08a, 10); scene.floatText(unit, 'Perfect!', '#ffe08a', { pop: true }); }
+    else if (dt !== null) scene.floatText(unit, dt < 0 ? 'Early' : 'Late', '#cfc3a8');
+    scene.tweens.add({ targets: g, alpha: 0, duration: 160, onComplete: () => g.destroy() });
+    scene.events.emit('clash2:timing', { dt, perfect });
+    onResult({ bonus: perfect ? TIMING.bonus : 0, dt, tapped: dt !== null });
+  };
+  scene.timingRing = {
+    tap() {
+      if (done || tapped !== null) return;
+      tapped = scene.time.now;
+      // a tap after the close resolves at once; a tap before it waits for the close (so the ring is seen to land)
+      if (tapped >= closeAt) finish();
+    },
+    get closeAt() { return closeAt; },
+  };
+  scene.time.delayedCall(TIMING.ms, () => { if (tapped !== null) finish(); });
+  scene.time.delayedCall(TIMING.ms + TIMING.grace, finish); // no tap: the beat goes on without a bonus
+}

@@ -1807,8 +1807,10 @@ function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empowered = 
     height: highGround ? Math.max(0, heightDiff) * terrain_default.openingHeightBonusPerLevel : 0,
     offBalance: isOffBalance(unit) ? -engagement_default.offBalance.contest : 0,
     empower: empowered ? engagement_default.poise.empower : 0,
-    assist: assistOn(unit) ? engagement_default.assist.bonus : 0
+    assist: assistOn(unit) ? engagement_default.assist.bonus : 0,
     // 20.8: an ally has joined this clash on its side
+    timing: unit.timingBonus || 0
+    // 20.10: a perfectly timed tap (Clash timing, the player only)
   };
 }
 function assistOn(unit) {

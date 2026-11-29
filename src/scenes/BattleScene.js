@@ -58,7 +58,7 @@ import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
 import * as clash2All from '../clash2.js';
-import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell, playFinisher, beatDrums } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell, playFinisher, beatDrums, timingOn, timingRing } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -381,6 +381,7 @@ export default class BattleScene extends Phaser.Scene {
     this.clashLoops = []; // (a new battle: no clash GIF playing)
     this.stage = null; // (20.2: no clash on the stage)
     this.tellStats = { shown: 0, honest: 0 }; // (20.6: how often a tell was honest)
+    this.timingRing = null; // (20.10)
     this.heartOn = false; this.events.once('shutdown', () => heartbeat(false)); // (20.9: the heartbeat stops with the battle)
     // Clash 2.0 (Phase 20): its pieces run every frame on the battle's clock; switching it on fetches the clash GIFs (20.1)
     this.events.on('update', (time, delta) => clash2Frame(this, delta * this.time.timeScale));
@@ -406,6 +407,7 @@ export default class BattleScene extends Phaser.Scene {
       hideTip(this); // any new press puts the last tooltip away
       dropTurnBanner(this); // and the turn banner (M9)
       this.startUnitHold(pointer, currentlyOver);
+      if (this.timingRing) { this.timingRing.tap(); return; } // 20.10: the tap is for the closing ring
       // During a cut-in or clash, any tap speeds it up
       if (this.inCinematic) {
         this.skipCinematic();
@@ -3701,12 +3703,15 @@ export default class BattleScene extends Phaser.Scene {
     this.stanceMenu = 'main';
     this.cancelMode();
     this.busy = true;
-    this.duelBeat(unit, stance, foe, foeStance, empowered, false, () => {
+    const go = () => this.duelBeat(unit, stance, foe, foeStance, empowered, false, () => {
       this.busy = false;
       this.time.delayedCall(250, () => {
         if (!this.battleOver && this.activeUnit === unit) this.endTurn();
       });
     });
+    // 20.10 (Clash timing, Off by default): a ring closes on the fighter; a tap as it closes adds to this beat's score
+    if (timingOn()) timingRing(this, unit, ({ bonus }) => { unit.timingBonus = bonus; go(); });
+    else go();
   }
 
   onEndButton() {
@@ -6655,6 +6660,7 @@ export default class BattleScene extends Phaser.Scene {
     this.refreshButtons();
     const assist = this.takeAssist(actor, holder); // 20.8: an ally who joined this clash (still alive and next to it)
     const beat = resolveBeat(actor, stance, holder, holderStance, CONTEST_CTX, empowered, opening);
+    actor.timingBonus = 0; holder.timingBonus = 0; // (20.10: the tap counts for this beat only)
     if (assist) { const e0 = actor.engagement || holder.engagement; if (e0) e0.assist = null; beat.assist = assist; }
     const eng = actor.engagement || holder.engagement; // (20.3: each fighter holds the pose of the stance it last took)
     if (eng) eng.lastStance = { ...(eng.lastStance || {}), [actor.id]: stance, [holder.id]: holderStance };
@@ -10805,6 +10811,7 @@ export default class BattleScene extends Phaser.Scene {
 
   // Space: end the turn.
   keyEndTurn() {
+    if (this.timingRing) { this.timingRing.tap(); return; } // 20.10: Space times the clash ring
     if (this.battleOver || this.busy || this.inCinematic || !this.activeUnit || this.activeUnit.side !== 'hero') return;
     if (this.settingsSheet && this.settingsSheet.visible) return;
     this.onEndButton();
