@@ -926,6 +926,66 @@
     "H": 207,
     "tiles": 1.0
    }
+  },
+  "drumbeat_wave": {
+   "frames": 8,
+   "frameMs": 130,
+   "originX": 0.5,
+   "originY": 0.5,
+   "size": [
+    218,
+    219
+   ],
+   "fit": {
+    "h": 88,
+    "w": 188,
+    "mx": 111,
+    "my": 108,
+    "by": 152,
+    "W": 218,
+    "H": 219,
+    "tiles": 1.0
+   }
+  },
+  "song_ritual": {
+   "frames": 8,
+   "frameMs": 140,
+   "originX": 0.5,
+   "originY": 0.86,
+   "size": [
+    190,
+    254
+   ],
+   "fit": {
+    "h": 166,
+    "w": 155,
+    "mx": 94,
+    "my": 112,
+    "by": 192,
+    "W": 190,
+    "H": 254,
+    "tiles": 1.0
+   }
+  },
+  "song_heal": {
+   "frames": 8,
+   "frameMs": 130,
+   "originX": 0.5,
+   "originY": 0.8,
+   "size": [
+    220,
+    220
+   ],
+   "fit": {
+    "h": 136,
+    "w": 170,
+    "mx": 111,
+    "my": 117,
+    "by": 182,
+    "W": 220,
+    "H": 220,
+    "tiles": 1.0
+   }
   }
  },
  "wrap": {

@@ -1496,6 +1496,111 @@ var spells_default = {
     mp: 0,
     use: "self",
     text: "Stone, a reaction (no button): the first push or pull on him is cancelled, and he answers the one who pushed with a half-strength counter if they stand next to him. From the Echo: 75 percent, one more turn of cooldown. Ready again after 3 turns."
+  },
+  rhythmMending: {
+    category: "Rhythm",
+    name: "Rhythm: Mending",
+    button: "Mending",
+    short: "MENDING",
+    kind: "rhythm",
+    rhythm: "mending",
+    color: "#8fe0b0",
+    mp: 0,
+    use: "self",
+    free: true,
+    text: "Switch her Rhythm to Mending (free, once a turn): soft and slow. Her songs heal the most and hurt the least: Drumbeat half damage and +1 MP, Praise Song half damage and heals allies 2, Mending Chant +12, Rallying Refrain +6."
+  },
+  rhythmGuarding: {
+    category: "Rhythm",
+    name: "Rhythm: Guarding",
+    button: "Guarding",
+    short: "GUARDING",
+    kind: "rhythm",
+    rhythm: "guarding",
+    color: "#f2d38a",
+    mp: 0,
+    use: "self",
+    free: true,
+    text: "Switch her Rhythm to Guarding (free, once a turn): a steady march, balanced. Drumbeat full damage, Praise Song Heartens allies (+2 defense and magic defense for 2 turns), Mending Chant +8 and +1 defense, Rallying Refrain +4 and clears Off-Balance. She starts every battle in Guarding."
+  },
+  rhythmStriking: {
+    category: "Rhythm",
+    name: "Rhythm: Striking",
+    button: "Striking",
+    short: "STRIKING",
+    kind: "rhythm",
+    rhythm: "striking",
+    color: "#ff9a6a",
+    mp: 0,
+    use: "self",
+    free: true,
+    text: "Switch her Rhythm to Striking (free, once a turn): a fast war drum. Her best offence, her weakest healing: Drumbeat +2 damage and ignores 1 defense, Praise Song 1.5 times damage and allies +1 attack and magic attack, Mending Chant +5 and the ally's turn comes sooner, Rallying Refrain +2 and allies' next clash beat +2, Catch Breath leaves her Exposed."
+  },
+  praiseSong: {
+    category: "Songs",
+    name: "Praise Song",
+    button: "Praise Song",
+    short: "PRAISE",
+    kind: "praise",
+    color: "#f2c86a",
+    range: 3,
+    allyRadius: 2,
+    times: { mending: 0.5, guarding: 1, striking: 1.5 },
+    mendingHeal: 2,
+    mp: 3,
+    cooldown: 3,
+    use: "enemy",
+    note: "19.10: her dual tool, one enemy within 3 and her allies within 2 of her (herself too) in one action. The blow is her Drumbeat (magic) times 'times' by Rhythm; it rolls to hit like a Drumbeat, and the allies get their part hit or miss.",
+    text: "Sing at one foe within 3 tiles and lift every ally within 2 of you. Mending: half damage, allies heal 2 and are Heartened. Guarding: full damage, allies Heartened (+2 defense, +2 magic defense, 2 turns). Striking: 1.5 times damage, allies +1 attack and +1 magic attack for 2 turns. 3 MP, ready again after 3 turns."
+  },
+  mendingChant: {
+    category: "Songs",
+    name: "Mending Chant",
+    button: "Mending Chant",
+    short: "MEND",
+    kind: "mending",
+    color: "#8fe0b0",
+    range: 3,
+    heal: { mending: 12, guarding: 8, striking: 5 },
+    cure: { mending: true, guarding: true, striking: false },
+    steady: { guarding: "steadied" },
+    ct: { striking: 10 },
+    mp: 3,
+    cooldown: 2,
+    use: "ally",
+    note: "19.10: the precise single heal, on an ally within 3 or herself. The cure (one of Poison or Bleeding, Burning, Disoriented) is in Mending and Guarding, as the sheet's table gives it (Striking lists none). Blessing riders in songs.json.",
+    text: "Heal one ally within 3 tiles, or yourself. Mending: +12 and cures one of Poison, Burning or Disoriented. Guarding: +8, cures one, and +1 defense for 2 turns. Striking: +5 and the ally's turn comes sooner (+10 charge). Riders: Earth's Bulwark +4, Fury 2 less but +1 Poise, Swift +10 charge, Renewal lasts 1 more turn. 3 MP, ready again after 2 turns."
+  },
+  rallyingRefrain: {
+    category: "Songs",
+    name: "Rallying Refrain",
+    button: "Rallying Refrain",
+    short: "RALLY",
+    kind: "refrain",
+    color: "#f2d38a",
+    radius: 2,
+    heal: { mending: 6, guarding: 4, striking: 2 },
+    clearOffBalance: { guarding: true },
+    beat: { striking: 2 },
+    mp: 5,
+    cooldown: 4,
+    use: "self",
+    note: "19.10: the group heal for clumps (after Gadara's Singularity). Every ally within 2 of her, herself too. Tap it again to sing.",
+    text: "Heal every ally within 2 tiles of you, yourself too. Mending: +6. Guarding: +4 and clears Off-Balance. Striking: +2 and their next clash beat gets +2. 5 MP, ready again after 4 turns. Tap again to sing."
+  },
+  catchBreath: {
+    category: "Songs",
+    name: "Catch Breath",
+    button: "Catch Breath",
+    short: "BREATH",
+    kind: "breath",
+    color: "#9fd4ff",
+    restore: 5,
+    exposed: { striking: { defense: 2, evade: 10 } },
+    mp: 0,
+    use: "self",
+    note: "19.10: free (no MP), her action this turn. Exposed in Striking uses Meditate's numbers (-2 defense, -10 evade until her next turn).",
+    text: "Rest the turn: +5 MP. In Striking she is Exposed until her next turn (-2 defense, -10 evade). Tap again to rest."
   }
 };
 
@@ -1809,8 +1914,10 @@ function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empowered = 
     empower: empowered ? engagement_default.poise.empower : 0,
     assist: assistOn(unit) ? engagement_default.assist.bonus : 0,
     // 20.8: an ally has joined this clash on its side
-    timing: unit.timingBonus || 0
+    timing: unit.timingBonus || 0,
     // 20.10: a perfectly timed tap (Clash timing, the player only)
+    song: unit.songBeat || 0
+    // 19.10: the Songstress's Rallying Refrain in Striking, +2 to its next clash beat
   };
 }
 function assistOn(unit) {
@@ -1827,6 +1934,8 @@ function resolveBeat(actor, actorStance, holder, holderStance, ctx = DEFAULT_CTX
   if (empowered) actor.poise = poiseOf(actor) - 1;
   const actorParts = beatParts(actor, actorStance, holder, holderStance, ctx, empowered, opening);
   const holderParts = beatParts(holder, holderStance, actor, actorStance, ctx, false);
+  actor.songBeat = 0;
+  holder.songBeat = 0;
   const actorRoll = rollDice(ctx.random, engagement_default.beatDice);
   const holderRoll = rollDice(ctx.random, engagement_default.beatDice);
   const actorScore = sumBeat(actorParts) + actorRoll;

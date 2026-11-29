@@ -419,6 +419,7 @@ export function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empow
     empower: empowered ? rules.poise.empower : 0,
     assist: assistOn(unit) ? rules.assist.bonus : 0, // 20.8: an ally has joined this clash on its side
     timing: unit.timingBonus || 0, // 20.10: a perfectly timed tap (Clash timing, the player only)
+    song: unit.songBeat || 0, // 19.10: the Songstress's Rallying Refrain in Striking, +2 to its next clash beat
   };
 }
 
@@ -444,6 +445,7 @@ export function resolveBeat(actor, actorStance, holder, holderStance, ctx = DEFA
   if (empowered) actor.poise = poiseOf(actor) - 1;
   const actorParts = beatParts(actor, actorStance, holder, holderStance, ctx, empowered, opening);
   const holderParts = beatParts(holder, holderStance, actor, actorStance, ctx, false);
+  actor.songBeat = 0; holder.songBeat = 0; // (a Refrain's +2 is spent on this beat, 19.10)
   const actorRoll = rollDice(ctx.random, rules.beatDice);
   const holderRoll = rollDice(ctx.random, rules.beatDice);
   const actorScore = sumBeat(actorParts) + actorRoll;

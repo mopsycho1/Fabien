@@ -834,6 +834,48 @@
     "why": "26 Nov (6.96), next to standing at the size drawn: three of four head readings agree at about 1.0",
     "h": 0.704
    }
+  },
+  "h7": {
+   "songstress_stand": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.998
+   },
+   "songstress_battle": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.678
+   },
+   "songstress_weak": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.683
+   },
+   "songstress_drum": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.629
+   },
+   "songstress_hurt": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.637
+   },
+   "songstress_dodge": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.564
+   },
+   "songstress_kneel": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.621
+   },
+   "songstress_down": {
+    "size": 1.0,
+    "why": "29 Nov, next to standing at the size drawn (pinned in ruler_marks.json): head from bun top to chin and the drum",
+    "h": 0.414
+   }
   }
  },
  "skip": {

@@ -19,6 +19,7 @@
     "e3": { "style": "skirmisher", "why": "the Archer: keeps her distance, poisons, Smoke Bomb" },
     "e4": { "style": "protector", "why": "Rabdul: Spear Ward, Hold the Line, Enchant on a friend" },
     "e5": { "style": "aggressive", "why": "Gadara: Heavy Cleave, Snare Hook, Singularity" },
-    "e6": { "style": "skirmisher", "why": "the Thief: hides, ambushes casters, sets traps" }
+    "e6": { "style": "skirmisher", "why": "the Thief: hides, ambushes casters, sets traps" },
+    "h7": { "style": "support", "why": "the Songstress: Mending Chant and Rallying Refrain on hurt friends, Praise Song when friends stand near, a Rhythm picked each turn" }
   }
 }

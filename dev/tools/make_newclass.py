@@ -43,8 +43,32 @@ SHEETS = {
     'thief_steal':  TH + 'Thief performing steal.png',
     'thief_victory': TH + 'Isometric Victory Poses_ Four Directions.png',
 }
-kings_sheets.SHEETS.update({k: (v, 'grid') for k, v in SHEETS.items()})
+# The Songstress (Akéwì, roadmap 19.10, art 6.97; added 29 Nov). The Chanter sheets of the 24 Nov email (INBOX/2026-11-26/email),
+# four views each on a floor tile with N, E, W, S plates (read by the figure, not the plate). Her turnaround stands in ONE row of
+# four, so it is laid out two by two first (SO_TURN below) for the two-row cutter.
+SO = kings_sheets.B + 'INBOX/2026-11-26/email/Chanter character sheet/Chanter character sheet/'
+SO_TURN = '__songstress_turnaround_2x2.png'   # made in WORK from the one-row sheet
+SHEETS.update({
+    'songstress_stand':  SO_TURN,                                              # standing (turnaround NW, NE / SE, SW)
+    'songstress_battle': SO + 'Cardinal Drum Warrior Quartet.png',             # battle stance, the drum held ready
+    'songstress_drum':   SO + 'Four-Direction Drumming Warrior Sheet.png',     # drumming: Drumbeat and every song
+    'songstress_hurt':   SO + 'Chanter damage recoil.png',
+    'songstress_dodge':  SO + 'Four-Way Warrior Dodge Sheet.png',
+    'songstress_kneel':  SO + 'Isometric Warrior Kneeling Pose Sheet.png',     # Catch Breath (rest) and the fall's last stage
+    'songstress_weak':   SO + 'Battle-Worn Chanter Warrior_ Four Directions.png',
+    'songstress_down':   SO + 'Defeated Chanter Warrior_ Four Directions.png',
+})
 WORK = sys.argv[1].rstrip('/') + '/'
+os.makedirs(WORK, exist_ok=True)
+if not os.path.exists(WORK + SO_TURN):
+    _t = Image.open(SO + 'Isometric Chanter Turnaround Sheet.png').convert('RGB'); _w, _h = _t.size
+    _q = Image.new('RGB', (_w // 2, _h * 2), (255, 255, 255))
+    for _i in range(4):
+        _q.paste(_t.crop((_i * _w // 4, 0, (_i + 1) * _w // 4, _h)), ((_i % 2) * _w // 4, (_i // 2) * _h))
+    _q.save(WORK + SO_TURN)
+SHEETS['songstress_stand'] = WORK + SO_TURN
+kings_sheets.SHEETS.update({k: (v, 'grid') for k, v in SHEETS.items()})
+PREFIXES = sys.argv[2:] or ['leol', 'thief']   # which fighters to cut (29 Nov: songstress); read before argv is reset
 sys.argv = [sys.argv[0], WORK]
 import make_layra_new as L
 mk = L.mk
@@ -68,8 +92,8 @@ def raw_sheet(names, out):
     sh.save(out)
 
 if __name__ == '__main__' and os.environ.get('MODE') == 'raw':
-    raw_sheet([n for n in SHEETS if n.startswith('leol')], WORK + 'raw_leol.jpg')
-    raw_sheet([n for n in SHEETS if n.startswith('thief')], WORK + 'raw_thief.jpg')
+    for _p in PREFIXES:
+        raw_sheet([n for n in SHEETS if n.startswith(_p + '_')], WORK + 'raw_%s.jpg' % _p)
     print('raw contact sheets in', WORK)
 
 # picture pixels per sheet pixel: his figures stand about 470 sheet pixels tall on these 1448 by 1086 sheets; 0.40 makes a standing
@@ -82,19 +106,20 @@ BASE = 0.40
 # 1.119 (27 Nov): with their feet and legs back their tallest standing pictures are taller (Leol 139 to 172 px, the Thief 144 to
 # 162), so the heights grew by the same ratio (92 x 172/139, 70 x 162/144): the bodies are drawn exactly as big as before.
 # 1.125 (27 Nov): his standing 4 with its legs back by hand is 166, the new tallest: 79 x 166/162 = 81, drawn as big as before.
-HEIGHT = {'leol': 114, 'thief': 81}   # Leol 92: at 100 he was as broad as the Bull Commander; 92 keeps him a big lion warrior, a little over the humans
-ART_ID = {'leol': 'h6', 'thief': 'e6'}
+HEIGHT = {'leol': 114, 'thief': 81, 'songstress': 90}   # Leol 92: at 100 he was as broad as the Bull Commander; 92 keeps him a big lion warrior, a little over the humans
+ART_ID = {'leol': 'h6', 'thief': 'e6', 'songstress': 'h7'}
 
 def set_heights():
     art_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'art.json')
     art = json.load(open(art_path))
-    for k, h in HEIGHT.items(): art[ART_ID[k]]['height'] = h
+    for k, h in HEIGHT.items():
+        if ART_ID[k] in art: art[ART_ID[k]]['height'] = h
     json.dump(art, open(art_path, 'w'), indent=2, ensure_ascii=False); open(art_path, 'a').write('\n')
-COMMON = {'leol': 120, 'thief': 400}
+COMMON = {'leol': 120, 'thief': 400, 'songstress': 400}
 # deslab rim: how far above the slab's front edges everything is cleared (share of the half width). 1.113 (26 Nov): Leol's tiles
 # kept their lit front rim as long pale bars by his feet at 0.05
-RIM = {'leol': 0.09, 'thief': 0.05}
-BACK = {'leol': 0.10, 'thief': 0.0}   # deslab back: the band along the slab's back edges cleared by the edge's own colour (1.113)
+RIM = {'leol': 0.09, 'thief': 0.05, 'songstress': 0.05}
+BACK = {'leol': 0.10, 'thief': 0.0, 'songstress': 0.0}   # deslab back: the band along the slab's back edges cleared by the edge's own colour (1.113)
 # (not on the Hammer Strike: its steel head lies on the tile and is the same grey as the tile's lit edge; restoring it by colour
 # picked his trousers instead, 26 Nov. That sheet keeps its edges until a cleaner cut: logged in 1.113)
 NO_BACK = ('leol_hstrike', 'leol_hraise', 'leol_down')   # (hammer raise and down: the band took his legs in one view, 26 Nov)
@@ -355,6 +380,22 @@ def cut_cell(sheet, i, cl, box, prefix):
                     if sz[i - 1] < 0.25 * sz.max() and tops[i - 1] > bb[1] + 0.72 * (bb[3] - bb[1]): a[lab == i, 3] = 0
     return a, raw
 
+def drop_plates(a):
+    """29 Nov, the Songstress: her compass plates stand BESIDE her (not under her, as on Leol's and the Thief's sheets), so the
+    slab clean-up leaves them. A plate is a piece apart from the figure that is mostly pale cream (the parchment label): it goes."""
+    from scipy import ndimage as nd
+    sol = a[..., 3] > 20
+    lab, n = nd.label(nd.binary_dilation(sol, iterations=2) & sol | sol)
+    if n < 2: return a
+    sz = nd.sum(sol, lab, range(1, n + 1)); big = 1 + int(np.argmax(sz))
+    rgb = a[..., :3].astype(int); pale = (rgb.mean(-1) > 185) & (rgb.max(-1) - rgb.min(-1) < 90)
+    out = a.copy()
+    for i in range(1, n + 1):
+        if i == big: continue
+        m = lab == i
+        if pale[m].mean() > 0.45: out[m, 3] = 0
+    return out
+
 def cut_all(prefix):
     out = {}
     only = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None   # ONLY=thief_stand_1.png,... re-cuts just those
@@ -367,6 +408,7 @@ def cut_all(prefix):
             a, raw = cut_cell(sheet, i, cl, box, prefix)
             if name in RIM_STRIPS: a = rim_strips(a, raw)   # 1.126: the tile's back edges
             if name in HAND: a = hand_clean(a, raw, HAND[name])   # 1.125: cleaned by hand
+            if prefix == 'songstress': a = drop_plates(a)   # her plates stand beside her (29 Nov)
             im = Image.fromarray(a); bb = im.getbbox()
             if bb: im = im.crop(bb)
             im.save(L.OUT + name, optimize=True)
@@ -380,11 +422,11 @@ if __name__ == '__main__' and os.environ.get('MODE') == 'heights':
 
 if __name__ == '__main__' and os.environ.get('MODE') == 'cut':
     set_heights()
-    for p in sys.argv[2:] or ['leol', 'thief']:
+    for p in PREFIXES:
         cut_all(p)
     # thin tile-edge lines left under the feet (strip_lines.py)
     import glob, strip_lines
     for f in sorted(glob.glob(L.OUT + '*_[1-4].png')):
         if os.environ.get('ONLY') and os.path.basename(f) not in os.environ['ONLY'].split(','): continue
-        if os.path.basename(f).split('_')[0] in (sys.argv[2:] or ['leol', 'thief']) and 'barricade' not in f:
+        if os.path.basename(f).split('_')[0] in PREFIXES and 'barricade' not in f:
             im = Image.open(f).convert('RGBA'); b = Image.fromarray(strip_lines.strip(np.array(im))); bb = b.getbbox(); b = b.crop(bb) if bb else b; b.save(f, optimize=True)

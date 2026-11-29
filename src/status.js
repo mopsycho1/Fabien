@@ -2,6 +2,7 @@ import spells from './data/spells.json';
 import rules from './data/engagement.json';
 import conditions from './data/conditions.json';
 import terrain from './data/terrain.json';
+import songRules from './data/songs.json';
 import { attuneTimes, dominionStep, MASK_MAX } from './kings.js';
 
 // Short-lived conditions on a unit: being Off-Balance, a helpful spell (a
@@ -18,6 +19,7 @@ import { attuneTimes, dominionStep, MASK_MAX } from './kings.js';
 //   unit.status.rooted     : true while Gaha stands his ground under Stone (until his next turn)
 //   unit.status.burn       : { damage: 2, turnsLeft: 3 } after Layra's Wildfire
 //   unit.status.enchant    : { damage: 2, turnsLeft: 3 } Rabdul's Enchant on its weapon
+//   unit.status.songs      : { heartened: { turnsLeft: 2, by: <the Songstress> }, ... } her songs (19.10); not a buff
 //
 // A unit only ever has one buff. A new one replaces the old one, so spells
 // cannot pile up (the design notes ask us to avoid unlimited stacking).
@@ -103,7 +105,57 @@ export function statMod(unit, stat) {
   // slammed into a wall: it fights worse for a moment (conditions.json)
   if (isDisoriented(unit) && ['attack', 'defense', 'evade'].includes(stat)) mod -= conditions.disoriented[stat];
   if (stat === 'defense') mod += wardDefense(unit); // next to Sudeen (19.3): armour, so it stacks with any Verse
+  mod += songMod(unit, stat); // the Songstress's songs (19.10): never a buff, capped at +3 a stat
   return mod;
+}
+
+// ---------- The Songstress's songs (roadmap 19.10, src/data/songs.json) ----------
+
+// The songs on a unit now. A song ends for good when the singer has fallen, is Stunned or is Disoriented
+// ("a Stun, Disoriented or killing her ends any song she is sustaining").
+export function songsOn(unit) {
+  const songs = unit && unit.status && unit.status.songs;
+  if (!songs) return {};
+  for (const [id, s] of Object.entries(songs)) {
+    const by = s.by;
+    if (by && (!by.alive || (by.status && (by.status.stunned || by.status.disoriented)))) delete songs[id];
+  }
+  return songs;
+}
+
+// Puts one of her songs on a unit (the same song again refreshes it; songs never stack on themselves).
+export function applySong(unit, songId, by) {
+  const st = statusOf(unit);
+  if (!st.songs) st.songs = {};
+  st.songs[songId] = { turnsLeft: songRules.songs[songId].turns, by };
+}
+
+// What her songs add to one stat now, with the riders that follow the ally's blessing, capped at +3 (evade is not capped).
+export function songMod(unit, stat) {
+  const songs = songsOn(unit);
+  if (!Object.keys(songs).length) return 0;
+  const verse = statusOf(unit).buff ? statusOf(unit).buff.id : null;
+  const R = songRules.riders;
+  let mod = 0;
+  for (const id of Object.keys(songs)) {
+    const boosts = songRules.songs[id].boosts || {};
+    mod += boosts[stat] || 0;
+    if (id === 'heartened') {
+      if (verse === 'stone' && boosts[stat]) mod += R.stone.heartenedExtra; // Bulwark: +3 instead of +2
+      if (verse === 'swiftness' && stat === 'evade') mod += R.swiftness.heartenedEvade;
+      if (verse === 'fury' && stat === 'attack') mod += R.fury.heartenedAttack;
+    }
+  }
+  return stat === 'evade' ? mod : Math.min(songRules.cap, mod);
+}
+
+// Lifts one weak status, the first of poison (or Bleeding), burn, Disoriented (Mending Chant). Returns its name or null.
+export function cureOne(unit) {
+  const st = statusOf(unit);
+  if (st.poison) { st.poison = null; return 'poison'; }
+  if (st.burn) { st.burn = null; return 'burn'; }
+  if (st.disoriented) { st.disoriented = null; return 'disoriented'; }
+  return null;
 }
 
 // ---------- Exposed (while Meditating) ----------
@@ -666,6 +718,12 @@ export function tickBuff(unit) {
     status.pinned.turnsLeft -= 1;
     if (status.pinned.turnsLeft <= 0) status.pinned = null;
   }
+  if (status.songs) { // her songs count down like a Verse (19.10)
+    for (const [id, song] of Object.entries(status.songs)) {
+      song.turnsLeft -= 1;
+      if (song.turnsLeft <= 0) delete status.songs[id];
+    }
+  }
   for (const id of Object.keys(status.cooldowns)) {
     status.cooldowns[id] -= 1;
     if (status.cooldowns[id] <= 0) delete status.cooldowns[id];
@@ -707,6 +765,10 @@ export function statusTags(unit) {
   if (statusOf(unit).disoriented) tags.push({ text: 'DISORIENTED', color: '#e3a8ff', icon: 'disoriented' }); // slammed into a wall
   if (statusOf(unit).pinned) tags.push({ text: 'PINNED', color: '#d9b77a' }); // the archer's Pinning Shot (19.6)
   if (unit.heldBySpirit) tags.push({ text: 'HELD', color: '#8fe0b0' }); // a foe's spirit took over the clash (28 Nov)
+  // the Songstress (19.10): her Rhythm on her, her songs on whoever carries them
+  if (unit.rhythm && songRules.rhythms[unit.rhythm]) tags.push({ text: songRules.rhythms[unit.rhythm].short, color: songRules.rhythms[unit.rhythm].color });
+  for (const id of Object.keys(songsOn(unit))) tags.push({ text: songRules.songs[id].short, color: songRules.songs[id].color });
+  if (unit.songBeat) tags.push({ text: 'REFRAIN +' + unit.songBeat, color: '#f2d38a' });
   if (unit.coated) tags.push({ text: 'POISON BLADE', color: '#9fdc6a', icon: 'poison' }); // her next hit poisons (1.82)
   if (unit.primed) tags.push({ text: 'PRIMED', color: '#ffd27a' }); // Prime Bow drawn (1.82)
   if (statusOf(unit).blinded) tags.push({ text: 'BLINDED', color: '#c9c0b4', icon: 'blinded' }); // the archer's Smoke Bomb

@@ -203,5 +203,19 @@
       76,
       42
     ]
+  },
+  "h7": {
+    "songstress_stand_3.png": [
+      27,
+      1,
+      72,
+      58
+    ],
+    "songstress_stand_1.png": [
+      15,
+      1,
+      70,
+      50
+    ]
   }
 }

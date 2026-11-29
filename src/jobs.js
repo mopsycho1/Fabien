@@ -1,3 +1,4 @@
+import songRules from './data/songs.json';
 import { startBag } from './items.js';
 import combatRules from './data/engagement.json'; // healthScale (battle length, 18.32)
 import kings from './data/kings.json'; // Gadara's starting masks (10.55)
@@ -83,6 +84,7 @@ export function buildUnit(entry, jobs) {
     mask: job && job.maskGauge ? kings.gadara.mask.start : null, // Gadara's Mask Gauge, 0 to 5 (10.53); he starts with 1 (10.55)
     dominion: !!(job && job.dominion), // Gadara's passive: foes' buffs near him are a step weaker
     attune: job && job.attunement ? { echo: null, swapped: false } : null, // Alagara: his Echo Verse
+    rhythm: job && job.rhythm ? songRules.rhythms.start : null, // the Songstress (19.10): her Rhythm, Guarding at the start
     status: { offBalance: false, buff: null, hex: null, cooldowns: {} },
   };
 }

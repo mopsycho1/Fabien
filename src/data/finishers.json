@@ -15,6 +15,7 @@
     "e3": { "name": "Hidden Fang", "windup": "dodge", "strike": "dagger", "dash": 20, "fx": ["streak", "sparks"], "draw": "a low dash past the foe with the dagger drawn across" },
     "e4": { "name": "Pyre Ward", "windup": "chant", "strike": "fireAttack", "dash": 10, "fx": ["flame", "burst"], "draw": "Rabdul's spear planted with a pillar of fire bursting up round the foe" },
     "e5": { "name": "Hollow Cleave", "windup": "cleaveWindup", "strike": "cleave", "dash": 16, "fx": ["waves:hex", "crack", "burst"], "draw": "the twin-prong blade brought down in a full circle, the mask glowing" },
-    "e6": { "name": "Shadow Cut", "windup": "ambush", "strike": "attack", "dash": 24, "fx": ["streak", "sparks"], "draw": "the Thief appearing behind the foe out of smoke, mid-cut" }
+    "e6": { "name": "Shadow Cut", "windup": "ambush", "strike": "attack", "dash": 24, "fx": ["streak", "sparks"], "draw": "the Thief appearing behind the foe out of smoke, mid-cut" },
+    "h7": { "name": "Last Drumbeat", "windup": "windup", "strike": "attack", "dash": 0, "fx": ["waves:spirit", "burst"], "draw": "the Songstress raising her beater high over the drum, then the one great beat with a golden ring bursting from the drum" }
   }
 }

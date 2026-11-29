@@ -1,0 +1,36 @@
+{
+  "note": "The Songstress (Akéwì, roadmap 19.10, 29 Nov), from Suleiman's 'Songstress — Class Sheet.pdf'. Every number is his placeholder for playtesting. Her skills are in spells.json (drumbeat rules here, rhythm*, praiseSong, mendingChant, rallyingRefrain, catchBreath), her stats in jobs.json 'songstress'. src/songstress.js plays them; src/status.js keeps the songs on a unit (statMod adds them).",
+  "rhythms": {
+    "note": "Rhythm is a state she chooses: a free switch once a turn, kept until she changes it (even through a Stun). She starts each battle in Guarding.",
+    "start": "guarding",
+    "mending": { "name": "Mending", "short": "MENDING", "color": "#8fe0b0", "text": "soft and slow: her best healing, the weakest offence" },
+    "guarding": { "name": "Guarding", "short": "GUARDING", "color": "#f2d38a", "text": "a steady march: balanced" },
+    "striking": { "name": "Striking", "short": "STRIKING", "color": "#ff9a6a", "text": "a fast war drum: her best offence, the weakest healing" }
+  },
+  "drumbeat": {
+    "note": "Her plain attack (reach 3, no cooldown). It is magic (her Magic attack 4 against the target's magic defense; Claude's pick 29 Nov: her Attack is 2 and her drum wave is a spirit sound, not a blade). Mending: half damage and she regains 1 MP. Striking: +2 damage and it ignores 1 point of the target's (magic) defense.",
+    "mending": { "times": 0.5, "mp": 1 },
+    "guarding": { "times": 1 },
+    "striking": { "times": 1, "bonus": 2, "ignoreDefense": 1 }
+  },
+  "songs": {
+    "note": "What her songs leave on an ally. 'turns': how many of the ally's own turns it lasts (it counts down at the end of each, like a Verse). A song is not a blessing: it never counts toward the one-buff rule, and Sunder Boon, Dominion and Claim never touch it. A Stun, Disoriented or her fall ends every song she is sustaining.",
+    "heartened": { "name": "Heartened", "short": "HEARTENED", "color": "#f2d38a", "boosts": { "defense": 2, "magicDefense": 2 }, "turns": 2 },
+    "inspired": { "name": "Inspired", "short": "INSPIRED", "color": "#ff9a6a", "boosts": { "attack": 1, "magicAttack": 1 }, "turns": 2 },
+    "steadied": { "name": "Steadied", "short": "STEADY", "color": "#d9c49a", "boosts": { "defense": 1 }, "turns": 2 }
+  },
+  "cap": 3,
+  "capNote": "Baiyee 29 Nov: her total modifier on any stat is capped at +3 (attack, defense, magic attack, magic defense). Evade is counted in percent, not points, so the Swift rider's +5 evade sits outside the cap.",
+  "riders": {
+    "note": "Small additions when the ally ALREADY carries a blessing (Baiyee 29 Nov: fixed, never doubled when the blessing is doubled; the Fury minus 2 is for Mending Chant only; Renewal is in at launch). One rider per ally. The rider follows the blessing: when Sunder Boon strips it or Dominion weakens it away, the rider goes too (worked out live from the blessing the ally holds now).",
+    "swiftness": { "mendingCt": 10, "heartenedEvade": 5, "text": "Swift: Mending Chant +10 charge (the ally's turn comes sooner); Heartened also +5 evade" },
+    "stone": { "mendingHeal": 4, "heartenedExtra": 1, "text": "Earth's Bulwark: Mending Chant heals 4 more; Heartened is +3 instead of +2" },
+    "fury": { "mendingHeal": -2, "mendingPoise": 1, "heartenedAttack": 1, "text": "Fury: Mending Chant heals 2 less but gives +1 Poise; Heartened also +1 attack" },
+    "renewal": { "mendingTurns": 1, "text": "Renewal: Mending Chant makes it last 1 more turn" }
+  },
+  "presence": {
+    "note": "Heartening Presence, her passive (signature): allies within 'radius' tiles of her regain 'poise' extra Poise at the start of their turn (never over the Poise maximum, 3). It works in every Rhythm. Not while she is Stunned or Disoriented.",
+    "radius": 2,
+    "poise": 1
+  }
+}

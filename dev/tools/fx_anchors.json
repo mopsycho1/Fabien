@@ -374,6 +374,24 @@
       "anchor": "keep",
       "originX": 0.5,
       "originY": 0.6
+    },
+    "sfx_drumbeat_wave": {
+      "frames": 8,
+      "anchor": "keep",
+      "originX": 0.5,
+      "originY": 0.5
+    },
+    "sfx_song_ritual": {
+      "frames": 8,
+      "anchor": "keep",
+      "originX": 0.5,
+      "originY": 0.86
+    },
+    "sfx_song_heal": {
+      "frames": 8,
+      "anchor": "keep",
+      "originX": 0.5,
+      "originY": 0.8
     }
   }
 }

@@ -186,6 +186,12 @@ module.exports = function makeBrain(w, tally) {
           } else if (await cast(pick.id, pick.target, pick.target === u)) return;
         }
       }
+      // ----- the Songstress (19.10) on the heroes' side: the scene's own choice (songstressChoice picks her Rhythm for the
+      // turn, a free switch, and a song), played through the menu like a player would (Refrain and Catch Breath tapped twice)
+      if (u.rhythm && !u.engagedWith) {
+        const pick = b.songstressChoice(u, b.units);
+        if (pick && await cast(pick.id, pick.target, pick.target === u)) return;
+      }
       // ----- the archer on the heroes' side (1.82, 19.6): Poison Weapon through its button (free), then the scene's
       // own choice of Pinning Shot or Prime Bow, played through the menu like a player would
       if (u.closeWeapon && u.job === 'ranger' && !u.engagedWith) {

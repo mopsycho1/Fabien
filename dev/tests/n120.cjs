@@ -16,7 +16,7 @@ const units = require('../../src/data/units.json');
   const bull = by('e2'), archer = by('e3'), rabdul = by('e4'), tayo = by('e1');
   // everyone parked far off on the edge, then the few a check needs are placed on the flat rows 8 to 10
   const stage = () => {
-    const park = [[0, 0], [1, 0], [2, 0], [8, 0], [9, 0], [10, 0], [0, 1], [10, 1], [0, 3], [10, 3], [0, 5], [10, 5]];
+    const park = [[0, 0], [1, 0], [2, 0], [8, 0], [9, 0], [10, 0], [0, 1], [10, 1], [0, 3], [10, 3], [0, 5], [10, 5], [0, 7]]; // (one spot a fighter: 13 since the Songstress, 19.10)
     let i = 0;
     for (const u of b.units) {
       u.alive = true; u.hp = u.maxHp; u.engagedWith = null; u.hasActed = false; u.hasMoved = false; u.stepsUsed = 0; u.mp = u.maxMp;

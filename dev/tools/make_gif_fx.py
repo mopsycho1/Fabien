@@ -113,6 +113,12 @@ FILES = {
     # 27 Nov (6.95, 10.53): Gadara's Shadow Passage, folder INBOX/2026-11-26/email, ONLY=sfx_shadow_cloak. A dark cloak that
     # swirls shut round him and opens again: SOLID (below), so it is drawn as cloth, not as light.
     'sfx_shadow_cloak': ("Gadara’s Swirling Shadow Cloak/Gadara’s Swirling Shadow Cloak.gif", 'keep', 0.5, 0.6),
+    # 29 Nov (19.10): the Songstress's songs, folder INBOX/2026-11-26/email, ONLY=sfx_drumbeat_wave,sfx_song_ritual,sfx_song_heal.
+    # The wave runs left to right (the game flips it towards the foe); the ritual ring stands on the floor with light rising
+    # (Praise Song, Rallying Refrain); the healing aura (a ribbon round a column of light) stands on the healed ally.
+    'sfx_drumbeat_wave': ('Chanter character sheet/Chanter character sheet/Spell effects/Golden Drumbeat Wave Animation.gif', 'keep', 0.5, 0.5),
+    'sfx_song_ritual': ('Chanter character sheet/Chanter character sheet/Spell effects/Golden Ritual Aura Animation.gif', 'keep', 0.5, 0.86),
+    'sfx_song_heal': ('Chanter character sheet/Chanter character sheet/Spell effects/Golden Songstress Healing Aura Animation.gif', 'keep', 0.5, 0.8),
 }
 
 # GIFs of SOLID things on black (dark cloth, not light): the black goes see-through by a short ramp (a pixel 18 or more bright

@@ -40,6 +40,8 @@ import { buildUnit } from '../jobs.js';
 import { kingMethods, KING_KINDS, KING_SELF_KINDS, galeFx } from '../kingsScene.js';
 import { aiKitMethods } from '../aiKit.js'; // each fighter's whole kit and play style for the computer (13.69)
 import { newClassMethods, NEW_KINDS, NEW_TILE_KINDS, slingStone } from '../newClasses.js';
+import { songstressMethods, SONG_KINDS, SONG_SELF_KINDS, drumbeatDamage } from '../songstress.js'; // the Songstress (19.10)
+import songRules from '../data/songs.json';
 import { spiritMethods, SPIRITS, setSpiritMap } from '../spirits.js'; // Kofi's spirits and the ground's elements (13.72) // Leol and the Thief (19.1, 19.2) // the two kings' moves and AI (Phase 10)
 import { feedMask, feedMaskOnce, maskFromHits, forkSecond, gripBonus, gripAttackName, KING_RULES, soakShield, tickShield } from '../kings.js';
 import { hasArt, artHeight, standingFrame, standingKeys, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
@@ -2190,6 +2192,7 @@ export default class BattleScene extends Phaser.Scene {
     clearRooted(this.activeUnit); // Gaha's planted feet: until his next turn
     if (wasRooted && !this.activeUnit.engagedWith) this.showStanding(this.activeUnit); // out of his rooted guard
     if (this.activeUnit.contest) refillPoise(this.activeUnit); // and so does Poise, for fighters
+    this.songTurnStart(this.activeUnit); // Heartening Presence (+1 Poise beside the Songstress) and her Rhythm switch (19.10)
     this.stanceMenu = 'main';
     this.empower = false;
     this.wakeDecoy(this.activeUnit); // a decoy nobody struck is ready to echo her next spell
@@ -2617,7 +2620,7 @@ export default class BattleScene extends Phaser.Scene {
       const verse = atk === 'attack' ? '' : spells[atk].push ? ' Knocked back a tile.' : fire ? (isDrenched(target) ? ' Too wet to catch fire.' : ' Sets it alight: ' + spells[atk].burn + ' a turn for ' + spells[atk].turns + ' turns.') : spells[atk].drench ? ' Leaves it Drenched.' : '';
       text =
         (atk !== 'attack' ? spells[atk].button + ' at ' : '') + target.name + ': ' + getHitChance(unit, target) + '% to hit, ' +
-        getDamage(unit, target) + ' damage' + (notes.length ? ' (' + notes.join(', ') + ')' : '') + '.' + jump + verse +
+        drumbeatDamage(unit, target) + ' damage' + (notes.length ? ' (' + notes.join(', ') + ')' : '') + '.' + jump + verse + // (drumbeatDamage: the Songstress's Rhythm, 19.10; anyone else's usual damage)
         '\nTap again to attack.';
     } else if (this.mode === 'approach') {
       // The odds from the tile the unit will stand on
@@ -2756,6 +2759,8 @@ export default class BattleScene extends Phaser.Scene {
       text =
         'Aim at ' + t.name + ': flies next turn if still in reach. ' + getHitChance({ ...unit, closeWeapon: null }, t) + '% to hit, ' +
         this.poisonHit(unit, t, p) + ' now, then ' + p.poison + ' a turn for ' + p.turns + ' turns.\nTap again to take aim.';
+    } else if (this.mode === 'spellTarget' && this.pendingTarget && SONG_KINDS.includes(spells[this.selectedSpell].kind)) {
+      text = this.songPreview(unit, this.pendingTarget, this.selectedSpell); // the Songstress (19.10)
     } else if (this.mode === 'spellTarget' && this.pendingTarget && spells[this.selectedSpell].kind === 'heal') {
       const t = this.pendingTarget;
       const hs = spells[this.selectedSpell];
@@ -3296,7 +3301,7 @@ export default class BattleScene extends Phaser.Scene {
       const wait = spell.verse ? 0 : cooldownOf(unit, id);
       const left = usesLeft(unit, id); // pouches left this battle (Herbs), or null
       // the kings (Phase 10): why a skill cannot be used now (Fork end, Mask 3/6, once a turn...)
-      const block = this.kingBlock(unit, id) || this.newBlock(unit, id) || this.spiritBlock(unit, id); // (Leol and the Thief: 'needs Hidden', 'no room')
+      const block = this.kingBlock(unit, id) || this.newBlock(unit, id) || this.spiritBlock(unit, id) || this.songBlock(unit, id); // (Leol and the Thief: 'needs Hidden', 'no room'; the Songstress: 'now', 'once a turn')
       const free = spell.kind === 'grip' ? '  to ' + (unit.grip === 'blade' ? 'Fork' : 'Blade') : '';
       return {
         label: (spell.kind === 'wardSwitch' ? (unit.wardOff ? 'Ward: off' : 'Ward: on') : spell.button) + free + (left !== null && spell.kind !== 'singularity' ? ' x' + left : '') + (wait ? '  (' + wait + ')' : block ? '  ' + block : spell.mp ? '  ' + spell.mp + ' MP' : ''),
@@ -3450,7 +3455,12 @@ export default class BattleScene extends Phaser.Scene {
     const unit = this.activeUnit;
     const spell = spells[id];
     // the kings (Phase 10): a reason it cannot be used now; Reverse Grip and Swap Verse are free and happen at once
-    const kingWhy = this.kingBlock(unit, id) || this.spiritBlock(unit, id); // (Kofi's Call Spirit and Spirit Swap, 13.72)
+    // the Songstress's Rhythm (19.10): a free switch, at once
+    if (spell.kind === 'rhythm') {
+      this.useRhythm(unit, id);
+      return;
+    }
+    const kingWhy = this.kingBlock(unit, id) || this.spiritBlock(unit, id) || this.songBlock(unit, id); // (Kofi's Call Spirit and Spirit Swap, 13.72)
     if (kingWhy) {
       this.showMessage(spell.button + ': ' + kingWhy);
       return;
@@ -3489,7 +3499,7 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     // Prime Bow (1.82), Spear Ward and Hold the Line (19.4): tap it again to use it
-    if ((spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat') && this.selectedSpell === id && this.mode === 'spellTarget') {
+    if ((spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind)) && this.selectedSpell === id && this.mode === 'spellTarget') {
       this.pendingTarget = unit;
       this.confirmSpell();
       return;
@@ -3517,7 +3527,7 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     // A Verse tapped a second time: cast it on herself (roadmap 8.7), like Herbs
-    if (spell.kind === 'buff' && this.selectedSpell === id && this.mode === 'spellTarget' && this.targetsInRange.includes(unit)) {
+    if ((spell.kind === 'buff' || spell.kind === 'mending') && this.selectedSpell === id && this.mode === 'spellTarget' && this.targetsInRange.includes(unit)) { // (the Songstress's Mending Chant too, 19.10)
       this.pendingTarget = unit;
       this.confirmSpell();
       return;
@@ -3571,9 +3581,9 @@ export default class BattleScene extends Phaser.Scene {
     }
 
     this.mode = 'spellTarget';
-    const foesOnly = ['hornCharge', 'sweep', 'pin', 'haunt', 'hex', 'throw', 'poison', 'toss', 'charge', 'lunge', 'double', 'javelin', 'dive', 'elementBlast', 'concussive', 'hammerStrike', 'ambush', 'steal'].includes(spell.kind);
-    const friendsOnly = spell.kind === 'heal' || spell.kind === 'infuse' || spell.kind === 'renew' || spell.kind === 'allySwap' || spell.kind === 'smokePellet';
-    this.targetsInRange = spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || (spell.kind === 'enchant' && spell.self) ? [unit] : KING_KINDS.includes(spell.kind) ? this.kingTargets(unit, id) : this.units.filter(
+    const foesOnly = ['praise', 'hornCharge', 'sweep', 'pin', 'haunt', 'hex', 'throw', 'poison', 'toss', 'charge', 'lunge', 'double', 'javelin', 'dive', 'elementBlast', 'concussive', 'hammerStrike', 'ambush', 'steal'].includes(spell.kind);
+    const friendsOnly = spell.kind === 'mending' || spell.kind === 'heal' || spell.kind === 'infuse' || spell.kind === 'renew' || spell.kind === 'allySwap' || spell.kind === 'smokePellet';
+    this.targetsInRange = spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind) || (spell.kind === 'enchant' && spell.self) ? [unit] : KING_KINDS.includes(spell.kind) ? this.kingTargets(unit, id) : this.units.filter(
       (u) =>
         u.alive && this.canSee(unit, u) && (spell.kind === 'hornCharge' ? !!this.hornLine(unit, u, spell) : spell.kind === 'charge' ? !!this.chargeTile(unit, u, spell) : spell.kind === 'lunge' ? !!this.lungeSpot(unit, u, spell) : distance(unit, u) <= this.spellReach(unit, u, spell)) &&
         (spell.kind !== 'dive' || !!this.sweepSpot(unit, u)) && // the dive needs a free tile next to the foe to land on
@@ -4360,6 +4370,11 @@ export default class BattleScene extends Phaser.Scene {
     attacker.hasActed = true;
     const result = rollAttack(attacker, target);
     if (result.hit && !target.isDecoy) result.damage += gripBonus(attacker); // Gadara's Blade Strike: +2 (Phase 10)
+    if (attacker.rhythm) { // the Songstress's Drumbeat (19.10): its damage by her Rhythm; in Mending she drums 1 MP back
+      if (result.hit && !target.isDecoy) result.damage = drumbeatDamage(attacker, target);
+      const mpBack = (songRules.drumbeat[attacker.rhythm] || {}).mp || 0;
+      if (mpBack && (attacker.mp || 0) < (attacker.maxMp || 0)) { restoreMp(attacker, mpBack); this.time.delayedCall(700, () => attacker.alive && this.floatText(attacker, '+' + mpBack + ' MP', '#7fb8ff', { rise: 40 })); }
+    }
     if (attacker.lungeBonus) { // Gaha's Lunge: 1 more damage for each tile he ran (castLunge sets it)
       if (result.hit) result.damage += attacker.lungeBonus;
       attacker.lungeBonus = 0;
@@ -5191,6 +5206,12 @@ export default class BattleScene extends Phaser.Scene {
       });
       this.time.delayedCall(lead + 260, impact);
       this.time.delayedCall(lead + 460, () => this.showStanding(attacker));
+      return;
+    }
+
+    if (style === 'drum') { // the Songstress's Drumbeat (19.10): she strikes her drum and its golden wave runs to the target
+      const ms = this.drumWave(attacker, this.centerOf(target), impact);
+      this.time.delayedCall(ms + 380, () => this.showStanding(attacker));
       return;
     }
 
@@ -6320,6 +6341,17 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
 
+    // the Songstress (19.10): a Rhythm for the turn, then a song (or null: her Drumbeat below)
+    const song = unit.rhythm ? this.songstressChoice(unit, seen) : null;
+    if (song) {
+      this.busy = true;
+      this.castSpell(unit, song.target, song.id, () => {
+        this.busy = false;
+        this.enemyWrapUp(unit);
+      });
+      return;
+    }
+
     // Layra's Verses, Slow, Husk and Meditate; Sudeen's Herbs and Intercept; Gaha's Spear Throw (13.69, 13.80; src/aiKit.js)
     const kit = this.styleKitChoice(unit, seen);
     if (kit) {
@@ -7383,6 +7415,7 @@ export default class BattleScene extends Phaser.Scene {
       caster.hasActed = true;
     }
     if (NEW_KINDS.includes(spell.kind)) return this.castNewSkill(caster, target, id, onDone); // Leol and the Thief (19.1, 19.2)
+    if (SONG_KINDS.includes(spell.kind)) return this.castSong(caster, target, id, onDone); // the Songstress (19.10)
     if (spell.kind === 'haunt') return this.castHaunt(caster, target, spell, onDone);
     if (spell.kind === 'callSpirit') return this.castCallSpirit(caster, target, spell, onDone); // Kofi (13.72)
     if (spell.kind === 'renew') return this.castSpell(caster, target, spell.gives, onDone, true); // Kofi's Renewal (28 Nov): the Verse, cast as Infuse cast it
@@ -10949,5 +10982,6 @@ export default class BattleScene extends Phaser.Scene {
 // The two kings' moves, Singularity and their AI (Phase 10) live in src/kingsScene.js
 Object.assign(BattleScene.prototype, kingMethods);
 Object.assign(BattleScene.prototype, newClassMethods);
+Object.assign(BattleScene.prototype, songstressMethods); // the Songstress (19.10)
 Object.assign(BattleScene.prototype, spiritMethods);
 Object.assign(BattleScene.prototype, aiKitMethods);

@@ -265,5 +265,20 @@
     "spells": ["ambush", "steal", "trap"],
     "passives": { "hide": true, "hiddenMove": 2, "detection": 5 },
     "stats": { "hp": 26, "attack": 7, "defense": 2, "magicAttack": 1, "magicDefense": 2, "accuracy": 92, "evade": 20, "speed": 12, "move": 4, "range": 1 }
+  },
+  "songstress": {
+    "name": "Songstress",
+    "badge": "A",
+    "attackEffect": "drum",
+    "attackName": "Drumbeat",
+    "attackType": "magic",
+    "note": "The Songstress, Akéwì (roadmap 19.10, 29 Nov), the squad's main healer, built from Suleiman's 'Songstress — Class Sheet.pdf' (his placeholder numbers). Her Rhythm (Mending, Guarding, Striking; a free switch once a turn) changes every song: src/data/songs.json, src/songstress.js. Drumbeat, her plain attack, is magic (Claude's pick: her Attack is 2). Evasion clash style; she cannot start a clash (her reach is 3: only melee fighters start one, engagement.js isMelee). 'Akéwì' (chanter) is a working name pending a Yoruba cultural consultant (sheet).",
+    "contest": { "style": "evasion", "power": 2, "guard": 5, "agility": 5 },
+    "stances": { "press": "weak", "guard": "average", "slip": "average", "break": "average" },
+    "noEngage": true,
+    "rhythm": true,
+    "spells": ["rhythmMending", "rhythmGuarding", "rhythmStriking", "praiseSong", "mendingChant", "rallyingRefrain", "catchBreath"],
+    "passives": { "heartening": true },
+    "stats": { "hp": 30, "mp": 12, "attack": 2, "defense": 3, "magicAttack": 4, "magicDefense": 5, "accuracy": 85, "evade": 10, "speed": 9, "move": 3, "range": 3 }
   }
 }
