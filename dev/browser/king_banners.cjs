@@ -1,16 +1,18 @@
 // Roadmap 10.35: the kings' clash banners (Suleiman's 31 Oct "clash sheets", cut in 8.15) show when they clash.
 // Opens a clash of each king against a hero in a real browser and checks the banner pair was drawn, then photographs it.
 // Run with the preview up:  node dev/browser/king_banners.cjs <out dir> [phone|desktop]
+// BANNERS=h6:e1,e6:h2,h7:e1 checks those fighters' banners instead (6.100: Leol, the Thief, the Songstress).
 const { openBattle } = require('./lib/play.cjs');
 (async () => {
   const out = process.argv[2] || '.';
   const view = process.argv[3] || 'phone';
   const { browser, page, errors } = await openBattle(view, { everyone: true });
   let bad = 0;
-  for (const [king, foe] of [['e5', 'h2'], ['h5', 'e1']]) {
+  const pairs = process.env.BANNERS ? process.env.BANNERS.split(',').map((p) => p.split(':')) : [['e5', 'h2'], ['h5', 'e1']];
+  for (const [king, foe] of pairs) {
     const res = await page.evaluate(async ([kid, fid]) => {
       const b = window.__game.scene.getScene('BattleScene');
-      b.runEnemyTurn = () => {}; b.endTurn = () => {};
+      b.runEnemyTurn = () => {}; b.endTurn = () => {}; b.stallIdleMs = 1e9; b.stallBusyMs = 1e9; /* the stubbed turns stand idle on purpose */
       const k = b.units.find((u) => u.id === kid), f = b.units.find((u) => u.id === fid);
       const seen = [];
       const o = b.bannerClash.bind(b);

@@ -7260,7 +7260,16 @@
         "footX": 0.457
       }
     },
-    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here."
+    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
+    "clash": {
+      "file": "clash/leol_clash.webp",
+      "tip": 0.887,
+      "name": {
+        "file": "clash/leol_clash_name.webp",
+        "x": 0.5277,
+        "y": 0.0266
+      }
+    }
   },
   "e6": {
     "note": "The Thief (roadmap 19.2, art 6.77; cut 22 to 26 Nov by dev/tools/make_newclass.py). Facings read by the figure per sheet (his sheets are in no fixed order; a missing side is the other one mirrored). \"ambush\" is the Dagger Ambush leap, \"trap\" laying a trap. No walk pictures: the walk is made in code. Faces from the 21 Nov expression sheet (15 cut; neutral, hurt and angry wired).",
@@ -7609,6 +7618,15 @@
         "footX": 0.751
       }
     },
-    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here."
+    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
+    "clash": {
+      "file": "clash/thief_clash.webp",
+      "tip": 0.941,
+      "name": {
+        "file": "clash/thief_clash_name.webp",
+        "x": 0.5337,
+        "y": 0.0266
+      }
+    }
   }
 }
