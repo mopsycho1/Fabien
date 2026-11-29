@@ -7,6 +7,9 @@ import { fxMode, sandImpact, clashShock } from './spellArt.js';
 import { hitSpark, screenShake } from './effects.js';
 import { energyWaves, elementOf } from './fxLayers.js';
 import { play } from './audio.js';
+import { answerStance } from './engagement.js';
+import { styleOf } from './aiStyle.js';
+import engagementRules from './data/engagement.json';
 import { isGifPair, startClashLoop } from './clashGif.js';
 
 export function clash2On() {
@@ -243,10 +246,19 @@ function stepRig(scene, rig, ms, now) {
     if (!s || !s.active || u.knock) continue;
     const base = rig.base.get(u) || { x: 0, y: s.y };
     const toFoe = (u === first ? 1 : -1) * Math.sign(ux || 1); // which way across the screen its foe is
-    const lean = (LEAN_DEG[0] + (LEAN_DEG[1] - LEAN_DEG[0]) * breath) * rig.sway;
+    let lean = (LEAN_DEG[0] + (LEAN_DEG[1] - LEAN_DEG[0]) * breath) * rig.sway;
+    let side = 0;
+    // 20.6: a fighter showing a tell leans into it: forward hard for a Press, back and set for a Guard, weight
+    // shifting from foot to foot for a Slip
+    const tell = tellFor(scene, u);
+    if (tell) {
+      if (tell.shown === 'press') lean += 4 * rig.sway;
+      else if (tell.shown === 'guard') lean = -(1.5 + breath) * rig.sway;
+      else if (tell.shown === 'slip') side = Math.sin(now / 210) * 5 * rig.sway;
+    }
     s.setAngle(toFoe * lean);
     if (scene.tweens.isTweening(s)) continue; // a beat's own move on the picture (a recoil, a lunge) plays out first
-    s.x = base.x + tug.x + toFoe * (PRESS_PX * breath + tremble) * rig.sway;
+    s.x = base.x + tug.x + toFoe * (PRESS_PX * breath + tremble) * rig.sway + side;
     s.y = (u.restY !== undefined ? u.restY : base.y) + tug.y;
   }
 }
@@ -414,4 +426,61 @@ function sidestepCounter(scene, u, foe) {
     scene.showPose(u, scene.hasPose(u, 'slipStrike') ? 'slipStrike' : 'attack', dx);
     scene.tweens.add({ targets: s, x: x0 - away * 8, y: y0, duration: 90, ease: 'Quad.easeIn', yoyo: true, hold: 70, onComplete: () => { if (s.active) { s.x = x0; s.y = y0; } } });
   });
+}
+
+// ---------- 20.6 Tells ----------
+// On a player's turn in a clash, the computer's fighter decides its answer at the start of the turn (by its class habits,
+// exactly as it would have when the player picked) and leans into it where the player can read it: its pose (BattleScene
+// clashHoldPose), its lean (the rig above) and a soft glow in the stance's colour at its feet. How often the tell is honest
+// depends on its play style (aiStyles.json tellHonest); a bluff shows the stance whose counter its real choice beats, so a
+// player who always trusts the tell gets caught. The beat then uses the planned answer. scene.tellStats counts them.
+export function bluffFor(stance) {
+  const beats = engagementRules.beats;
+  return beats[beats[stance]] || stance;
+}
+
+// Plans the answer of "foe" (the computer's fighter) to "actor" this turn, and shows the tell. Returns the tell or null.
+export function planTell(scene, actor, foe, ctx, random = Math.random) {
+  if (!clash2On() || !foe || !foe.engagement || foe.engagedWith !== actor) return null;
+  const stance = answerStance(foe, ctx);
+  const honestChance = styleOf(foe).tellHonest !== undefined ? styleOf(foe).tellHonest : 0.75;
+  const honest = random() < honestChance;
+  const tell = { unit: foe, actor, stance, shown: honest ? stance : bluffFor(stance), honest, turn: scene.turnCount };
+  foe.engagement.tell = tell;
+  tellGlow(scene, foe, tell.shown);
+  scene.events.emit('clash2:tell', tell);
+  return tell;
+}
+
+// The planned answer for this beat (and the tell is used up), or null.
+export function takeTell(scene, foe) {
+  const eng = foe && foe.engagement;
+  const tell = eng && eng.tell;
+  if (!tell || tell.unit !== foe || tell.turn !== scene.turnCount) return null;
+  eng.tell = null;
+  if (tell.glow) tell.glow.destroy();
+  scene.tellStats = scene.tellStats || { shown: 0, honest: 0 };
+  scene.tellStats.shown++;
+  if (tell.honest) scene.tellStats.honest++;
+  return tell;
+}
+
+// The tell this fighter shows now, or null.
+export function tellFor(scene, unit) {
+  const eng = unit.engagement;
+  const tell = eng && eng.tell;
+  return tell && tell.unit === unit && tell.turn === scene.turnCount ? tell : null;
+}
+
+// A soft glow in the stance's colour at its feet, breathing.
+function tellGlow(scene, unit, stance) {
+  const color = Phaser.Display.Color.HexStringToColor(STANCE_COLOR[stance]).color;
+  const g = scene.add.ellipse(0, 4, 64, 24, color, 0.32).setBlendMode(Phaser.BlendModes.ADD);
+  unit.view.addAt(g, 0);
+  scene.tweens.add({ targets: g, alpha: 0.12, scaleX: 1.15, scaleY: 1.15, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const tell = unit.engagement.tell;
+  tell.glow = g;
+  // gone with the turn, whatever happens
+  const turn = scene.turnCount;
+  const check = scene.time.addEvent({ delay: 300, loop: true, callback: () => { if (scene.turnCount !== turn || !g.active || unit.engagedWith !== tell.actor) { if (g.active) g.destroy(); check.remove(false); } } });
 }

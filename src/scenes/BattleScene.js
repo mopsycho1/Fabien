@@ -57,7 +57,8 @@ import { installFighterLight } from '../fighterLight.js';
 import { installMood } from '../mood.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
-import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands } from '../clash2.js'; // Clash 2.0 (Phase 20)
+import * as clash2All from '../clash2.js';
+import { clash2Frame, clash2On, stageIn, stageOut, stancesSlam, beatLands, planTell, takeTell } from '../clash2.js'; // Clash 2.0 (Phase 20)
 import { weaponStreak } from '../weaponStreak.js';
 import { slashArc, hitSpark, dustPuff, dustRing, splash, arrowShot, screenShake, lightning, buffAura, clashFlash, heavySlash, impactBurst, groundRing, emberBurst, lightColumn, shockRing } from '../effects.js';
 import {
@@ -377,6 +378,7 @@ export default class BattleScene extends Phaser.Scene {
     this.watchStalls(); // the freeze safety net for any turn (1.129)
     this.clashLoops = []; // (a new battle: no clash GIF playing)
     this.stage = null; // (20.2: no clash on the stage)
+    this.tellStats = { shown: 0, honest: 0 }; // (20.6: how often a tell was honest)
     // Clash 2.0 (Phase 20): its pieces run every frame on the battle's clock; switching it on fetches the clash GIFs (20.1)
     this.events.on('update', (time, delta) => clash2Frame(this, delta * this.time.timeScale));
     const unlook = onLookChange((id, on) => { if (id === 'clash2' && on && loadClashGifs(this, this.units || [])) this.load.start(); });
@@ -958,7 +960,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const o of [veil, ...sheetRows]) if (o.input) o.input.enabled = false;
     this.ui(sheet);
     fxWatchFrameRate(this);
-    if (typeof window !== "undefined") window.__look2 = { setLook, lookOn }; // (tests switch Clash 2.0 and the other looks)
+    if (typeof window !== "undefined") { window.__look2 = { setLook, lookOn }; window.__clash2 = clash2All; } // (tests switch Clash 2.0 and the other looks, and reach its parts)
     if (typeof window !== "undefined") window.__setFxMode = setFxMode; // (browser checks switch Full and Light: dev/browser/summon_fps.cjs)
     const rx = muteX - r * 2 - S(16);
     if (isPhone(this)) {
@@ -2299,6 +2301,9 @@ export default class BattleScene extends Phaser.Scene {
       this.time.delayedCall(ENEMY_THINK_MS, () => this.runEnemyTurn());
     } else {
       play('turn');
+      // 20.6 (Clash 2.0): locked with a computer's fighter, it decides its answer now and leans into it (a tell)
+      const foe = this.activeUnit.engagedWith;
+      if (foe && isStanceDuel() && this.aiControls(foe)) planTell(this, this.activeUnit, foe, CONTEST_CTX);
     }
   }
 
@@ -3683,7 +3688,8 @@ export default class BattleScene extends Phaser.Scene {
     const foe = unit.engagedWith;
     // The foe answers at the same moment, so it cannot see your choice: an
     // enemy answers by its class habits; a hero keeps the stance it last used
-    const foeStance = foe.side === 'enemy' ? answerStance(foe, CONTEST_CTX) : foe.stance || autoStance(foe);
+    const told = takeTell(this, foe); // 20.6: the answer it planned (and showed) at the start of the turn
+    const foeStance = told ? told.stance : foe.side === 'enemy' ? answerStance(foe, CONTEST_CTX) : foe.stance || autoStance(foe);
     const empowered = this.empower && poiseOf(unit) > 0;
     this.empower = false;
     this.stanceMenu = 'main';
@@ -4770,7 +4776,8 @@ export default class BattleScene extends Phaser.Scene {
     if (!foe || !unit.alive || unit.knock || !unit.sprite || !unit.sprite.active || !foe.view) return;
     if (unit.closeWeapon || (unit.hp / unit.maxHp <= HURT_FACE_AT)) return;
     const eng = unit.engagement || foe.engagement;
-    const stance = (eng && eng.lastStance && eng.lastStance[unit.id]) || unit.stance || autoStance(unit);
+    const tell = eng && eng.tell && eng.tell.unit === unit && eng.tell.turn === this.turnCount ? eng.tell : null; // (20.6: it leans into its tell)
+    const stance = (tell && tell.shown) || (eng && eng.lastStance && eng.lastStance[unit.id]) || unit.stance || autoStance(unit);
     const own = { press: 'clashPress', guard: 'clashGuard', slip: 'clashSlip', break: 'clashSlip' }[stance];
     const pose = own && this.hasPose(unit, own) ? own : { press: 'windup', guard: 'guard', slip: 'ready', break: 'ready' }[stance];
     if (!pose || !this.hasPose(unit, pose)) return;

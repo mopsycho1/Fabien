@@ -225,7 +225,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
     const r = allTexts(b).includes('Victory') ? 'Victory' : allTexts(b).includes('Defeat') ? 'Defeat' : !alive('enemy').length ? 'Victory' : !alive('hero').length ? 'Defeat' : 'NONE';
     if (tally[r] !== undefined) tally[r]++;
     turnsList.push(b.turnCount);
-    if (b.stall) { tally.longestBusy = Math.max(tally.longestBusy || 0, b.stall.longestBusy); tally.longestAiIdle = Math.max(tally.longestAiIdle || 0, b.stall.longestAiIdle); if (b.stall.recovered) tally.netRescues = (tally.netRescues || 0) + b.stall.recovered; } // the freeze safety net (1.129)
+    if (b.stall) { tally.longestBusy = Math.max(tally.longestBusy || 0, b.stall.longestBusy); tally.longestAiIdle = Math.max(tally.longestAiIdle || 0, b.stall.longestAiIdle); if (b.stall.recovered) tally.netRescues = (tally.netRescues || 0) + b.stall.recovered; } if (b.tellStats && b.tellStats.shown) { tally.tellsShown = (tally.tellsShown || 0) + b.tellStats.shown; tally.tellsHonest = (tally.tellsHonest || 0) + b.tellStats.honest; } // 20.6 // the freeze safety net (1.129)
     console.log(`battle ${n}: ${r} after ${b.turnCount} turns (${b.__bal.rounds.toFixed(1)} rounds) | fell ${b.__bal.deaths.join(' ')} | healed ${b.__bal.heal} | misses ${b.__bal.miss} | spent ${JSON.stringify(b.__bal.spent || {})} | damage dealt ${JSON.stringify(b.__dmg)} | attacks ${JSON.stringify(b.__acts)} | hp left ${b.units.map(u => u.label + ':' + (u.alive ? u.hp : 'x')).join(' ')}`);
     // sanity: no leftover engagement with a fallen unit
     if (b.units.some((u) => u.engagedWith && (!u.alive || !u.engagedWith.alive))) console.log('  WARNING: engaged with a fallen unit');

@@ -1,10 +1,11 @@
 {
   "note": "Roadmap 13.69, 13.77, 13.80 (27 Nov): each fighter's play style when the computer plays it (either side). The style steers who it strikes, how it walks and when it falls back; its kit rules live in src/aiStyle.js and BattleScene.styleKitChoice. Keyed by unit id (units.json). Numbers: careAt = an ally at or under this share of health is 'hurt' to this fighter (it heals, guards or saves it); fallBackAt = under this share of its own health, with no kill to take and not locked in a clash, it walks back to its friends (0 = never); focus = who it likes to strike: weakest (lowest health, finish the kill), threat (the foe hurting a friend, or the hardest hitter), casters (casters and archers first), nearest.",
+  "tellNote": "20.6 (Clash 2.0): tellHonest = how often this style's tell in a clash shows the stance it will really answer with (0 to 1). The rest of the time it bluffs: it shows the stance whose counter its real choice beats.",
   "styles": {
-    "aggressive": { "text": "Goes for the kill: strikes the weakest foe in reach and walks straight at the enemy line. Never falls back.", "careAt": 0.4, "fallBackAt": 0, "focus": "weakest" },
-    "protector": { "text": "Guards his friends: strikes whoever is hurting a hurt friend, walks to stand by them, heals or takes the blow for them.", "careAt": 0.6, "fallBackAt": 0.25, "focus": "threat" },
-    "support": { "text": "Keeps the team alive: heals and blesses the friend who needs it most, stays behind the front line, curses the most dangerous foe.", "careAt": 0.7, "fallBackAt": 0.4, "focus": "threat" },
-    "skirmisher": { "text": "Hits and runs: picks off casters and lone foes, keeps out of reach, and saves a friend in trouble when it can.", "careAt": 0.5, "fallBackAt": 0.35, "focus": "casters" }
+    "aggressive": { "text": "Goes for the kill: strikes the weakest foe in reach and walks straight at the enemy line. Never falls back.", "careAt": 0.4, "fallBackAt": 0, "focus": "weakest", "tellHonest": 0.8 },
+    "protector": { "text": "Guards his friends: strikes whoever is hurting a hurt friend, walks to stand by them, heals or takes the blow for them.", "careAt": 0.6, "fallBackAt": 0.25, "focus": "threat", "tellHonest": 0.85 },
+    "support": { "text": "Keeps the team alive: heals and blesses the friend who needs it most, stays behind the front line, curses the most dangerous foe.", "careAt": 0.7, "fallBackAt": 0.4, "focus": "threat", "tellHonest": 0.7 },
+    "skirmisher": { "text": "Hits and runs: picks off casters and lone foes, keeps out of reach, and saves a friend in trouble when it can.", "careAt": 0.5, "fallBackAt": 0.35, "focus": "casters", "tellHonest": 0.55 }
   },
   "fighters": {
     "h1": { "style": "protector", "why": "Sudeen: Ward, Herbs, Intercept Ally" },
