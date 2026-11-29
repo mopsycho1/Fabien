@@ -4831,6 +4831,26 @@ export default class BattleScene extends Phaser.Scene {
   // Returns true if the picture was shown.
   showFrame(unit, frame) {
     if (!unit.sprite || !unit.sprite.active || !frame || !this.textures.exists(frame.key)) return false;
+    // a new picture stops the in-betweens still playing from the last pose (6.102)
+    if (unit.seqTimer) { unit.seqTimer.remove(false); unit.seqTimer = null; }
+    // a pose with in-between frames (the 3D Gaha, 6.102) plays them first, then settles on its own picture;
+    // not when it is already showing that pose (a held stance asked again)
+    if (frame.seq && frame.seq.length && unit.sprite.texture.key !== frame.key && frame.seq.every((f) => this.textures.exists(f.key))) {
+      const steps = [...frame.seq, frame];
+      let i = 0;
+      this.showOneFrame(unit, steps[0]);
+      unit.seqTimer = this.time.addEvent({ delay: frame.seqMs || 40, repeat: steps.length - 2, callback: () => {
+        i++;
+        if (unit.sprite && unit.sprite.active) this.showOneFrame(unit, steps[i]);
+        if (i >= steps.length - 1) unit.seqTimer = null;
+      } });
+      return true;
+    }
+    return this.showOneFrame(unit, frame);
+  }
+
+  // One picture on a unit, with its own size and anchor (showFrame without the in-betweens).
+  showOneFrame(unit, frame) {
     unit.sprite.setTexture(frame.key);
     unit.sprite.setFlipX(frame.flip);
     // The size ruler (roadmap 18.2): this picture's own scale and ground line. The sprite is

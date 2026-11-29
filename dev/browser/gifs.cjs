@@ -32,6 +32,11 @@ const MOVES = {
   gaha_melee: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [4, 7], attack: true }, // his drawn wind-up (18.29), then the thrust
   gaha_lunge: { who: 'h2', at: [2, 7], foe: 'e1', foeAt: [6, 7], skill: 'lunge' }, // the leap, the dust, the thrust and the impact (6.72)
   gaha_spear_throw: { who: 'h2', at: [2, 7], foe: 'e1', foeAt: [6, 7], skill: 'spearThrow' }, // his drawn wind-up and release (15 Nov)
+  // Gaha's other key moves (6.102, the 3D Gaha with GAME_URL=...?gfx=2 against the drawn one): walk, hurt, dodge, a knockback fall
+  gaha_walk: { who: 'h2', at: [2, 7], foe: 'e1', foeAt: [8, 4], js: "b.moveUnit(who, 6, 7, () => setTimeout(done, 400));" },
+  gaha_hurt: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [5, 7], js: "b.showPose(who, 'hurt', -1); setTimeout(() => { b.showStanding(who); setTimeout(done, 400); }, 750);" },
+  gaha_dodge: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [5, 7], js: "b.showPose(who, 'dodge', -1); setTimeout(() => { b.showStanding(who); setTimeout(done, 400); }, 750);" },
+  gaha_fall: { who: 'h2', at: [3, 7], foe: 'e1', foeAt: [2, 7], js: "b.showPose(who, 'hurt', -1); setTimeout(() => { who.col = 5; b.knockBack(who, { from: { col: 3, row: 7 }, path: [{ col: 4, row: 7 }, { col: 5, row: 7 }] }, 1); setTimeout(done, 2600); }, 250);" },
   sudeen_melee: { who: 'h1', at: [3, 7], foe: 'e1', foeAt: [4, 7], attack: true }, // the code lean-back (18.29)
   alagara_melee: { who: 'h5', at: [3, 7], foe: 'e1', foeAt: [4, 7], attack: true }, // his own drawn slash (photo 1768) stays
   alagara_claim_spirit: { who: 'h5', at: [3, 7], foe: 'e2', foeAt: [8, 7], js: "b.addSpirit(foe, 'ember', { col: 5, row: 7 }, true); setTimeout(() => b.castSpell(who, { col: 5, row: 7 }, 'claim', done), 600);" }, // Claim from a foe's spirit: its light streams into him (10.56)

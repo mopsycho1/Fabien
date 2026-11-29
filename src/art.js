@@ -1,4 +1,5 @@
 import art from './data/art.json';
+import './gfx2.js'; // ?gfx=2: Gaha from the 3D model (6.102); swaps his entry before anything reads it
 import { artUrl } from './artUrl.js';
 
 // Character pictures. Which picture belongs to which unit is written in
@@ -117,6 +118,7 @@ function allFiles(entry) {
   if (entry.enchanted && entry.enchanted.moves) for (const move of Object.values(entry.enchanted.moves)) for (const f of move.frames) files.add(fileOf(f));
   const directional = [...Object.values(entry.poses || {}), ...Object.values(entry.elementPoses || {}).flatMap((b) => Object.values(b)), ...Object.values(entry.buffPoses || {}).flatMap((b) => Object.values(b)), ...Object.values((entry.enchanted && entry.enchanted.poses) || {})].filter(isFacingSet);
   for (const move of Object.values(entry.moves || {})) if (move && move.frames) for (const f of move.frames) files.add(fileOf(f));
+  for (const set of directional) for (const v of Object.values(set)) if (v && v.seq) for (const f of v.seq) files.add(fileOf(f)); // in-betweens (6.102)
   for (const list of Object.values(entry.walk || {})) if (Array.isArray(list)) for (const f of list) files.add(fileOf(f));
   for (const group of [entry.standing, entry.battle, entry.weak, ...buffed, ...directional, entry.poses, entry.attack]) {
     if (!group) continue;
@@ -213,7 +215,10 @@ function makeFrame(id, value, mirrored) {
   // the measured foot point wins over the picture's own anchor; it is counted in the
   // file as stored, so a picture that art.json draws flipped needs it mirrored
   const origin = rule.footX === null ? originOf(value) : flipOf(value) ? 1 - rule.footX : rule.footX;
-  return { key: textureKey(id, fileOf(value)), flip, originX: mirrored ? 1 - origin : origin, scale: rule.scale, originY: rule.feet };
+  const frame = { key: textureKey(id, fileOf(value)), flip, originX: mirrored ? 1 - origin : origin, scale: rule.scale, originY: rule.feet };
+  // in-between frames played before this picture settles (the 3D Gaha, 6.102): "seq" and "seqMs" in the pose
+  if (value && value.seq) { frame.seq = value.seq.map((f) => makeFrame(id, f, mirrored)); frame.seqMs = value.seqMs || 40; }
+  return frame;
 }
 
 // One picture entry of art.json as the game will draw it (for tests).
