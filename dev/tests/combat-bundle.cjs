@@ -1363,6 +1363,12 @@ var engagement_default = {
       hint: "get out of the clash"
     }
   },
+  assist: {
+    note: "20.8 (Clash 2.0): an ally next to a clash spends its turn to join. The next beat of that clash, its side scores bonus more; if its side wins, the momentum moves extraShift further and the ally strikes the loser for damageShare of its normal blow (a double strike).",
+    bonus: 1,
+    extraShift: 1,
+    damageShare: 0.5
+  },
   beats: {
     guard: "press",
     slip: "guard",

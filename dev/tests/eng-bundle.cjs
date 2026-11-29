@@ -21,6 +21,7 @@ var engagement_exports = {};
 __export(engagement_exports, {
   aiStance: () => aiStance,
   answerStance: () => answerStance,
+  assistOn: () => assistOn,
   autoStance: () => autoStance,
   beatParts: () => beatParts,
   breakAwayContest: () => breakAwayContest,
@@ -134,6 +135,12 @@ var engagement_default = {
       stat: "agility",
       hint: "get out of the clash"
     }
+  },
+  assist: {
+    note: "20.8 (Clash 2.0): an ally next to a clash spends its turn to join. The next beat of that clash, its side scores bonus more; if its side wins, the momentum moves extraShift further and the ally strikes the loser for damageShare of its normal blow (a double strike).",
+    bonus: 1,
+    extraShift: 1,
+    damageShare: 0.5
   },
   beats: {
     guard: "press",
@@ -1799,8 +1806,14 @@ function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empowered = 
     momentum: lead,
     height: highGround ? Math.max(0, heightDiff) * terrain_default.openingHeightBonusPerLevel : 0,
     offBalance: isOffBalance(unit) ? -engagement_default.offBalance.contest : 0,
-    empower: empowered ? engagement_default.poise.empower : 0
+    empower: empowered ? engagement_default.poise.empower : 0,
+    assist: assistOn(unit) ? engagement_default.assist.bonus : 0
+    // 20.8: an ally has joined this clash on its side
   };
+}
+function assistOn(unit) {
+  const a = unit && unit.engagement && unit.engagement.assist;
+  return !!(a && engagement_default.assist && a.side === unit.side && a.by && a.by.alive);
 }
 function openingHeightBonus(unit, foe, ctx = DEFAULT_CTX) {
   return Math.max(0, ctx.heightOf(unit.col, unit.row) - ctx.heightOf(foe.col, foe.row)) * terrain_default.openingHeightBonusPerLevel;
@@ -1850,9 +1863,11 @@ function resolveBeat(actor, actorStance, holder, holderStance, ctx = DEFAULT_CTX
     shift += winner.surgePress;
     winner.surgePress = 0;
   }
+  const assisted = assistOn(winner);
+  if (assisted) shift += engagement_default.assist.extraShift;
   shiftMomentum(winner, shift);
   const decisive = momentumOf(winner) >= engagement_default.momentum.max;
-  return { ...base, kind: "win", winner, loser, shift, decisive };
+  return { ...base, kind: "win", winner, loser, shift, decisive, assisted };
 }
 function aiStance(unit, foe, ctx = DEFAULT_CTX) {
   if (foe && foe.stance && foe.stance !== "break" && ctx.random() * 100 < engagement_default.aiReadChance) return counterTo(foe.stance);
@@ -1895,6 +1910,7 @@ function answerStance(unit, ctx = DEFAULT_CTX) {
 0 && (module.exports = {
   aiStance,
   answerStance,
+  assistOn,
   autoStance,
   beatParts,
   breakAwayContest,

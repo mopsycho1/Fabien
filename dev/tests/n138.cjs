@@ -39,11 +39,11 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
       let t = Date.now(); while (!done && Date.now() - t < 15000) await sleep(30);
       if (gaha.engagedWith !== tayo) continue;
       const e = gaha.engagement; e.track = e.first === gaha ? 2 : -2;
-      const real = Math.random; let n = 0; Math.random = () => { n++; return n % 2 ? 0.97 : 0.03 + (n % 7) * 0.001; }; // (varied numbers, never one constant)
+      const real = w.Math.random; let n = 0; w.Math.random = () => { n++; return n % 2 ? 0.97 : 0.03 + (n % 7) * 0.001; }; // (varied numbers, never one constant)
       let seenSlow = 1, beat = null; const pb = b.playBeat.bind(b); b.playBeat = (o, op, d) => { beat = o.beat; return pb(o, op, d); };
       gaha.hasActed = false; done = false; b.busy = true;
       b.duelBeat(gaha, 'press', tayo, 'slip', false, false, () => { done = true; b.busy = false; });
-      Math.random = real; b.playBeat = pb;
+      w.Math.random = real; b.playBeat = pb;
       t = Date.now(); while (!done && Date.now() - t < 10000) { seenSlow = Math.min(seenSlow, b.speed.finish === undefined ? 1 : b.speed.finish); await sleep(15); }
       if (beat && beat.decisive && beat.winner === gaha) return { seenSlow, done };
     }

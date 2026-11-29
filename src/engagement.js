@@ -417,7 +417,14 @@ export function beatParts(unit, stance, foe, foeStance, ctx = DEFAULT_CTX, empow
     height: highGround ? Math.max(0, heightDiff) * terrain.openingHeightBonusPerLevel : 0,
     offBalance: isOffBalance(unit) ? -rules.offBalance.contest : 0,
     empower: empowered ? rules.poise.empower : 0,
+    assist: assistOn(unit) ? rules.assist.bonus : 0, // 20.8: an ally has joined this clash on its side
   };
+}
+
+// 20.8 (Clash 2.0): an ally stands with this unit in its clash for the next beat (engagement.assist, set by BattleScene).
+export function assistOn(unit) {
+  const a = unit && unit.engagement && unit.engagement.assist;
+  return !!(a && rules.assist && a.side === unit.side && a.by && a.by.alive);
 }
 
 // The opening-beat bonus "unit" would get for engaging "foe" from where it stands.
@@ -470,9 +477,11 @@ export function resolveBeat(actor, actorStance, holder, holderStance, ctx = DEFA
     shift += winner.surgePress;
     winner.surgePress = 0;
   }
+  const assisted = assistOn(winner); // 20.8: the ally's double strike pushes it a step further
+  if (assisted) shift += rules.assist.extraShift;
   shiftMomentum(winner, shift);
   const decisive = momentumOf(winner) >= rules.momentum.max;
-  return { ...base, kind: 'win', winner, loser, shift, decisive };
+  return { ...base, kind: 'win', winner, loser, shift, decisive, assisted };
 }
 
 // ---------- Choosing a stance for the computer ----------

@@ -129,6 +129,8 @@ const SPIKE_LEVELS = 3;  // an Earth Drive spike counts as a block this many lev
 const TARGET_MODES = ['attack', 'engage', 'spellTarget', 'huskTile', 'approach', 'itemTarget'];
 // A fighter who falls in its own turn (27 Nov freeze, see watchDeadTurn): a player's turn ends this long after the board
 // settles; any turn ends this long after the fall if no new turn has started (the safety net).
+// 20.8 (Clash 2.0): the Assist row's tip
+const ASSIST_TIP = { title: 'Assist', body: 'Join your friend\'s clash next to you. Uses this turn. The next beat, your side scores 1 more; if it wins, the meter moves one more step and you strike the foe too (a double strike).' };
 const DEAD_TURN_SETTLE_MS = 600;
 const DEAD_TURN_NET_MS = 5000;
 // The freeze safety net for ANY turn (1.129): it counts on the battle's own clock (so a slow phone, a hit-stop or the
@@ -2936,16 +2938,19 @@ export default class BattleScene extends Phaser.Scene {
     const atkName = atk !== 'attack' ? spells[atk].button : unit.attackName;
     const atkAccent = atk !== 'attack' ? Phaser.Display.Color.HexStringToColor(spells[atk].color).color : unit.attackType === 'magic' ? 0x9fd4ff : 0xff8a6a;
     b.set(atkName, wind ? 'star' : weaponIcon, free, () => this.onAttackButton(), { shown: atk === 'attack' ? 'Attack' : null, selected: this.mode === 'attack' || (wind && this.selectedSpell === wind), accent: atkAccent, tip: atk !== 'attack' ? spellTip(atk) : { title: atkName, body: buttonTip('Attack').body } });
+    const assistAlly = isHero ? this.assistableClash(unit) : null; // 20.8 (Clash 2.0): next to a friend's clash, Engage becomes Assist
     if (isMelee(unit) && unit.spells && unit.spells.length > 0) {
       // a fighter with skills (Spear Throw, Herbs): Engage and Skills share the row
       c.set(null);
-      this.halves[0].set('Engage', 'charge', free && engageTargets(unit, this.units).length > 0, () => this.onEngageButton(), {
+      if (assistAlly) this.halves[0].set('Assist', 'charge', free, () => this.onAssistButton(), { accent: ENGAGE_COLOR, tip: ASSIST_TIP });
+      else this.halves[0].set('Engage', 'charge', free && engageTargets(unit, this.units).length > 0, () => this.onEngageButton(), {
         selected: this.mode === 'engage',
         accent: ENGAGE_COLOR,
       });
       this.halves[1].set('Skills', 'star', free || (isHero && !this.busy && this.freeSkillReady(unit)), () => this.onSpellButton(), { accent: GOLD });
     } else if (isMelee(unit)) {
-      c.set('Engage', 'charge', free && engageTargets(unit, this.units).length > 0, () => this.onEngageButton(), {
+      if (assistAlly) c.set('Assist', 'charge', free, () => this.onAssistButton(), { accent: ENGAGE_COLOR, tip: ASSIST_TIP });
+      else c.set('Engage', 'charge', free && engageTargets(unit, this.units).length > 0, () => this.onEngageButton(), {
         selected: this.mode === 'engage',
         accent: ENGAGE_COLOR,
       });
@@ -6117,6 +6122,16 @@ export default class BattleScene extends Phaser.Scene {
     };
     // the two kings play their own kits (src/kingsScene.js)
     if ((unit.grip || unit.attune) && this.kingAiAct(unit, finish)) return;
+    // 20.8 (Clash 2.0): next to a friend's clash, it joins it: always when the friend is behind or hurt, often otherwise
+    const assistAlly = this.assistableClash(unit);
+    if (assistAlly) {
+      const behind = momentumOf(assistAlly) < 0 || assistAlly.hp < assistAlly.maxHp * 0.5;
+      if (behind || Math.random() < 0.45) {
+        this.busy = true;
+        this.performAssist(unit, assistAlly, finish);
+        return;
+      }
+    }
     // Rabdul sets Shango's symbol on the weapon that will do most with it:
     // the hardest-hitting ally (or himself) who is in the fight (roadmap 4.1)
     // Rabdul's Haft Sweep, Spear Ward and Hold the Line (19.4). A ward comes before Enchant when 2 or more foes could
@@ -6637,12 +6652,22 @@ export default class BattleScene extends Phaser.Scene {
   duelBeat(actor, stance, holder, holderStance, empowered, opening, onDone) {
     actor.hasActed = true;
     this.refreshButtons();
+    const assist = this.takeAssist(actor, holder); // 20.8: an ally who joined this clash (still alive and next to it)
     const beat = resolveBeat(actor, stance, holder, holderStance, CONTEST_CTX, empowered, opening);
+    if (assist) { const e0 = actor.engagement || holder.engagement; if (e0) e0.assist = null; beat.assist = assist; }
     const eng = actor.engagement || holder.engagement; // (20.3: each fighter holds the pose of the stance it last took)
     if (eng) eng.lastStance = { ...(eng.lastStance || {}), [actor.id]: stance, [holder.id]: holderStance };
     // Gadara's Mask Gauge: +1 for holding a clash (a beat he wins or stands even), once between his turns (10.53)
     for (const u of [actor, holder]) if (beat.kind !== 'break' && beat.loser !== u) feedMaskOnce(u, 'beat', KING_RULES.gadara.mask.beat);
     const outcome = this.applyBeat(beat);
+    // 20.8: the double strike: its side won the beat with the ally beside it, so the ally hits the loser too
+    if (beat.assist && beat.assisted && beat.loser && beat.loser.alive && beat.assist.by.alive) {
+      const by = beat.assist.by, loser = beat.loser;
+      const landed = this.landHit(loser, Math.max(1, Math.round(getDamage(by, loser) * engagementRules.assist.damageShare)));
+      loser.hp = Math.max(0, loser.hp - landed.damage);
+      outcome.assistHit = { by, to: loser, damage: landed.damage, note: landed.note };
+      if (loser.hp === 0) { this.defeat(loser); outcome.ended = true; }
+    }
     if (opening) {
       this.beginCinematic();
       play('drum');
@@ -6852,6 +6877,16 @@ export default class BattleScene extends Phaser.Scene {
         clashShock(this, a, b, beat.decisive); // his clash shockwave GIF (6.88)
         this.clashPunch(opening || beat.decisive); // 16.1 step 9: zoom punch, plus slow-mo on big beats
         if (clash2On()) beatLands(this, beat); // 20.5: the exchange for the matchup, a freeze, layered sound
+        if (outcome.assistHit) { // 20.8: the ally joins the blow
+          const h = outcome.assistHit, adx = h.to.view.x - h.by.view.x;
+          this.showPose(h.by, 'attack', adx);
+          this.nudgeFromTile(h.by, adx * 0.25, (h.to.view.y - h.by.view.y) * 0.25, { duration: 110, ease: 'Quad.easeIn', hold: 200 });
+          this.time.delayedCall(Math.round(120 * CLASH_PACE), () => {
+            this.floatText(h.by, 'Double strike!', '#ffd27a', { pop: true });
+            this.showImpact(h.by, h.to, { hit: true, damage: h.damage, note: h.note }, adx, h.to.hp === 0);
+          });
+          this.time.delayedCall(Math.round(700 * CLASH_PACE), () => { if (h.by.alive) this.showStanding(h.by); });
+        }
         this.refreshEngagementMarks(); // the momentum bar moves
       });
       at(700, () => {
@@ -6956,6 +6991,60 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   // ---------- Engagements ----------
+
+  // ---------- 20.8 Assist (Clash 2.0) ----------
+  // A melee fighter, free and not in a clash itself, standing next to a friend's clash (next to the friend or its foe), can
+  // spend its turn to join it. The next beat of that clash its side scores more (engagement.json "assist"); if its side wins
+  // the beat, the meter moves a step further and the ally strikes the loser too: a double strike. One assist at a time.
+  // Returns the friend in that clash, or null.
+  assistableClash(unit) {
+    if (!clash2On() || !isStanceDuel() || !unit || !unit.alive || unit.engagedWith || unit.hasActed || !isMelee(unit)) return null;
+    return this.units.find((f) => f !== unit && f.alive && f.side === unit.side && f.engagedWith && f.engagedWith.alive && f.engagement && !f.engagement.assist
+      && (distance(unit, f) <= 1 || distance(unit, f.engagedWith) <= 1)) || null;
+  }
+
+  onAssistButton() {
+    const unit = this.activeUnit;
+    if (unit.side !== 'hero' || this.busy || this.battleOver || unit.hasActed) return;
+    const ally = this.assistableClash(unit);
+    if (!ally) return;
+    this.cancelMode();
+    this.busy = true;
+    this.performAssist(unit, ally, () => {
+      this.busy = false;
+      this.refreshStatus();
+      this.time.delayedCall(250, () => { if (!this.battleOver && this.activeUnit === unit) this.endTurn(); });
+    });
+  }
+
+  // The ally steps up beside the clash: it spends its turn, and the clash is marked for the next beat.
+  performAssist(unit, ally, onDone) {
+    unit.hasActed = true;
+    const eng = ally.engagement;
+    eng.assist = { side: unit.side, by: unit, turn: this.turnCount };
+    this.refreshButtons();
+    const foe = ally.engagedWith;
+    const dx = foe.view.x - unit.view.x;
+    this.faceToward(unit, dx, foe.view.y - unit.view.y);
+    this.showPose(unit, this.hasPose(unit, 'ready') ? 'ready' : 'windup', dx);
+    this.nudgeFromTile(unit, dx * 0.12, (foe.view.y - unit.view.y) * 0.12, { duration: 140, ease: 'Quad.easeOut', hold: 260 });
+    play('drum');
+    this.floatText(unit, 'Assist!', '#ffd27a', { pop: true });
+    this.floatText(ally, 'Two on one', '#9fe0c8');
+    this.time.delayedCall(560, () => { if (unit.alive) this.showStanding(unit); });
+    this.events.emit('clash2:assist', { by: unit, ally });
+    this.time.delayedCall(700, onDone);
+  }
+
+  // At a beat: the assist is used up; returns it if it still counts (the ally alive and still next to the clash), else null.
+  takeAssist(actor, holder) {
+    const eng = actor.engagement || holder.engagement;
+    const as = eng && eng.assist;
+    if (!as) return null;
+    const near = as.by.alive && !as.by.engagedWith && (distance(as.by, actor) <= 1 || distance(as.by, holder) <= 1);
+    if (!near) { eng.assist = null; return null; }
+    return as;
+  }
 
   // The player picked an enemy twice: engage it.
   confirmEngage() {
