@@ -44,7 +44,7 @@ import { songstressMethods, SONG_KINDS, SONG_SELF_KINDS, drumbeatDamage } from '
 import songRules from '../data/songs.json';
 import { spiritMethods, SPIRITS, setSpiritMap } from '../spirits.js'; // Kofi's spirits and the ground's elements (13.72) // Leol and the Thief (19.1, 19.2) // the two kings' moves and AI (Phase 10)
 import { feedMask, feedMaskOnce, maskFromHits, forkSecond, gripBonus, gripAttackName, KING_RULES, soakShield, tickShield } from '../kings.js';
-import { hasArt, artHeight, standingFrame, standingKeys, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
+import { hasArt, artHeight, standingFrame, standingKeys, artHeightPx, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
 import { codeStep, sandStep, settle, dropWalk } from '../codeWalk.js';
 import { drawUnitCard, drawSkillPanel, CARD, CARD_ROOMY, SKILL_PANEL, goldDiamond, emblemFor, framePanel, diamondPortrait, tileBlock } from '../battleCard.js';
 import { createHudTextures, bronzePanel, CommandButton, MenuRow, darkPanel, portraitMedallion, roundPortrait, drawIcon, textStyle, UI, hasUiArt, ringPortrait, medalPortrait, iconImage } from '../hud.js';
@@ -1999,7 +1999,7 @@ export default class BattleScene extends Phaser.Scene {
       // Every picture of this unit is drawn at one size, set so its TALLEST
       // standing picture is "height" pixels (so it never depends on which way
       // it happens to face first: a side view without the staff overhead is shorter)
-      const tallest = Math.max(...standingKeys(data.id).filter((k) => this.textures.exists(k)).map((k) => this.textures.get(k).getSourceImage().height));
+      const tallest = artHeightPx(data.id) || Math.max(...standingKeys(data.id).filter((k) => this.textures.exists(k)).map((k) => this.textures.get(k).getSourceImage().height));
       artScale = height / (Number.isFinite(tallest) && tallest > 0 ? tallest : sprite.height);
       // (the size ruler, roadmap 18.2, then corrects single pictures cut too big or too small: frame.scale)
       sprite.setScale(artScale * (frame.scale || 1)).setFlipX(frame.flip);

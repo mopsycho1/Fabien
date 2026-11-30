@@ -289,6 +289,12 @@ function pickFacing(id, set, facing) {
   return any ? makeFrame(id, any, facing.endsWith('Left')) : null;
 }
 
+// The picture height that "height" stands for, when art.json gives it ("heightPx": the 3D Gaha, 6.102, whose standing
+// pictures include a long spear pointed at the camera, so the tallest one is not his body), or null (measure them).
+export function artHeightPx(id) {
+  return (art[id] && art[id].heightPx) || null;
+}
+
 // The texture names of every standing picture, to measure the unit's size by.
 export function standingKeys(id) {
   const entry = art[id];

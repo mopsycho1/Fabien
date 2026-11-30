@@ -78,7 +78,7 @@ def normal_picture(path, box):
     rgb = out * 0.5 + 0.5
     mask = a[..., 3] > 0.5
     rgb[~mask] = [0.5, 0.5, 1.0]
-    pic = Image.fromarray((np.dstack([rgb, a[..., 3]]) * 255).astype(np.uint8), 'RGBA')
+    pic = Image.fromarray((np.dstack([rgb, a[..., 3]]) * 255).astype(np.uint8))
     return pic.resize((max(1, pic.width // 2), max(1, pic.height // 2)), Image.LANCZOS)
 
 
@@ -140,11 +140,14 @@ for look in LOOKS:
     # the drawn pictures it keeps still need their own ruler lines
     e['ruler'] = {**{k: v for k, v in drawn.get('ruler', {}).items()}, **ruler}
     # size: the same picture pixels per game pixel as the drawn Gaha, from the tallest 3D standing picture
+    # (his tallest 3D standing picture is the down-left view, the long spear pointed up at the camera: not his body. So the
+    # entry keeps the drawn "height" for his health bar, effects and tap box, and says which picture height it stands for)
     tallest = max(Image.open(os.path.join(ART, v['file'])).height for v in e['standing'].values())
-    e['height'] = round(tallest / PIC, 2)
+    e['height'] = drawn['height']
+    e['heightPx'] = tallest_drawn
     e['gfx2'] = look
     out[look] = e
-    print(look, 'tallest standing', tallest, 'px -> height', e['height'])
+    print(look, 'tallest standing', tallest, 'px; height', e['height'], 'for', tallest_drawn, 'px')
 
 json.dump(out, open(os.path.join(ROOT, 'src', 'data', 'gaha3d.json'), 'w'), indent=1)
 print('pictures', made, '(and as many normal maps) -> src/data/gaha3d.json')
