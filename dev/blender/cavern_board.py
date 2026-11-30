@@ -60,6 +60,8 @@ SLAB = 0.055                                            # flagstone thickness
 # 25 percent less saturated, floors a dusty grey-brown, a cool blue-grey fill in the shadows,
 # on the water and far walls, more moss; the fires stay warm). GRADE=warm renders the old look.
 COOL = os.environ.get('GRADE', 'cool') != 'warm'
+FIRE_COL = tuple(float(v) for v in os.environ.get('FIRE_COL', '1.0,0.66,0.4').split(','))   # (tried by measuring, 30 Nov)
+FIRE_K = float(os.environ.get('FIRE_K', '0.6'))
 # The region of the game world the render covers (game pixels): the board, the walls behind,
 # the floor in front. Anything outside is the game's own cave backdrop.
 X0, Y0, WG, HG = -400, -90, 1520, 1350
@@ -1077,9 +1079,9 @@ FLAMES = []
 def build_lights(rng):
     for i, f in enumerate(FLAMES):
         ld = bpy.data.lights.new('fire%d' % i, 'POINT')
-        ld.color = (1.0, 0.44, 0.14) if COOL else (1.0, 0.72, 0.48)   # the fires stay warm pools
+        ld.color = FIRE_COL if COOL else (1.0, 0.72, 0.48)   # the fires stay warm, but in smaller pools
         big = f['kind'] == 'brazier'
-        ld.energy = 520 if big else 150
+        ld.energy = (520 if big else 150) * (FIRE_K if COOL else 1.0)
         ld.shadow_soft_size = 0.18 if big else 0.1
         ob = bpy.data.objects.new('fire%d' % i, ld)
         ob.location = (f['X'], f['Y'], f['Z'] + (0.45 if big else 0.3))
