@@ -15,6 +15,7 @@ exports.start = async function start() {
   const w = dom.window;
   w.addEventListener('error', (e) => errors.push('window error: ' + e.message));
   w.CanvasRenderingContext2D = require('canvas').CanvasRenderingContext2D;
+  w.__mapStyle = process.env.FABIEN_STYLE || 'drawn'; // jsdom cannot read the Blender board's WebP pictures: Layered is drawn painted here (11.13)
   w.__mapName = process.env.FABIEN_MAP || 'yoba'; // the rule tests were written for the first map's tiles; n39 asks for the Hidden Cavern
   w.__sitOut = process.env.FABIEN_KINGS ? [] : ['h5', 'e5']; // the two kings (Phase 10) only when a test asks: FABIEN_KINGS=1
   if (!process.env.FABIEN_NEW) w.__sitOut.push('h6', 'e6', 'h7'); // Leol, the Thief and the Songstress (19.1, 19.2, 19.10) only when a test asks: FABIEN_NEW=1

@@ -11,7 +11,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const { w, game, errors } = await start();
   await sleep(500);
   const L = w.__lineup, units = w.__unitList;
-  const cavern = require('../../src/data/maps/cavern.json');
+  const cavern = require('../../src/data/maps/' + (process.env.FABIEN_MAP === 'classic' ? 'cavern_classic' : 'cavern') + '.json') /* the map the test runs on (11.13) */;
   w.localStorage.removeItem('fabien.lineup');
   const def = L.defaultLineUp(cavern);
   check('the default is the map\'s 4 v 4', def.hero.join() === 'h1,h2,h3,h4' && def.enemy.length === 4, JSON.stringify(def));

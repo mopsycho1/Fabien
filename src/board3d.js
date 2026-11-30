@@ -13,10 +13,16 @@ import data from './data/board3d.json';
 import { depthFor } from './grid.js';
 import { flame } from './boardArt.js';
 
+// Since 11.13 (30 Nov) the map decides: "Hidden Cavern: Layered" is drawn by these pictures (they were
+// rendered from its layout), "Classic" and the test map by today's painted board. A test or the address
+// can still ask for the painted board on Layered (window.__mapStyle = 'drawn', or ?map=drawn).
+let look = 'drawn';
+export function setMapLook(l) { look = l; }
+
 export function board3dOn() {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || look !== 'blender') return false;
   if (window.__mapStyle) return window.__mapStyle === 'blender';
-  return /[?&]map=blender/.test(window.location.search || '');
+  return !/[?&]map=drawn/.test(window.location.search || '');
 }
 
 const baseKey = (rot) => 'board3d:base:' + rot;

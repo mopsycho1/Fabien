@@ -3,9 +3,8 @@ import art from '../data/art.json';
 import jobs from '../data/jobs.json';
 import spells from '../data/spells.json';
 import bios from '../data/bios.json';
-import cavernMap from '../data/maps/cavern.json';
-import yobaMap from '../data/maps/yoba.json';
-const MAPS = { cavern: cavernMap, yoba: yobaMap };
+import { MAPS, resolveMap, rememberMap, CAVERN_CHOICES, mapLook } from '../maps.js';
+import { setMapLook } from '../board3d.js';
 import { framePanel, goldDiamond } from '../battleCard.js';
 import { textStyle } from '../hud.js';
 import { playTrack, play } from '../audio.js';
@@ -37,9 +36,9 @@ export default class SelectScene extends Phaser.Scene {
 
   init(data) {
     this.stepIndex = data && data.stepIndex !== undefined ? data.stepIndex : null;
-    // the map, picked as the battle picks it: the story's, else the one a test asks for, else the Hidden Cavern
-    const asked = (data && data.map) || (typeof window !== 'undefined' && window.__mapName) || 'cavern';
-    this.mapName = MAPS[asked] ? asked : 'cavern';
+    // the map, picked as the battle picks it: the story's, else the one a test asks for, else the player's last pick (11.13)
+    this.mapName = resolveMap(data && data.map);
+    setMapLook(mapLook(this.mapName)); // (so the quiet download fetches the right board)
   }
 
   preload() {
@@ -49,7 +48,7 @@ export default class SelectScene extends Phaser.Scene {
 
   create() {
     // the map's own line-up is the default (its "alsoFighting" and "sittingOut")
-    const mapData = MAPS[this.mapName] || cavernMap;
+    const mapData = MAPS[this.mapName];
     this.mapData = mapData;
     if (window.__skipSelect) return this.startBattle(startingLineUp(mapData));
     playTrack('theme');
@@ -69,6 +68,18 @@ export default class SelectScene extends Phaser.Scene {
       this.cameras.main.scrollY = Phaser.Math.Clamp(this.cameras.main.scrollY - (p.y - p.prevPosition.y), 0, this.maxScroll);
     });
     this.input.on('wheel', (p, o, dx, dy) => { this.cameras.main.scrollY = Phaser.Math.Clamp(this.cameras.main.scrollY + dy, 0, Math.max(0, this.maxScroll)); });
+  }
+
+  // The map pick (11.13): remembered on the device; the fighters picked stay picked
+  pickMap(id) {
+    if (id === this.mapName || !MAPS[id]) return;
+    this.mapName = id;
+    this.mapData = MAPS[id];
+    rememberMap(id);
+    setMapLook(mapLook(id));
+    this.lockEnemies();
+    play('click');
+    this.draw();
   }
 
   // Test mode off (the story): the enemy side is the map's own, and none of those characters can be on the heroes' side
@@ -116,8 +127,27 @@ export default class SelectScene extends Phaser.Scene {
       this.draw();
     });
 
+    // the map (11.13): "Hidden Cavern: Classic" or "Hidden Cavern: Layered", two pills; the pick is remembered.
+    // (Shown only on the Hidden Cavern: the old test map keeps its own.)
+    let top = m + S(84);
+    if (CAVERN_CHOICES.some((c) => c.id === this.mapName)) {
+      const pw = Math.min(S(wide ? 330 : 320), (W - 3 * m) / 2), ph = thh;
+      const my = tl.y + thh / 2 + S(8);
+      CAVERN_CHOICES.forEach((c, i) => {
+        const x = W / 2 + (i === 0 ? -m / 2 - pw : m / 2);
+        const on = c.id === this.mapName;
+        const g = add(this.add.graphics());
+        framePanel(g, x, my, pw, ph, S(1) || 1, { alpha: on ? 0.9 : 0.55, line: on ? GOLD : 0x5a4630 });
+        if (on) g.fillStyle(0x8a5a1c, 0.55).fillRect(x + 3, my + 3, pw - 6, ph - 6);
+        add(this.add.text(x + pw / 2, my + ph / 2, c.label, textStyle(F.small, on ? '#f3e7c6' : '#9c8a66')).setOrigin(0.5));
+        const hit = add(this.add.rectangle(x, my, pw, ph, 0x000000, 0.001).setOrigin(0, 0).setInteractive({ useHandCursor: true }));
+        hit.label = 'map:' + c.id;
+        hit.on('pointerup', (ptr) => { if (Math.abs(ptr.y - ptr.downY) <= 12) this.pickMap(c.id); });
+      });
+      top = my + ph + S(10);
+    }
+
     // the two sides
-    const top = m + S(84);
     const footH = S(92);
     const chars = allCharacters();
     const sides = [

@@ -58,7 +58,7 @@ import { installLighting } from '../lighting.js';
 import { installFighterLight } from '../fighterLight.js';
 import { installWorldLight, softShadows } from '../worldLight.js';
 import { installMood } from '../mood.js';
-import { board3dReady, drawBoard3d, withBoard3d } from '../board3d.js';
+import { board3dReady, drawBoard3d, withBoard3d, setMapLook } from '../board3d.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
 import * as clash2All from '../clash2.js';
@@ -106,12 +106,10 @@ import { testMode, setTestMode, fieldedEntries, startingLineUp } from '../lineup
 import { queueBattleArt, fighterIds, showLoadBar, retryFailedArt } from '../battleLoad.js';
 import { pauseBackgroundDownload } from '../prefetch.js';
 import { artUrl } from '../artUrl.js';
-import cavernMap from '../data/maps/cavern.json'; // Suleiman's Hidden Cavern (Phase 11)
-import yobaMap from '../data/maps/yoba.json';     // the first cave map (kept for the rule tests)
+import { MAPS, resolveMap, mapLook } from '../maps.js'; // the maps: the Hidden Cavern, Layered and Classic (11.13), and the old test map
 // The maps a battle can be fought on. A battle in story.json can name one
 // ("map": "cavern"); the game uses the Hidden Cavern otherwise.
-const MAPS = { cavern: cavernMap, yoba: yobaMap };
-let mapData = cavernMap; // the map of the battle being played (set in create)
+let mapData = MAPS.cavern; // the map of the battle being played (set in create)
 import clashMeterData from '../data/clashMeter.json'; // his clash meter's slots (roadmap 8.21)
 import spells from '../data/spells.json';   // the Sage's spells
 
@@ -210,10 +208,10 @@ export default class BattleScene extends Phaser.Scene {
   // (null means the battle was started on its own, outside the story.)
   init(data) {
     this.stepIndex = data && data.stepIndex !== undefined ? data.stepIndex : null;
-    // which map: the battle's own (story.json), else the Hidden Cavern; the
-    // test scripts can ask for another one (window.__mapName)
-    const asked = (data && data.map) || (typeof window !== 'undefined' && window.__mapName) || 'cavern';
-    this.mapName = MAPS[asked] ? asked : 'cavern';
+    // which map: the one asked for (the select's pick, a save), else a test's (window.__mapName),
+    // else the player's last pick on the select, Layered or Classic (11.13)
+    this.mapName = resolveMap(data && data.map);
+    setMapLook(mapLook(this.mapName)); // Layered: the Blender board; Classic: today's painted board
     this.resumeAsked = !!(data && data.resume); // "Continue the battle" on the title screen (M16)
     // the line-up picked on the character select (18.30): { hero: [ids], enemy: [ids] }, or null for the map's own
     this.chosenLineUp = data && data.lineUp ? data.lineUp : null;
@@ -250,6 +248,7 @@ export default class BattleScene extends Phaser.Scene {
     this.uiCam.fadeIn(500, 0, 0, 0);
 
     mapData = MAPS[this.mapName];
+    this.mapData = mapData; // (the browser checks read which layout is on the board, 11.13)
     setSpiritMap(mapData); // (the ground Kofi's spirits and Alagara's Claim read, 13.72)
     setBoardShape(mapData.board);    // how many tiles, and how big (each map has its own)
     setTileHeights(mapData.heights); // tell grid.js how high each tile is
