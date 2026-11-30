@@ -7283,10 +7283,10 @@
         "file": "thief_stand_4.png"
       },
       "downLeft": {
-        "file": "thief_stand_1.png"
+        "file": "thief_stand_3.png"
       },
       "downRight": {
-        "file": "thief_stand_3.png"
+        "file": "thief_stand_1.png"
       }
     },
     "battle": {
@@ -7635,10 +7635,10 @@
     "height": 90,
     "standing": {
       "upLeft": {
-        "file": "songstress_stand_1.png"
+        "file": "songstress_stand_2.png"
       },
       "upRight": {
-        "file": "songstress_stand_2.png"
+        "file": "songstress_stand_1.png"
       },
       "downRight": {
         "file": "songstress_stand_3.png"

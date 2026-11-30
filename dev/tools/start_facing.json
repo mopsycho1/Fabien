@@ -1,0 +1,161 @@
+{
+ "note": "Roadmap 1.131 (30 Nov): the picture each fighter starts a battle in, READ BY EYE on a contact sheet (the figure, not the sheet's plates): a hero starts facing up-right (a back view turned right, toward the enemies), an enemy down-left (a front view turned left). Any fighter can be on either side, so both are pinned for everyone. The bytes are pinned too: a recut or a new fighter fails test n143 until someone looks again and updates this file. Read 30 Nov: the Songstress's two back views and the Thief's two front views were swapped (fixed); the rest were right.",
+ "fighters": {
+  "e1": {
+   "upRight": {
+    "file": "tayo_n6b_stand_f2.png",
+    "flip": false,
+    "sha1": "4d047b9970c4"
+   },
+   "downLeft": {
+    "file": "tayo_n6b_stand_f4.png",
+    "flip": true,
+    "sha1": "644d10d562c8"
+   }
+  },
+  "e2": {
+   "upRight": {
+    "file": "bull_iso_stand_upLeft.png",
+    "flip": true,
+    "sha1": "797ca79fada6"
+   },
+   "downLeft": {
+    "file": "bull_iso_stand_downLeft.png",
+    "flip": false,
+    "sha1": "504aef80a023"
+   }
+  },
+  "e3": {
+   "upRight": {
+    "file": "archer_hq_stand_f2.png",
+    "flip": false,
+    "sha1": "933267247d1f"
+   },
+   "downLeft": {
+    "file": "archer_hq_stand_f3.png",
+    "flip": false,
+    "sha1": "5af0dc98d67c"
+   }
+  },
+  "e4": {
+   "upRight": {
+    "file": "rabdul_iso_stand_upLeft.png",
+    "flip": true,
+    "sha1": "a337e237261c"
+   },
+   "downLeft": {
+    "file": "rabdul_iso_stand_downLeft.png",
+    "flip": false,
+    "sha1": "c7d49ee92f81"
+   }
+  },
+  "e5": {
+   "upRight": {
+    "file": "gadara_stand_f3.png",
+    "flip": false,
+    "sha1": "ed9789d29d3a"
+   },
+   "downLeft": {
+    "file": "gadara_stand_f1.png",
+    "flip": false,
+    "sha1": "eea1893bc840"
+   }
+  },
+  "e6": {
+   "upRight": {
+    "file": "thief_stand_4.png",
+    "flip": false,
+    "sha1": "798bec77421c"
+   },
+   "downLeft": {
+    "file": "thief_stand_3.png",
+    "flip": false,
+    "sha1": "8c2f378a8070"
+   }
+  },
+  "h1": {
+   "upRight": {
+    "file": "sudeen_iso_stand_upRight.png",
+    "flip": false,
+    "sha1": "d3c108538b58"
+   },
+   "downLeft": {
+    "file": "sudeen_iso_stand_downRight.png",
+    "flip": true,
+    "sha1": "e3798cb620e1"
+   }
+  },
+  "h2": {
+   "upRight": {
+    "file": "gaha_n_stand_upRight.png",
+    "flip": false,
+    "sha1": "e2fd83f3bd3c"
+   },
+   "downLeft": {
+    "file": "gaha_n_stand_downLeft.png",
+    "flip": false,
+    "sha1": "c1792af770f2"
+   }
+  },
+  "h3": {
+   "upRight": {
+    "file": "layra_n_stand_upRight.png",
+    "flip": false,
+    "sha1": "0ef5445f56b8"
+   },
+   "downLeft": {
+    "file": "layra_n_stand_downLeft.png",
+    "flip": false,
+    "sha1": "1d69dc246e53"
+   }
+  },
+  "h4": {
+   "upRight": {
+    "file": "kofi_stand_f2.png",
+    "flip": false,
+    "sha1": "f746c67b0079"
+   },
+   "downLeft": {
+    "file": "kofi_stand_f4.png",
+    "flip": false,
+    "sha1": "96dc8f31df38"
+   }
+  },
+  "h5": {
+   "upRight": {
+    "file": "alagara_stand_f2.png",
+    "flip": false,
+    "sha1": "314aa8f51797"
+   },
+   "downLeft": {
+    "file": "alagara_stand_f3.png",
+    "flip": false,
+    "sha1": "d8399ae029c6"
+   }
+  },
+  "h6": {
+   "upRight": {
+    "file": "leol_stand_4.png",
+    "flip": false,
+    "sha1": "c6a80baed0f8"
+   },
+   "downLeft": {
+    "file": "leol_stand_1.png",
+    "flip": false,
+    "sha1": "07c9cbb5e77b"
+   }
+  },
+  "h7": {
+   "upRight": {
+    "file": "songstress_stand_1.png",
+    "flip": false,
+    "sha1": "68c7e6d9e06f"
+   },
+   "downLeft": {
+    "file": "songstress_stand_4.png",
+    "flip": false,
+    "sha1": "2f9bf3b7cf3b"
+   }
+  }
+ }
+}
