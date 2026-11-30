@@ -6,7 +6,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  [' + x + ']' : '')); if (!ok) fails++; };
 (async () => {
   const { w, game, errors } = await start();
-  const t0 = Date.now(); while (Date.now() - t0 < 8000 && !game.textures.exists('h2:gaha_iso_walk2_upLeft.png')) await sleep(50);
+  const t0 = Date.now(); while (Date.now() - t0 < 8000 && !game.textures.exists('h2:gaha_n_stand_upLeft.png')) await sleep(50);
   const b = await battle(game); await sleep(600);
   const G = w.__grid, S = w.__status, E = w.__engagement;
   const U = (l) => b.units.find((u) => u.label === l);
@@ -66,7 +66,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
     check('9.3 Layra under ' + v + ': her blessing stance (6.86: floating, 21 Nov)', /layra_bless_float_/.test(key(layra)), key(layra));
   }
 
-  // ---------- 9.12 Gaha walks (his 3 frames, 1 2 3 2) ----------
+  // ---------- 9.12 Gaha walks (since 1.132 in code, like everyone) ----------
   reset([[gaha, 4, 6], [rabdul, 0, 0]]);
   b.activeUnit = gaha; gaha.facing = 'upRight';
   let seen = [];
@@ -77,10 +77,8 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   await new Promise((res) => b.moveUnit(gaha, 2, 6, res));
   clearInterval(watch);
   b.showFrame = realShow;
-  const walked = [...new Set(seen.filter((k) => /walk/.test(k)))];
-  check('9.12 walking up-left: his walking frames play while he moves', ['walk0', 'walk1', 'walk2'].every((f) => walked.some((k) => k.includes(f))), walked.join(','));
-  const order = seen.filter((k) => /walk/.test(k)).map((k) => k.match(/walk(\d)/)[1]).filter((v, i, a) => v !== a[i - 1]).join('');
-  check('9.12 in the order 1, 2, 3, 2', /^0121/.test(order) || /0121/.test(order), order);
+  // 1.132 (30 Nov): his old walk frames (9.12) made his body look as if it turned on the spot; he now walks in code like everyone
+  check('1.132 walking up-left: no old walk frames, he keeps his own look', !seen.some((k) => /walk/.test(k)), [...new Set(seen)].join(','));
   await sleep(50);
   check('9.12 and he stands again when he stops', !/walk/.test(key(gaha)), key(gaha));
   reset([[gaha, 2, 2], [rabdul, 0, 0]]);

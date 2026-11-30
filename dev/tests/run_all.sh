@@ -5,6 +5,7 @@
 #
 # Several tests run side by side (roadmap 18.5). Settings, all optional:
 #   JOBS=4            how many tests run at once (JOBS=1 = one after another)
+#   CAVERN=classic    the cavern tests run on Hidden Cavern: Classic (11.13; default Layered)
 #   LOG=last_run.txt  where the per-test results go: one "PASS name seconds"
 #                     or "FAIL name seconds" line per test, sorted by name
 # A test that fails is run once more on its own at the end. If it passes then,
@@ -48,6 +49,7 @@ settings_for() {
     n111|n112|n113|n114|n115) echo "FABIEN_MAP=cavern FABIEN_KINGS=1 FABIEN_BENCH=h4,e1" ;; # item bags for everyone, part 1 bugs of 22 Nov (the kings on the board)
     n116) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=h4,e1" ;; # Leol and the Thief (19.1, 19.2)
     n142) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=h4,e1" ;; # the Songstress (19.10)
+    n143) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_KINGS=1 FABIEN_BENCH=" ;; # every fighter starts facing the other side (1.131)
     n117) echo "FABIEN_MAP=cavern FABIEN_KINGS=1 FABIEN_BENCH=h4,e1" ;;
     n118) echo "FABIEN_MAP=cavern FABIEN_BENCH=h4,e1" ;; # Graphics 2.0 step 1 (26 Nov: 1.111, 18.56 to 18.61)
     n121) echo "FABIEN_MAP=cavern FABIEN_BENCH=h4" ;; # 27 Nov fixes (1.116 to 1.124)
@@ -82,13 +84,16 @@ run_test() {
   t0=$(date +%s)
   # env -u clears the cavern settings so plain tests always get the old map
   # shellcheck disable=SC2046
-  out=$(env -u FABIEN_MAP -u FABIEN_BENCH $(settings_for "$name") timeout 300 node "$name.cjs" 2>&1)
+  local set; set=$(settings_for "$name")
+  # CAVERN=classic runs every Hidden Cavern test on "Hidden Cavern: Classic" instead of Layered (11.13)
+  if [ -n "$CAVERN" ]; then set=${set//FABIEN_MAP=cavern/FABIEN_MAP=$CAVERN}; fi
+  out=$(env -u FABIEN_MAP -u FABIEN_BENCH $set timeout 300 node "$name.cjs" 2>&1)
   if echo "$out" | grep -q "ALL PASSED"; then word=PASS; else word=FAIL; fi
   echo "$word $name $(($(date +%s) - t0))" > "$RESULTS/$name"
   echo "$out" | grep "FAIL" | head -3 > "$RESULTS/$name.why"
 }
 export -f run_test settings_for
-export RESULTS
+export RESULTS CAVERN
 
 # sort -u: nov6b, notes27 and notes27b match n*.cjs too, and used to run twice
 NAMES=$( (for f in n*.cjs; do echo "${f%.cjs}"; done; for n in $EXTRA; do echo "$n"; done) | sort -u)

@@ -8,7 +8,8 @@
 import { queueBattleArt, queueSelectArt, fighterIds } from './battleLoad.js';
 import { held, setListing, webpOn } from './artUrl.js';
 import { startingLineUp } from './lineup.js';
-import cavernMap from './data/maps/cavern.json';
+import { MAPS, resolveMap, mapLook } from './maps.js';
+import { setMapLook } from './board3d.js';
 
 const PARALLEL = 4;          // a few at a time: enough to fill the pipe, few enough to leave room for the select's own loads
 let waiting = [];            // addresses still to fetch, first = next
@@ -61,9 +62,12 @@ function enqueue(urls, front) {
 export function startBackgroundDownload() {
   if (!canRun() || !webpOn()) return; // (?png is a testing view: leave it alone)
   paused = false;
+  const name = resolveMap(); // the map the player picked last (11.13), and its board's pictures
+  setMapLook(mapLook(name));
   enqueue(listUrls(queueSelectArt), false);
   enqueue(listUrls((s) => queueBattleArt(s, [])), false); // shared pictures only (no fighters)
-  enqueue(listUrls((s) => queueBattleArt(s, fighterIds(cavernMap, startingLineUp(cavernMap)))), false);
+  const map = MAPS[name];
+  enqueue(listUrls((s) => queueBattleArt(s, fighterIds(map, startingLineUp(map)))), false);
 }
 
 // Called by the select whenever the line-up changes: these fighters go first.

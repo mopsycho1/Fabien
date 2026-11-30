@@ -1,0 +1,6528 @@
+{
+ "plain": {
+  "note": "Gaha in 3D (roadmap 6.102, Graphics 2.0): Suleiman's Tripo model, rigged with Rigify and posed to his sheets in Blender (dev/blender/gaha3d_*.py), plain look. Shown only with ?gfx=2 in the address (src/gfx2.js). Moves not made in 3D yet (Sonic Javelin, the throws, Fury Dive, the victory pose) keep his drawn pictures.",
+  "height": 87.5,
+  "standing": {
+   "downRight": {
+    "file": "gaha3d_plain_stand_downRight_0.png",
+    "originX": 0.6519
+   },
+   "downLeft": {
+    "file": "gaha3d_plain_stand_downLeft_0.png",
+    "originX": 0.5596
+   },
+   "upRight": {
+    "file": "gaha3d_plain_stand_upRight_0.png",
+    "originX": 0.4404
+   },
+   "upLeft": {
+    "file": "gaha3d_plain_stand_upLeft_0.png",
+    "originX": 0.3481
+   }
+  },
+  "battle": {
+   "downRight": {
+    "file": "gaha3d_plain_battle_downRight_0.png",
+    "originX": 0.285
+   },
+   "downLeft": {
+    "file": "gaha3d_plain_battle_downLeft_0.png",
+    "originX": 0.662
+   },
+   "upRight": {
+    "file": "gaha3d_plain_battle_upRight_0.png",
+    "originX": 0.338
+   },
+   "upLeft": {
+    "file": "gaha3d_plain_battle_upLeft_0.png",
+    "originX": 0.715
+   }
+  },
+  "poses": {
+   "windup": {
+    "downRight": {
+     "file": "gaha3d_plain_windup_downRight_3.png",
+     "originX": 0.3377,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_downRight_0.png",
+       "originX": 0.285
+      },
+      {
+       "file": "gaha3d_plain_windup_downRight_1.png",
+       "originX": 0.2794
+      },
+      {
+       "file": "gaha3d_plain_windup_downRight_2.png",
+       "originX": 0.3319
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_windup_downLeft_3.png",
+     "originX": 0.6847,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_downLeft_0.png",
+       "originX": 0.662
+      },
+      {
+       "file": "gaha3d_plain_windup_downLeft_1.png",
+       "originX": 0.6768
+      },
+      {
+       "file": "gaha3d_plain_windup_downLeft_2.png",
+       "originX": 0.6875
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_plain_windup_upRight_3.png",
+     "originX": 0.3153,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_upRight_0.png",
+       "originX": 0.338
+      },
+      {
+       "file": "gaha3d_plain_windup_upRight_1.png",
+       "originX": 0.3232
+      },
+      {
+       "file": "gaha3d_plain_windup_upRight_2.png",
+       "originX": 0.3125
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_windup_upLeft_3.png",
+     "originX": 0.6623,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_upLeft_0.png",
+       "originX": 0.715
+      },
+      {
+       "file": "gaha3d_plain_windup_upLeft_1.png",
+       "originX": 0.722
+      },
+      {
+       "file": "gaha3d_plain_windup_upLeft_2.png",
+       "originX": 0.6681
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "attack": {
+    "downRight": {
+     "file": "gaha3d_plain_attack_downRight_4.png",
+     "originX": 0.2803,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_downRight_0.png",
+       "originX": 0.3028
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_1.png",
+       "originX": 0.3377
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_2.png",
+       "originX": 0.3097
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_3.png",
+       "originX": 0.2869
+      }
+     ],
+     "seqMs": 40
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_attack_downLeft_4.png",
+     "originX": 0.81,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_downLeft_0.png",
+       "originX": 0.6833
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_1.png",
+       "originX": 0.6847
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_2.png",
+       "originX": 0.72
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_3.png",
+       "originX": 0.7839
+      }
+     ],
+     "seqMs": 40
+    },
+    "upRight": {
+     "file": "gaha3d_plain_attack_upRight_4.png",
+     "originX": 0.19,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_upRight_0.png",
+       "originX": 0.3167
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_1.png",
+       "originX": 0.3153
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_2.png",
+       "originX": 0.28
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_3.png",
+       "originX": 0.2161
+      }
+     ],
+     "seqMs": 40
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_attack_upLeft_4.png",
+     "originX": 0.7197,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_upLeft_0.png",
+       "originX": 0.6972
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_1.png",
+       "originX": 0.6623
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_2.png",
+       "originX": 0.6903
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_3.png",
+       "originX": 0.7131
+      }
+     ],
+     "seqMs": 40
+    }
+   },
+   "ready": {
+    "downRight": {
+     "file": "gaha3d_plain_battle_downRight_0.png",
+     "originX": 0.285
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_battle_downLeft_0.png",
+     "originX": 0.662
+    },
+    "upRight": {
+     "file": "gaha3d_plain_battle_upRight_0.png",
+     "originX": 0.338
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_battle_upLeft_0.png",
+     "originX": 0.715
+    }
+   },
+   "guard": {
+    "downRight": {
+     "file": "gaha3d_plain_battle_downRight_0.png",
+     "originX": 0.285
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_battle_downLeft_0.png",
+     "originX": 0.662
+    },
+    "upRight": {
+     "file": "gaha3d_plain_battle_upRight_0.png",
+     "originX": 0.338
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_battle_upLeft_0.png",
+     "originX": 0.715
+    }
+   },
+   "dodge": {
+    "downRight": {
+     "file": "gaha3d_plain_dodge_downRight_7.png",
+     "originX": 0.318,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_downRight_0.png",
+       "originX": 0.2627
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_1.png",
+       "originX": 0.2963
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_2.png",
+       "originX": 0.3802
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_3.png",
+       "originX": 0.4263
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_4.png",
+       "originX": 0.3984
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_5.png",
+       "originX": 0.3402
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_6.png",
+       "originX": 0.325
+      }
+     ],
+     "seqMs": 32
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_dodge_downLeft_7.png",
+     "originX": 0.4136,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_downLeft_0.png",
+       "originX": 0.6134
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_1.png",
+       "originX": 0.5612
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_2.png",
+       "originX": 0.4451
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_3.png",
+       "originX": 0.4503
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_4.png",
+       "originX": 0.4346
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_5.png",
+       "originX": 0.4188
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_6.png",
+       "originX": 0.4136
+      }
+     ],
+     "seqMs": 32
+    },
+    "upRight": {
+     "file": "gaha3d_plain_dodge_upRight_7.png",
+     "originX": 0.5864,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_upRight_0.png",
+       "originX": 0.3866
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_1.png",
+       "originX": 0.4388
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_2.png",
+       "originX": 0.5549
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_3.png",
+       "originX": 0.5497
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_4.png",
+       "originX": 0.5654
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_5.png",
+       "originX": 0.5812
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_6.png",
+       "originX": 0.5864
+      }
+     ],
+     "seqMs": 32
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_dodge_upLeft_7.png",
+     "originX": 0.682,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_upLeft_0.png",
+       "originX": 0.7373
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_1.png",
+       "originX": 0.7037
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_2.png",
+       "originX": 0.6198
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_3.png",
+       "originX": 0.5737
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_4.png",
+       "originX": 0.6016
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_5.png",
+       "originX": 0.6598
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_6.png",
+       "originX": 0.675
+      }
+     ],
+     "seqMs": 32
+    }
+   },
+   "throw": {
+    "downLeft": {
+     "file": "gaha_wind_downLeft.png",
+     "originX": 0.259
+    },
+    "upLeft": {
+     "file": "gaha_wind_upLeft.png",
+     "originX": 0.86
+    },
+    "upRight": {
+     "file": "gaha_wind_upRight.png",
+     "originX": 0.781
+    },
+    "downRight": {
+     "file": "gaha_wind_downRight.png",
+     "originX": 0.741,
+     "flip": true
+    }
+   },
+   "hurt": {
+    "downRight": {
+     "file": "gaha3d_plain_hurt_downRight_7.png",
+     "originX": 0.5141,
+     "seq": [
+      {
+       "file": "gaha3d_plain_hurt_downRight_0.png",
+       "originX": 0.3164
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_1.png",
+       "originX": 0.5294
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_2.png",
+       "originX": 0.5306
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_3.png",
+       "originX": 0.5306
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_4.png",
+       "originX": 0.5241
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_5.png",
+       "originX": 0.5175
+      },
+      {
+       "file": "gaha3d_plain_hurt_downRight_6.png",
+       "originX": 0.5175
+      }
+     ],
+     "seqMs": 35
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_hurt_downLeft_7.png",
+     "originX": 0.5545,
+     "seq": [
+      {
+       "file": "gaha3d_plain_hurt_downLeft_0.png",
+       "originX": 0.614
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_1.png",
+       "originX": 0.5
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_2.png",
+       "originX": 0.4298
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_3.png",
+       "originX": 0.4386
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_4.png",
+       "originX": 0.4779
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_5.png",
+       "originX": 0.5225
+      },
+      {
+       "file": "gaha3d_plain_hurt_downLeft_6.png",
+       "originX": 0.5455
+      }
+     ],
+     "seqMs": 35
+    },
+    "upRight": {
+     "file": "gaha3d_plain_hurt_upRight_7.png",
+     "originX": 0.4495,
+     "seq": [
+      {
+       "file": "gaha3d_plain_hurt_upRight_0.png",
+       "originX": 0.3826
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_1.png",
+       "originX": 0.5
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_2.png",
+       "originX": 0.5702
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_3.png",
+       "originX": 0.5614
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_4.png",
+       "originX": 0.5221
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_5.png",
+       "originX": 0.4775
+      },
+      {
+       "file": "gaha3d_plain_hurt_upRight_6.png",
+       "originX": 0.4545
+      }
+     ],
+     "seqMs": 35
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_hurt_upLeft_7.png",
+     "originX": 0.4859,
+     "seq": [
+      {
+       "file": "gaha3d_plain_hurt_upLeft_0.png",
+       "originX": 0.6836
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_1.png",
+       "originX": 0.4706
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_2.png",
+       "originX": 0.4694
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_3.png",
+       "originX": 0.4694
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_4.png",
+       "originX": 0.4759
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_5.png",
+       "originX": 0.4825
+      },
+      {
+       "file": "gaha3d_plain_hurt_upLeft_6.png",
+       "originX": 0.4825
+      }
+     ],
+     "seqMs": 35
+    }
+   },
+   "knocked": {
+    "downRight": {
+     "file": "gaha3d_plain_fallAir_downRight_3.png",
+     "originX": 0.7196
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_fallAir_downLeft_3.png",
+     "originX": 0.2683
+    },
+    "upRight": {
+     "file": "gaha3d_plain_fallAir_upRight_3.png",
+     "originX": 0.7317
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_fallAir_upLeft_3.png",
+     "originX": 0.2804
+    }
+   },
+   "down": {
+    "downRight": {
+     "file": "gaha3d_plain_down_downRight_0.png",
+     "originX": 0.7485
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_down_downLeft_0.png",
+     "originX": 0.2062
+    },
+    "upRight": {
+     "file": "gaha3d_plain_down_upRight_0.png",
+     "originX": 0.7938
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_down_upLeft_0.png",
+     "originX": 0.2515
+    }
+   },
+   "fallAir": {
+    "downRight": {
+     "file": "gaha3d_plain_fallAir_downRight_3.png",
+     "originX": 0.7196,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallAir_downRight_0.png",
+       "originX": 0.5605
+      },
+      {
+       "file": "gaha3d_plain_fallAir_downRight_1.png",
+       "originX": 0.6185
+      },
+      {
+       "file": "gaha3d_plain_fallAir_downRight_2.png",
+       "originX": 0.6865
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_fallAir_downLeft_3.png",
+     "originX": 0.2683,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallAir_downLeft_0.png",
+       "originX": 0.3952
+      },
+      {
+       "file": "gaha3d_plain_fallAir_downLeft_1.png",
+       "originX": 0.3427
+      },
+      {
+       "file": "gaha3d_plain_fallAir_downLeft_2.png",
+       "originX": 0.2911
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_plain_fallAir_upRight_3.png",
+     "originX": 0.7317,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallAir_upRight_0.png",
+       "originX": 0.6048
+      },
+      {
+       "file": "gaha3d_plain_fallAir_upRight_1.png",
+       "originX": 0.6573
+      },
+      {
+       "file": "gaha3d_plain_fallAir_upRight_2.png",
+       "originX": 0.7089
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_fallAir_upLeft_3.png",
+     "originX": 0.2804,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallAir_upLeft_0.png",
+       "originX": 0.4395
+      },
+      {
+       "file": "gaha3d_plain_fallAir_upLeft_1.png",
+       "originX": 0.3815
+      },
+      {
+       "file": "gaha3d_plain_fallAir_upLeft_2.png",
+       "originX": 0.3135
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "fallLand": {
+    "downRight": {
+     "file": "gaha3d_plain_fallLand_downRight_3.png",
+     "originX": 0.329,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallLand_downRight_0.png",
+       "originX": 0.6404
+      },
+      {
+       "file": "gaha3d_plain_fallLand_downRight_1.png",
+       "originX": 0.3286
+      },
+      {
+       "file": "gaha3d_plain_fallLand_downRight_2.png",
+       "originX": 0.3216
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_fallLand_downLeft_3.png",
+     "originX": 0.5845,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallLand_downLeft_0.png",
+       "originX": 0.3308
+      },
+      {
+       "file": "gaha3d_plain_fallLand_downLeft_1.png",
+       "originX": 0.5876
+      },
+      {
+       "file": "gaha3d_plain_fallLand_downLeft_2.png",
+       "originX": 0.5894
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_plain_fallLand_upRight_3.png",
+     "originX": 0.4155,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallLand_upRight_0.png",
+       "originX": 0.6692
+      },
+      {
+       "file": "gaha3d_plain_fallLand_upRight_1.png",
+       "originX": 0.4124
+      },
+      {
+       "file": "gaha3d_plain_fallLand_upRight_2.png",
+       "originX": 0.4106
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_fallLand_upLeft_3.png",
+     "originX": 0.6739,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallLand_upLeft_0.png",
+       "originX": 0.3596
+      },
+      {
+       "file": "gaha3d_plain_fallLand_upLeft_1.png",
+       "originX": 0.6714
+      },
+      {
+       "file": "gaha3d_plain_fallLand_upLeft_2.png",
+       "originX": 0.6784
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "fallRise": {
+    "downRight": {
+     "file": "gaha3d_plain_fallRise_downRight_3.png",
+     "originX": 0.4308,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallRise_downRight_0.png",
+       "originX": 0.4296
+      },
+      {
+       "file": "gaha3d_plain_fallRise_downRight_1.png",
+       "originX": 0.3871
+      },
+      {
+       "file": "gaha3d_plain_fallRise_downRight_2.png",
+       "originX": 0.4186
+      }
+     ],
+     "seqMs": 60
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_fallRise_downLeft_3.png",
+     "originX": 0.5481,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallRise_downLeft_0.png",
+       "originX": 0.66
+      },
+      {
+       "file": "gaha3d_plain_fallRise_downLeft_1.png",
+       "originX": 0.5327
+      },
+      {
+       "file": "gaha3d_plain_fallRise_downLeft_2.png",
+       "originX": 0.5429
+      }
+     ],
+     "seqMs": 60
+    },
+    "upRight": {
+     "file": "gaha3d_plain_fallRise_upRight_3.png",
+     "originX": 0.4519,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallRise_upRight_0.png",
+       "originX": 0.34
+      },
+      {
+       "file": "gaha3d_plain_fallRise_upRight_1.png",
+       "originX": 0.4673
+      },
+      {
+       "file": "gaha3d_plain_fallRise_upRight_2.png",
+       "originX": 0.4571
+      }
+     ],
+     "seqMs": 60
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_fallRise_upLeft_3.png",
+     "originX": 0.5692,
+     "seq": [
+      {
+       "file": "gaha3d_plain_fallRise_upLeft_0.png",
+       "originX": 0.5704
+      },
+      {
+       "file": "gaha3d_plain_fallRise_upLeft_1.png",
+       "originX": 0.6098
+      },
+      {
+       "file": "gaha3d_plain_fallRise_upLeft_2.png",
+       "originX": 0.5814
+      }
+     ],
+     "seqMs": 60
+    }
+   },
+   "victory": {
+    "file": "gaha_n6_victory_single.png",
+    "originX": 0.538
+   },
+   "throwRelease": {
+    "downLeft": {
+     "file": "gaha_release_downLeft.png",
+     "originX": 0.328
+    },
+    "upLeft": {
+     "file": "gaha_release_upLeft.png",
+     "originX": 0.866
+    },
+    "upRight": {
+     "file": "gaha_release_upRight.png",
+     "originX": 0.125
+    },
+    "downRight": {
+     "file": "gaha_release_downRight.png",
+     "originX": 0.672,
+     "flip": true
+    }
+   },
+   "clashPress": {
+    "downRight": {
+     "file": "gaha3d_plain_attack_downRight_4.png",
+     "originX": 0.2803,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_downRight_0.png",
+       "originX": 0.3028
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_1.png",
+       "originX": 0.3377
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_2.png",
+       "originX": 0.3097
+      },
+      {
+       "file": "gaha3d_plain_attack_downRight_3.png",
+       "originX": 0.2869
+      }
+     ],
+     "seqMs": 40
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_attack_downLeft_4.png",
+     "originX": 0.81,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_downLeft_0.png",
+       "originX": 0.6833
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_1.png",
+       "originX": 0.6847
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_2.png",
+       "originX": 0.72
+      },
+      {
+       "file": "gaha3d_plain_attack_downLeft_3.png",
+       "originX": 0.7839
+      }
+     ],
+     "seqMs": 40
+    },
+    "upRight": {
+     "file": "gaha3d_plain_attack_upRight_4.png",
+     "originX": 0.19,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_upRight_0.png",
+       "originX": 0.3167
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_1.png",
+       "originX": 0.3153
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_2.png",
+       "originX": 0.28
+      },
+      {
+       "file": "gaha3d_plain_attack_upRight_3.png",
+       "originX": 0.2161
+      }
+     ],
+     "seqMs": 40
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_attack_upLeft_4.png",
+     "originX": 0.7197,
+     "seq": [
+      {
+       "file": "gaha3d_plain_attack_upLeft_0.png",
+       "originX": 0.6972
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_1.png",
+       "originX": 0.6623
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_2.png",
+       "originX": 0.6903
+      },
+      {
+       "file": "gaha3d_plain_attack_upLeft_3.png",
+       "originX": 0.7131
+      }
+     ],
+     "seqMs": 40
+    }
+   },
+   "clashGuard": {
+    "downRight": {
+     "file": "gaha3d_plain_battle_downRight_0.png",
+     "originX": 0.285
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_battle_downLeft_0.png",
+     "originX": 0.662
+    },
+    "upRight": {
+     "file": "gaha3d_plain_battle_upRight_0.png",
+     "originX": 0.338
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_battle_upLeft_0.png",
+     "originX": 0.715
+    }
+   },
+   "clashSlip": {
+    "downRight": {
+     "file": "gaha3d_plain_dodge_downRight_7.png",
+     "originX": 0.318,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_downRight_0.png",
+       "originX": 0.2627
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_1.png",
+       "originX": 0.2963
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_2.png",
+       "originX": 0.3802
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_3.png",
+       "originX": 0.4263
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_4.png",
+       "originX": 0.3984
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_5.png",
+       "originX": 0.3402
+      },
+      {
+       "file": "gaha3d_plain_dodge_downRight_6.png",
+       "originX": 0.325
+      }
+     ],
+     "seqMs": 32
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_dodge_downLeft_7.png",
+     "originX": 0.4136,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_downLeft_0.png",
+       "originX": 0.6134
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_1.png",
+       "originX": 0.5612
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_2.png",
+       "originX": 0.4451
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_3.png",
+       "originX": 0.4503
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_4.png",
+       "originX": 0.4346
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_5.png",
+       "originX": 0.4188
+      },
+      {
+       "file": "gaha3d_plain_dodge_downLeft_6.png",
+       "originX": 0.4136
+      }
+     ],
+     "seqMs": 32
+    },
+    "upRight": {
+     "file": "gaha3d_plain_dodge_upRight_7.png",
+     "originX": 0.5864,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_upRight_0.png",
+       "originX": 0.3866
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_1.png",
+       "originX": 0.4388
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_2.png",
+       "originX": 0.5549
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_3.png",
+       "originX": 0.5497
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_4.png",
+       "originX": 0.5654
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_5.png",
+       "originX": 0.5812
+      },
+      {
+       "file": "gaha3d_plain_dodge_upRight_6.png",
+       "originX": 0.5864
+      }
+     ],
+     "seqMs": 32
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_dodge_upLeft_7.png",
+     "originX": 0.682,
+     "seq": [
+      {
+       "file": "gaha3d_plain_dodge_upLeft_0.png",
+       "originX": 0.7373
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_1.png",
+       "originX": 0.7037
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_2.png",
+       "originX": 0.6198
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_3.png",
+       "originX": 0.5737
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_4.png",
+       "originX": 0.6016
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_5.png",
+       "originX": 0.6598
+      },
+      {
+       "file": "gaha3d_plain_dodge_upLeft_6.png",
+       "originX": 0.675
+      }
+     ],
+     "seqMs": 32
+    }
+   },
+   "sonicWindup": {
+    "upLeft": {
+     "file": "gaha_n6_sonicPrep_upLeft.png",
+     "originX": 0.345
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicPrep_upRight.png",
+     "originX": 0.152
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicPrep_downLeft.png",
+     "originX": 0.621
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicPrep_downRight.png",
+     "originX": 0.812
+    }
+   },
+   "sonicClose": {
+    "upLeft": {
+     "file": "gaha_n6_sonicClose_upLeft.png",
+     "originX": 0.897
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicClose_upRight.png",
+     "originX": 0.066
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicClose_downLeft.png",
+     "originX": 0.338
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicClose_downRight.png",
+     "originX": 0.691
+    }
+   },
+   "sonicRelease": {
+    "upLeft": {
+     "file": "gaha_n6_sonicThrow_upLeft.png",
+     "originX": 0.858
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicThrow_upRight.png",
+     "originX": 0.146
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicThrow_downRight.png",
+     "originX": 0.797,
+     "flip": true
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicThrow_downRight.png",
+     "originX": 0.797
+    }
+   },
+   "strikeWindup": {
+    "downRight": {
+     "file": "gaha3d_plain_windup_downRight_3.png",
+     "originX": 0.3377,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_downRight_0.png",
+       "originX": 0.285
+      },
+      {
+       "file": "gaha3d_plain_windup_downRight_1.png",
+       "originX": 0.2794
+      },
+      {
+       "file": "gaha3d_plain_windup_downRight_2.png",
+       "originX": 0.3319
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_windup_downLeft_3.png",
+     "originX": 0.6847,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_downLeft_0.png",
+       "originX": 0.662
+      },
+      {
+       "file": "gaha3d_plain_windup_downLeft_1.png",
+       "originX": 0.6768
+      },
+      {
+       "file": "gaha3d_plain_windup_downLeft_2.png",
+       "originX": 0.6875
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_plain_windup_upRight_3.png",
+     "originX": 0.3153,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_upRight_0.png",
+       "originX": 0.338
+      },
+      {
+       "file": "gaha3d_plain_windup_upRight_1.png",
+       "originX": 0.3232
+      },
+      {
+       "file": "gaha3d_plain_windup_upRight_2.png",
+       "originX": 0.3125
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_windup_upLeft_3.png",
+     "originX": 0.6623,
+     "seq": [
+      {
+       "file": "gaha3d_plain_windup_upLeft_0.png",
+       "originX": 0.715
+      },
+      {
+       "file": "gaha3d_plain_windup_upLeft_1.png",
+       "originX": 0.722
+      },
+      {
+       "file": "gaha3d_plain_windup_upLeft_2.png",
+       "originX": 0.6681
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "lungeLeap": {
+    "downRight": {
+     "file": "gaha3d_plain_leap_downRight_3.png",
+     "originX": 0.275,
+     "seq": [
+      {
+       "file": "gaha3d_plain_leap_downRight_0.png",
+       "originX": 0.3246
+      },
+      {
+       "file": "gaha3d_plain_leap_downRight_1.png",
+       "originX": 0.3275
+      },
+      {
+       "file": "gaha3d_plain_leap_downRight_2.png",
+       "originX": 0.2963
+      }
+     ],
+     "seqMs": 50
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_leap_downLeft_3.png",
+     "originX": 0.7581,
+     "seq": [
+      {
+       "file": "gaha3d_plain_leap_downLeft_0.png",
+       "originX": 0.6878
+      },
+      {
+       "file": "gaha3d_plain_leap_downLeft_1.png",
+       "originX": 0.699
+      },
+      {
+       "file": "gaha3d_plain_leap_downLeft_2.png",
+       "originX": 0.74
+      }
+     ],
+     "seqMs": 50
+    },
+    "upRight": {
+     "file": "gaha3d_plain_leap_upRight_3.png",
+     "originX": 0.2419,
+     "seq": [
+      {
+       "file": "gaha3d_plain_leap_upRight_0.png",
+       "originX": 0.3122
+      },
+      {
+       "file": "gaha3d_plain_leap_upRight_1.png",
+       "originX": 0.301
+      },
+      {
+       "file": "gaha3d_plain_leap_upRight_2.png",
+       "originX": 0.26
+      }
+     ],
+     "seqMs": 50
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_leap_upLeft_3.png",
+     "originX": 0.725,
+     "seq": [
+      {
+       "file": "gaha3d_plain_leap_upLeft_0.png",
+       "originX": 0.6754
+      },
+      {
+       "file": "gaha3d_plain_leap_upLeft_1.png",
+       "originX": 0.6725
+      },
+      {
+       "file": "gaha3d_plain_leap_upLeft_2.png",
+       "originX": 0.7037
+      }
+     ],
+     "seqMs": 50
+    }
+   },
+   "lungeAttack": {
+    "downRight": {
+     "file": "gaha3d_plain_thrust_downRight_3.png",
+     "originX": 0.2803,
+     "seq": [
+      {
+       "file": "gaha3d_plain_thrust_downRight_0.png",
+       "originX": 0.2876
+      },
+      {
+       "file": "gaha3d_plain_thrust_downRight_1.png",
+       "originX": 0.3033
+      },
+      {
+       "file": "gaha3d_plain_thrust_downRight_2.png",
+       "originX": 0.296
+      }
+     ],
+     "seqMs": 35
+    },
+    "downLeft": {
+     "file": "gaha3d_plain_thrust_downLeft_3.png",
+     "originX": 0.81,
+     "seq": [
+      {
+       "file": "gaha3d_plain_thrust_downLeft_0.png",
+       "originX": 0.7919
+      },
+      {
+       "file": "gaha3d_plain_thrust_downLeft_1.png",
+       "originX": 0.8109
+      },
+      {
+       "file": "gaha3d_plain_thrust_downLeft_2.png",
+       "originX": 0.8119
+      }
+     ],
+     "seqMs": 35
+    },
+    "upRight": {
+     "file": "gaha3d_plain_thrust_upRight_3.png",
+     "originX": 0.19,
+     "seq": [
+      {
+       "file": "gaha3d_plain_thrust_upRight_0.png",
+       "originX": 0.2081
+      },
+      {
+       "file": "gaha3d_plain_thrust_upRight_1.png",
+       "originX": 0.1891
+      },
+      {
+       "file": "gaha3d_plain_thrust_upRight_2.png",
+       "originX": 0.1881
+      }
+     ],
+     "seqMs": 35
+    },
+    "upLeft": {
+     "file": "gaha3d_plain_thrust_upLeft_3.png",
+     "originX": 0.7197,
+     "seq": [
+      {
+       "file": "gaha3d_plain_thrust_upLeft_0.png",
+       "originX": 0.7124
+      },
+      {
+       "file": "gaha3d_plain_thrust_upLeft_1.png",
+       "originX": 0.6967
+      },
+      {
+       "file": "gaha3d_plain_thrust_upLeft_2.png",
+       "originX": 0.704
+      }
+     ],
+     "seqMs": 35
+    }
+   }
+  },
+  "portrait": "gaha_face.png",
+  "portraitHurt": "gaha_face_hurt.png",
+  "shout": "gaha_shout.png",
+  "moves": {
+   "note": "Sonic Javelin (roadmap 3.11), from his \"Sonic Javelin being depicted\" and \"MORE SONIC JAVELIN\" sheets. All facing right; left is the mirror image.",
+   "sonicWhirl": {
+    "frameMs": 75,
+    "frames": [
+     {
+      "file": "gaha_sj_whirl_0.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_1.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_2.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_3.png",
+      "originX": 0.453
+     },
+     {
+      "file": "gaha_sj_whirl_4.png",
+      "originX": 0.412
+     },
+     {
+      "file": "gaha_sj_whirl_5.png",
+      "originX": 0.469
+     }
+    ]
+   },
+   "sonicThrow": {
+    "frameMs": 65,
+    "frames": [
+     {
+      "file": "gaha_sj_throw_0.png",
+      "originX": 0.503
+     },
+     {
+      "file": "gaha_sj_throw_1.png",
+      "originX": 0.596
+     },
+     {
+      "file": "gaha_sj_throw_2.png",
+      "originX": 0.496
+     },
+     {
+      "file": "gaha_sj_throw_3.png",
+      "originX": 0.369
+     },
+     {
+      "file": "gaha_sj_throw_4.png",
+      "originX": 0.505
+     },
+     {
+      "file": "gaha_sj_throw_5.png",
+      "originX": 0.472
+     }
+    ]
+   },
+   "sonicSweep": {
+    "frameMs": 110,
+    "frames": [
+     {
+      "file": "gaha_sj_sweep_0.png",
+      "originX": 0.534
+     },
+     {
+      "file": "gaha_sj_sweep_1.png",
+      "originX": 0.499
+     },
+     {
+      "file": "gaha_sj_sweep_2.png",
+      "originX": 0.392
+     }
+    ]
+   },
+   "furyDive": {
+    "note": "Fury Dive (roadmap 3.14), isometric (his 2 Nov 22:17 sequence): wind-up, leap, dive, landing crouch.",
+    "frameMs": 120,
+    "frames": [
+     {
+      "file": "gaha_n6_furyDive_f0.png",
+      "originX": 0.671
+     },
+     {
+      "file": "gaha_n6_furyDive_f1.png",
+      "originX": 0.181
+     },
+     {
+      "file": "gaha_n6_furyDive_f2.png",
+      "originX": 0.942
+     },
+     {
+      "file": "gaha_n6_furyDive_f3.png",
+      "originX": 0.425
+     },
+     {
+      "file": "gaha_n6_furyDive_f3.png",
+      "originX": 0.425
+     }
+    ]
+   }
+  },
+  "walk": {
+   "frameMs": 60,
+   "downRight": [
+    {
+     "file": "gaha3d_plain_walk_downRight_0.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_1.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_2.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_3.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_4.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_5.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_6.png",
+     "originX": 0.6519
+    },
+    {
+     "file": "gaha3d_plain_walk_downRight_7.png",
+     "originX": 0.6519
+    }
+   ],
+   "downLeft": [
+    {
+     "file": "gaha3d_plain_walk_downLeft_0.png",
+     "originX": 0.5922
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_1.png",
+     "originX": 0.5625
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_2.png",
+     "originX": 0.5426
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_3.png",
+     "originX": 0.551
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_4.png",
+     "originX": 0.5596
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_5.png",
+     "originX": 0.562
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_6.png",
+     "originX": 0.5659
+    },
+    {
+     "file": "gaha3d_plain_walk_downLeft_7.png",
+     "originX": 0.6071
+    }
+   ],
+   "upRight": [
+    {
+     "file": "gaha3d_plain_walk_upRight_0.png",
+     "originX": 0.4078
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_1.png",
+     "originX": 0.4375
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_2.png",
+     "originX": 0.4574
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_3.png",
+     "originX": 0.449
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_4.png",
+     "originX": 0.4352
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_5.png",
+     "originX": 0.438
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_6.png",
+     "originX": 0.4341
+    },
+    {
+     "file": "gaha3d_plain_walk_upRight_7.png",
+     "originX": 0.3929
+    }
+   ],
+   "upLeft": [
+    {
+     "file": "gaha3d_plain_walk_upLeft_0.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_1.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_2.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_3.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_4.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_5.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_6.png",
+     "originX": 0.3481
+    },
+    {
+     "file": "gaha3d_plain_walk_upLeft_7.png",
+     "originX": 0.3481
+    }
+   ]
+  },
+  "note_iso": "From Suleiman's isometric re-render (31 Oct, roadmap Phase 9): one picture facing up and one facing down per pose, the other two facings mirrored. Walk: his 3 frames walking away to the upper left (19:33), played 1, 2, 3, 2; mirrored for the upper right. Spear Throw: his wind-up and release (21:47).",
+  "clash": {
+   "file": "clash/gaha_clash.webp",
+   "tip": 0.899,
+   "name": {
+    "file": "clash/gaha_clash_name.webp",
+    "x": 0.525,
+    "y": 0.0267
+   }
+  },
+  "note_clash": "His own clash banner (roadmap 8.15): drawn on the left of a clash as it is; on the right it is flipped and the small name picture goes over its plate so the name still reads the right way. Loaded in the background once a battle starts (dev/tools/cut_banners31.py). Gadara's and Alagara's are cut too (public/art/clash) for Phase 10.",
+  "note_clash_poses": "Clash close-ups (roadmap 9.9): Press, Guard and Slip from his 30 Oct 21:14, 20:15 and 21:03 sheets, shown when the camera zooms on a clash. Sonic Javelin (9.16): his 1 Nov wind-up (08:32) and close-range strike (08:22). Cut by dev/tools/make_cleanup.py. 15 Nov (Suleiman 12:23: his dodge was still the concept-art close-up): clashSlip is now his sprite-sheet dodge (poses.dodge, four views); the two gaha_cu_clashSlip pictures are gone. Press and Guard were already his isometric pictures.",
+  "buffPoses": {
+   "stone": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_stoneAttack_upLeft.png",
+      "originX": 0.276
+     },
+     "upRight": {
+      "file": "gaha_n6_stoneAttack_upRight.png",
+      "originX": 0.216
+     },
+     "downLeft": {
+      "file": "gaha_n6_stoneAttack_downLeft.png",
+      "originX": 0.255
+     },
+     "downRight": {
+      "file": "gaha_n6_stoneAttack_downRight.png",
+      "originX": 0.73
+     }
+    },
+    "guard": {
+     "upLeft": {
+      "file": "gaha_n6_stoneGuard_upLeft.png",
+      "originX": 0.487
+     },
+     "upRight": {
+      "file": "gaha_n6_stoneGuard_upRight.png",
+      "originX": 0.504
+     },
+     "downLeft": {
+      "file": "gaha_n6_stoneGuard_downLeft.png",
+      "originX": 0.504
+     },
+     "downRight": {
+      "file": "gaha_n6_stoneGuard_downRight.png",
+      "originX": 0.496
+     }
+    }
+   },
+   "fury": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_furyAttack_upLeft.png",
+      "originX": 0.917
+     },
+     "upRight": {
+      "file": "gaha_n6_furyAttack_upRight.png",
+      "originX": 0.083
+     },
+     "downLeft": {
+      "file": "gaha_n6_furyAttack_downLeft.png",
+      "originX": 0.275
+     },
+     "downRight": {
+      "file": "gaha_n6_furyAttack_downRight.png",
+      "originX": 0.726
+     }
+    }
+   },
+   "swiftness": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_swiftAttack_upLeft.png",
+      "originX": 0.871
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftAttack_upRight.png",
+      "originX": 0.179
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftAttack_downLeft.png",
+      "originX": 0.361
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftAttack_downRight.png",
+      "originX": 0.551
+     }
+    },
+    "guard": {
+     "upLeft": {
+      "file": "gaha_n6_swiftGuard_upLeft.png",
+      "originX": 0.132
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftGuard_upRight.png",
+      "originX": 0.19
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftGuard_downLeft.png",
+      "originX": 0.229
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftGuard_downRight.png",
+      "originX": 0.472
+     }
+    },
+    "dodge": {
+     "upLeft": {
+      "file": "gaha_n6_swiftDodge_upLeft.png",
+      "originX": 0.415
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftDodge_upRight.png",
+      "originX": 0.364
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftDodge_downLeft.png",
+      "originX": 0.441
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftDodge_downLeft.png",
+      "originX": 0.441,
+      "flip": true
+     }
+    }
+   }
+  },
+  "note_nov6": "Nov set (roadmap 6.28, 1.14): weakened, defeated, victory, Stone/Fury/Swift stances and their own attack, guard and dodge pictures (buffPoses), the dodge, Fury Dive, Sonic Javelin close range and wind-up. Facings are true views.",
+  "note_sonic": "Sonic Javelin throw (roadmap 6.28, 9.16): his 5 Nov 15:38 release pictures in four facings; the spear has left his hand (the flying spear and the 15:41 fire trail are effects).",
+  "note_fall": "Fall set (ART2, roadmap 18.1 and 18.18): Suleiman's 11 Nov sheet, one view facing down-right, mirrored for the other side. fallAir = thrown back in the air, fallLand = on hands and knees, fallRise = pushing up. Shown by src/knockback.js when he is pushed. Cut by dev/tools/make_gaha_fall.py.",
+  "note_oldstyle": "Size ruler batch (roadmap 18.2, 12 Nov): the old-style pictures are out until Suleiman redraws them (ART2, ART3): \"knocked\" uses his in-the-air fall picture. The game leans the picture back itself.",
+  "note_windup": "15 Nov (roadmap 6.52, 18.29): his drawn wind-up and release, four views each (dev/tools/make_gaha_windup.py). throw = the wind-up before Spear Throw, throwRelease = the release, strikeWindup = the same wind-up shown before his melee strike. Down-right is the down-left picture flipped.",
+  "note_n18": "18 Nov sheets, wired 21 Nov (6.72, dev/tools/make_gaha_new.py): the new neutral (spear on the shoulder) is his standing in four facings, the battle damaged sheets his weak look in four facings, the Lunge leap and Lunge attack sheets the poses lungeLeap and lungeAttack (BattleScene.castLunge).",
+  "note_attack_26nov": "26 Nov (1.106, Suleiman 23 Nov 07:26: \"Gaha is still using the skeleton we set up back when ... his lunge attack don't even animate right because he used that attack animation\"). CAUSE: his Attack played the old frame-by-frame thrust (gaha_thrust_0 to 5, thrustUp, 6.3, from the skeleton-era test), and BattleScene let those frames override any strike picture, the Lunge's own included. Those two moves are gone from here (the files stay in public/art); his Attack now strikes with his newest drawn thrust, the 18 Nov \"Gaha lunge attack\" sheet (four true views, the same as lungeAttack), after his drawn wind-up (strikeWindup).",
+  "ruler": {
+   "gaha_n_stand_upRight.png": {
+    "footX": 0.61
+   },
+   "gaha_n_stand_downRight.png": {
+    "footX": 0.516
+   },
+   "gaha_n_stand_downLeft.png": {
+    "footX": 0.481
+   },
+   "gaha_iso_battle_upRight.png": {
+    "scale": 0.92,
+    "footX": 0.53
+   },
+   "gaha_iso_battle_downRight.png": {
+    "scale": 0.92,
+    "footX": 0.409
+   },
+   "gaha_n6_stoneGuard_upLeft.png": {
+    "scale": 1.25,
+    "footX": 0.502
+   },
+   "gaha_n6_stoneGuard_upRight.png": {
+    "scale": 1.25,
+    "footX": 0.517
+   },
+   "gaha_n6_stoneGuard_downLeft.png": {
+    "scale": 1.25
+   },
+   "gaha_n6_stoneGuard_downRight.png": {
+    "scale": 1.25,
+    "footX": 0.512
+   },
+   "gaha_n6_furyStand_upLeft.png": {
+    "footX": 0.426
+   },
+   "gaha_n6_furyStand_upRight.png": {
+    "footX": 0.601
+   },
+   "gaha_n6_furyStand_downLeft.png": {
+    "footX": 0.45
+   },
+   "gaha_n6_furyStand_downRight.png": {
+    "footX": 0.544
+   },
+   "gaha_n6_swiftStand_upLeft.png": {
+    "scale": 1.13,
+    "footX": 0.286
+   },
+   "gaha_n6_swiftStand_upRight.png": {
+    "scale": 1.13,
+    "footX": 0.619
+   },
+   "gaha_n6_swiftStand_downLeft.png": {
+    "scale": 1.13,
+    "footX": 0.449
+   },
+   "gaha_n6_swiftStand_downRight.png": {
+    "scale": 1.13,
+    "footX": 0.503
+   },
+   "gaha_n_lunge_upLeft.png": {
+    "scale": 0.92,
+    "footX": 0.718
+   },
+   "gaha_n_lunge_upRight.png": {
+    "scale": 0.92,
+    "footX": 0.266
+   },
+   "gaha_n_lunge_downLeft.png": {
+    "scale": 0.92,
+    "footX": 0.601
+   },
+   "gaha_n_lunge_downRight.png": {
+    "scale": 0.92,
+    "footX": 0.398
+   },
+   "gaha_iso_guard_upRight.png": {
+    "scale": 0.9,
+    "footX": 0.524
+   },
+   "gaha_iso_guard_downRight.png": {
+    "scale": 0.9,
+    "footX": 0.383
+   },
+   "gaha_n6_dodge_upRight.png": {
+    "scale": 1.15,
+    "footX": 0.536
+   },
+   "gaha_n6_dodge_downLeft.png": {
+    "scale": 1.15,
+    "footX": 0.443
+   },
+   "gaha_wind_downLeft.png": {
+    "footX": 0.495
+   },
+   "gaha_wind_upLeft.png": {
+    "footX": 0.642
+   },
+   "gaha_wind_upRight.png": {
+    "footX": 0.551
+   },
+   "gaha_wind_downRight.png": {
+    "footX": 0.495
+   },
+   "gaha_iso_hurt_upLeft.png": {
+    "scale": 1.13,
+    "footX": 0.544
+   },
+   "gaha_iso_hurt_downRight.png": {
+    "scale": 1.13,
+    "footX": 0.464
+   },
+   "gaha_fall_air.png": {
+    "footX": 0.451
+   },
+   "gaha_n6_down_single.png": {
+    "scale": 0.8,
+    "footX": 0.505
+   },
+   "gaha_fall_air_upRight.png": {
+    "footX": 0.562
+   },
+   "gaha_fall_land.png": {
+    "footX": 0.481
+   },
+   "gaha_fall_land_upRight.png": {
+    "footX": 0.382
+   },
+   "gaha_fall_rise.png": {
+    "footX": 0.544
+   },
+   "gaha_fall_rise_upRight.png": {
+    "footX": 0.363
+   },
+   "gaha_release_downLeft.png": {
+    "footX": 0.59
+   },
+   "gaha_release_upLeft.png": {
+    "footX": 0.697
+   },
+   "gaha_release_upRight.png": {
+    "footX": 0.37
+   },
+   "gaha_release_downRight.png": {
+    "footX": 0.59
+   },
+   "gaha_iso_attack_upRight.png": {
+    "scale": 1.12
+   },
+   "gaha_iso_attack_downRight.png": {
+    "scale": 1.12,
+    "footX": 0.437
+   },
+   "gaha_n6_sonicPrep_upLeft.png": {
+    "scale": 1.24,
+    "footX": 0.45
+   },
+   "gaha_n6_sonicPrep_upRight.png": {
+    "scale": 1.24,
+    "footX": 0.355
+   },
+   "gaha_n6_sonicPrep_downLeft.png": {
+    "scale": 1.24,
+    "footX": 0.513
+   },
+   "gaha_n6_sonicPrep_downRight.png": {
+    "scale": 1.24,
+    "footX": 0.509
+   },
+   "gaha_n6_sonicClose_upLeft.png": {
+    "scale": 1.47,
+    "footX": 0.751
+   },
+   "gaha_n6_sonicClose_upRight.png": {
+    "scale": 1.47,
+    "footX": 0.118
+   },
+   "gaha_n6_sonicClose_downLeft.png": {
+    "scale": 1.47,
+    "footX": 0.602
+   },
+   "gaha_n6_sonicClose_downRight.png": {
+    "scale": 1.47,
+    "footX": 0.406
+   },
+   "gaha_n6_sonicThrow_upLeft.png": {
+    "scale": 1.6,
+    "footX": 0.626
+   },
+   "gaha_n6_sonicThrow_upRight.png": {
+    "scale": 1.6,
+    "footX": 0.285
+   },
+   "gaha_n6_sonicThrow_downRight.png": {
+    "scale": 1.6,
+    "footX": 0.502
+   },
+   "gaha_n_leap_upLeft.png": {
+    "footX": 0.512
+   },
+   "gaha_n_leap_upRight.png": {
+    "footX": 0.312
+   },
+   "gaha_n_leap_downLeft.png": {
+    "footX": 0.555
+   },
+   "gaha_n_leap_downRight.png": {
+    "footX": 0.421
+   },
+   "gaha_n_weakA_downLeft.png": {
+    "footX": 0.638
+   },
+   "gaha_n_weakA_upRight.png": {
+    "footX": 0.408
+   },
+   "gaha_n_weakB_upLeft.png": {
+    "footX": 0.592
+   },
+   "gaha_n_weakB_downRight.png": {
+    "footX": 0.362
+   },
+   "gaha_sj_whirl_0.png": {
+    "scale": 0.82,
+    "footX": 0.266
+   },
+   "gaha_sj_whirl_1.png": {
+    "scale": 0.82,
+    "footX": 0.296
+   },
+   "gaha_sj_whirl_2.png": {
+    "scale": 0.82,
+    "footX": 0.274
+   },
+   "gaha_sj_whirl_3.png": {
+    "scale": 0.82,
+    "footX": 0.264
+   },
+   "gaha_sj_whirl_4.png": {
+    "scale": 0.82,
+    "footX": 0.265
+   },
+   "gaha_sj_whirl_5.png": {
+    "scale": 0.82,
+    "footX": 0.338
+   },
+   "gaha_sj_throw_0.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_1.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_2.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_3.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_4.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_5.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_sweep_0.png": {
+    "scale": 0.75,
+    "footX": 0.485
+   },
+   "gaha_sj_sweep_1.png": {
+    "scale": 0.75,
+    "footX": 0.46
+   },
+   "gaha_sj_sweep_2.png": {
+    "scale": 0.75,
+    "footX": 0.336
+   },
+   "gaha_n6_furyDive_f0.png": {
+    "scale": 1.33,
+    "footX": 0.537
+   },
+   "gaha_n6_furyDive_f1.png": {
+    "scale": 1.33,
+    "footX": 0.05
+   },
+   "gaha_n6_furyDive_f2.png": {
+    "scale": 1.33,
+    "footX": 0.808
+   },
+   "gaha_n6_furyDive_f3.png": {
+    "scale": 1.33,
+    "footX": 0.271
+   },
+   "gaha_n6_stoneAttack_upLeft.png": {
+    "scale": 1.09,
+    "footX": 0.331
+   },
+   "gaha_n6_stoneAttack_upRight.png": {
+    "scale": 1.09,
+    "footX": 0.253
+   },
+   "gaha_n6_stoneAttack_downLeft.png": {
+    "scale": 1.09,
+    "footX": 0.566
+   },
+   "gaha_n6_stoneAttack_downRight.png": {
+    "scale": 1.09,
+    "footX": 0.413
+   },
+   "gaha_n6_furyAttack_upLeft.png": {
+    "scale": 1.34,
+    "footX": 0.812
+   },
+   "gaha_n6_furyAttack_upRight.png": {
+    "scale": 1.34,
+    "footX": 0.183
+   },
+   "gaha_n6_furyAttack_downLeft.png": {
+    "scale": 1.34,
+    "footX": 0.56
+   },
+   "gaha_n6_furyAttack_downRight.png": {
+    "scale": 1.34,
+    "footX": 0.447
+   },
+   "gaha_n6_swiftAttack_upLeft.png": {
+    "scale": 1.48,
+    "footX": 0.786
+   },
+   "gaha_n6_swiftAttack_upRight.png": {
+    "scale": 1.48,
+    "footX": 0.206
+   },
+   "gaha_n6_swiftAttack_downLeft.png": {
+    "scale": 1.48,
+    "footX": 0.544
+   },
+   "gaha_n6_swiftAttack_downRight.png": {
+    "scale": 1.48,
+    "footX": 0.438
+   },
+   "gaha_n6_swiftGuard_upLeft.png": {
+    "scale": 1.14,
+    "footX": 0.265
+   },
+   "gaha_n6_swiftGuard_upRight.png": {
+    "scale": 1.14,
+    "footX": 0.392
+   },
+   "gaha_n6_swiftGuard_downLeft.png": {
+    "scale": 1.14,
+    "footX": 0.476
+   },
+   "gaha_n6_swiftGuard_downRight.png": {
+    "scale": 1.14,
+    "footX": 0.507
+   },
+   "gaha_n6_swiftDodge_upLeft.png": {
+    "scale": 1.19,
+    "footX": 0.471
+   },
+   "gaha_n6_swiftDodge_upRight.png": {
+    "scale": 1.19,
+    "footX": 0.381
+   },
+   "gaha_n6_swiftDodge_downLeft.png": {
+    "scale": 1.19,
+    "footX": 0.527
+   },
+   "gaha3d_plain_stand_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.843,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_stand_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.8833,
+    "footX": 0.5596
+   },
+   "gaha3d_plain_stand_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.913,
+    "footX": 0.4404
+   },
+   "gaha3d_plain_stand_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9279,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_battle_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8549,
+    "footX": 0.285
+   },
+   "gaha3d_plain_battle_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7822,
+    "footX": 0.662
+   },
+   "gaha3d_plain_battle_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9077,
+    "footX": 0.338
+   },
+   "gaha3d_plain_battle_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9672,
+    "footX": 0.715
+   },
+   "gaha3d_plain_walk_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8468,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8704,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8785,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8826,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8744,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8545,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8319,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.821,
+    "footX": 0.6519
+   },
+   "gaha3d_plain_walk_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9061,
+    "footX": 0.5922
+   },
+   "gaha3d_plain_walk_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8917,
+    "footX": 0.5625
+   },
+   "gaha3d_plain_walk_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.875,
+    "footX": 0.5426
+   },
+   "gaha3d_plain_walk_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8669,
+    "footX": 0.551
+   },
+   "gaha3d_plain_walk_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8833,
+    "footX": 0.5596
+   },
+   "gaha3d_plain_walk_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9003,
+    "footX": 0.562
+   },
+   "gaha3d_plain_walk_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9091,
+    "footX": 0.5659
+   },
+   "gaha3d_plain_walk_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9091,
+    "footX": 0.6071
+   },
+   "gaha3d_plain_walk_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9175,
+    "footX": 0.4078
+   },
+   "gaha3d_plain_walk_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8915,
+    "footX": 0.4375
+   },
+   "gaha3d_plain_walk_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8791,
+    "footX": 0.4574
+   },
+   "gaha3d_plain_walk_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.9087,
+    "footX": 0.449
+   },
+   "gaha3d_plain_walk_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.9497,
+    "footX": 0.4352
+   },
+   "gaha3d_plain_walk_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.9692,
+    "footX": 0.438
+   },
+   "gaha3d_plain_walk_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.9545,
+    "footX": 0.4341
+   },
+   "gaha3d_plain_walk_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.945,
+    "footX": 0.3929
+   },
+   "gaha3d_plain_walk_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9652,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9846,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9694,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9552,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9327,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9112,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8981,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_walk_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.933,
+    "footX": 0.3481
+   },
+   "gaha3d_plain_windup_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8549,
+    "footX": 0.285
+   },
+   "gaha3d_plain_windup_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8579,
+    "footX": 0.2794
+   },
+   "gaha3d_plain_windup_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8649,
+    "footX": 0.3319
+   },
+   "gaha3d_plain_windup_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8689,
+    "footX": 0.3377
+   },
+   "gaha3d_plain_windup_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7822,
+    "footX": 0.662
+   },
+   "gaha3d_plain_windup_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7752,
+    "footX": 0.6768
+   },
+   "gaha3d_plain_windup_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7642,
+    "footX": 0.6875
+   },
+   "gaha3d_plain_windup_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.7596,
+    "footX": 0.6847
+   },
+   "gaha3d_plain_windup_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9077,
+    "footX": 0.338
+   },
+   "gaha3d_plain_windup_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.9,
+    "footX": 0.3232
+   },
+   "gaha3d_plain_windup_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.874,
+    "footX": 0.3125
+   },
+   "gaha3d_plain_windup_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8559,
+    "footX": 0.3153
+   },
+   "gaha3d_plain_windup_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9672,
+    "footX": 0.715
+   },
+   "gaha3d_plain_windup_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9659,
+    "footX": 0.722
+   },
+   "gaha3d_plain_windup_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9602,
+    "footX": 0.6681
+   },
+   "gaha3d_plain_windup_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9466,
+    "footX": 0.6623
+   },
+   "gaha3d_plain_leap_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8629,
+    "footX": 0.3246
+   },
+   "gaha3d_plain_leap_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.9217,
+    "footX": 0.3275
+   },
+   "gaha3d_plain_leap_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.883,
+    "footX": 0.2963
+   },
+   "gaha3d_plain_leap_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8614,
+    "footX": 0.275
+   },
+   "gaha3d_plain_leap_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7409,
+    "footX": 0.6878
+   },
+   "gaha3d_plain_leap_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7725,
+    "footX": 0.699
+   },
+   "gaha3d_plain_leap_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8756,
+    "footX": 0.74
+   },
+   "gaha3d_plain_leap_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8584,
+    "footX": 0.7581
+   },
+   "gaha3d_plain_leap_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8559,
+    "footX": 0.3122
+   },
+   "gaha3d_plain_leap_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8853,
+    "footX": 0.301
+   },
+   "gaha3d_plain_leap_upRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.26
+   },
+   "gaha3d_plain_leap_upRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2419
+   },
+   "gaha3d_plain_leap_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9327,
+    "footX": 0.6754
+   },
+   "gaha3d_plain_leap_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9543,
+    "footX": 0.6725
+   },
+   "gaha3d_plain_leap_upLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7037
+   },
+   "gaha3d_plain_leap_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.725
+   },
+   "gaha3d_plain_thrust_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8053,
+    "footX": 0.2876
+   },
+   "gaha3d_plain_thrust_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.7746,
+    "footX": 0.3033
+   },
+   "gaha3d_plain_thrust_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.7798,
+    "footX": 0.296
+   },
+   "gaha3d_plain_thrust_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8086,
+    "footX": 0.2803
+   },
+   "gaha3d_plain_thrust_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.794,
+    "footX": 0.7919
+   },
+   "gaha3d_plain_thrust_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.6974,
+    "footX": 0.8109
+   },
+   "gaha3d_plain_thrust_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.6786,
+    "footX": 0.8119
+   },
+   "gaha3d_plain_thrust_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.6897,
+    "footX": 0.81
+   },
+   "gaha3d_plain_thrust_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9691,
+    "footX": 0.2081
+   },
+   "gaha3d_plain_thrust_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8318,
+    "footX": 0.1891
+   },
+   "gaha3d_plain_thrust_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8148,
+    "footX": 0.1881
+   },
+   "gaha3d_plain_thrust_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8261,
+    "footX": 0.19
+   },
+   "gaha3d_plain_thrust_upLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7124
+   },
+   "gaha3d_plain_thrust_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9837,
+    "footX": 0.6967
+   },
+   "gaha3d_plain_thrust_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9728,
+    "footX": 0.704
+   },
+   "gaha3d_plain_thrust_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9728,
+    "footX": 0.7197
+   },
+   "gaha3d_plain_attack_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.861,
+    "footX": 0.3028
+   },
+   "gaha3d_plain_attack_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8689,
+    "footX": 0.3377
+   },
+   "gaha3d_plain_attack_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8793,
+    "footX": 0.3097
+   },
+   "gaha3d_plain_attack_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8797,
+    "footX": 0.2869
+   },
+   "gaha3d_plain_attack_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8086,
+    "footX": 0.2803
+   },
+   "gaha3d_plain_attack_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7674,
+    "footX": 0.6833
+   },
+   "gaha3d_plain_attack_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7596,
+    "footX": 0.6847
+   },
+   "gaha3d_plain_attack_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7366,
+    "footX": 0.72
+   },
+   "gaha3d_plain_attack_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.7,
+    "footX": 0.7839
+   },
+   "gaha3d_plain_attack_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.6897,
+    "footX": 0.81
+   },
+   "gaha3d_plain_attack_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8893,
+    "footX": 0.3167
+   },
+   "gaha3d_plain_attack_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8559,
+    "footX": 0.3153
+   },
+   "gaha3d_plain_attack_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8428,
+    "footX": 0.28
+   },
+   "gaha3d_plain_attack_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8304,
+    "footX": 0.2161
+   },
+   "gaha3d_plain_attack_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.8261,
+    "footX": 0.19
+   },
+   "gaha3d_plain_attack_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9675,
+    "footX": 0.6972
+   },
+   "gaha3d_plain_attack_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9466,
+    "footX": 0.6623
+   },
+   "gaha3d_plain_attack_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.949,
+    "footX": 0.6903
+   },
+   "gaha3d_plain_attack_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.962,
+    "footX": 0.7131
+   },
+   "gaha3d_plain_attack_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9728,
+    "footX": 0.7197
+   },
+   "gaha3d_plain_hurt_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8657,
+    "footX": 0.3164
+   },
+   "gaha3d_plain_hurt_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8851,
+    "footX": 0.5294
+   },
+   "gaha3d_plain_hurt_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5306
+   },
+   "gaha3d_plain_hurt_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5306
+   },
+   "gaha3d_plain_hurt_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5241
+   },
+   "gaha3d_plain_hurt_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5175
+   },
+   "gaha3d_plain_hurt_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5175
+   },
+   "gaha3d_plain_hurt_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.8881,
+    "footX": 0.5141
+   },
+   "gaha3d_plain_hurt_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7939,
+    "footX": 0.614
+   },
+   "gaha3d_plain_hurt_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8136,
+    "footX": 0.5
+   },
+   "gaha3d_plain_hurt_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.4298
+   },
+   "gaha3d_plain_hurt_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.4386
+   },
+   "gaha3d_plain_hurt_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.4779
+   },
+   "gaha3d_plain_hurt_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.5225
+   },
+   "gaha3d_plain_hurt_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.5455
+   },
+   "gaha3d_plain_hurt_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.8216,
+    "footX": 0.5545
+   },
+   "gaha3d_plain_hurt_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9091,
+    "footX": 0.3826
+   },
+   "gaha3d_plain_hurt_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.904,
+    "footX": 0.5
+   },
+   "gaha3d_plain_hurt_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.5702
+   },
+   "gaha3d_plain_hurt_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.5614
+   },
+   "gaha3d_plain_hurt_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.5221
+   },
+   "gaha3d_plain_hurt_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.4775
+   },
+   "gaha3d_plain_hurt_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.4545
+   },
+   "gaha3d_plain_hurt_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.4495
+   },
+   "gaha3d_plain_hurt_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9635,
+    "footX": 0.6836
+   },
+   "gaha3d_plain_hurt_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9474,
+    "footX": 0.4706
+   },
+   "gaha3d_plain_hurt_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4694
+   },
+   "gaha3d_plain_hurt_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4694
+   },
+   "gaha3d_plain_hurt_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4759
+   },
+   "gaha3d_plain_hurt_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4825
+   },
+   "gaha3d_plain_hurt_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4825
+   },
+   "gaha3d_plain_hurt_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9358,
+    "footX": 0.4859
+   },
+   "gaha3d_plain_dodge_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8615,
+    "footX": 0.2627
+   },
+   "gaha3d_plain_dodge_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8868,
+    "footX": 0.2963
+   },
+   "gaha3d_plain_dodge_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.896,
+    "footX": 0.3802
+   },
+   "gaha3d_plain_dodge_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.9,
+    "footX": 0.4263
+   },
+   "gaha3d_plain_dodge_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8953,
+    "footX": 0.3984
+   },
+   "gaha3d_plain_dodge_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8989,
+    "footX": 0.3402
+   },
+   "gaha3d_plain_dodge_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8989,
+    "footX": 0.325
+   },
+   "gaha3d_plain_dodge_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.8995,
+    "footX": 0.318
+   },
+   "gaha3d_plain_dodge_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7946,
+    "footX": 0.6134
+   },
+   "gaha3d_plain_dodge_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8288,
+    "footX": 0.5612
+   },
+   "gaha3d_plain_dodge_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8688,
+    "footX": 0.4451
+   },
+   "gaha3d_plain_dodge_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8858,
+    "footX": 0.4503
+   },
+   "gaha3d_plain_dodge_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8843,
+    "footX": 0.4346
+   },
+   "gaha3d_plain_dodge_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.8756,
+    "footX": 0.4188
+   },
+   "gaha3d_plain_dodge_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8732,
+    "footX": 0.4136
+   },
+   "gaha3d_plain_dodge_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.8725,
+    "footX": 0.4136
+   },
+   "gaha3d_plain_dodge_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9159,
+    "footX": 0.3866
+   },
+   "gaha3d_plain_dodge_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.9299,
+    "footX": 0.4388
+   },
+   "gaha3d_plain_dodge_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.9342,
+    "footX": 0.5549
+   },
+   "gaha3d_plain_dodge_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.9333,
+    "footX": 0.5497
+   },
+   "gaha3d_plain_dodge_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.934,
+    "footX": 0.5654
+   },
+   "gaha3d_plain_dodge_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.9349,
+    "footX": 0.5812
+   },
+   "gaha3d_plain_dodge_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.9349,
+    "footX": 0.5864
+   },
+   "gaha3d_plain_dodge_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.9349,
+    "footX": 0.5864
+   },
+   "gaha3d_plain_dodge_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9684,
+    "footX": 0.7373
+   },
+   "gaha3d_plain_dodge_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9784,
+    "footX": 0.7037
+   },
+   "gaha3d_plain_dodge_upLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6198
+   },
+   "gaha3d_plain_dodge_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.5737
+   },
+   "gaha3d_plain_dodge_upLeft_4.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6016
+   },
+   "gaha3d_plain_dodge_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9588,
+    "footX": 0.6598
+   },
+   "gaha3d_plain_dodge_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9464,
+    "footX": 0.675
+   },
+   "gaha3d_plain_dodge_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9458,
+    "footX": 0.682
+   },
+   "gaha3d_plain_fallAir_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.9137,
+    "footX": 0.5605
+   },
+   "gaha3d_plain_fallAir_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.969,
+    "footX": 0.6185
+   },
+   "gaha3d_plain_fallAir_downRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6865
+   },
+   "gaha3d_plain_fallAir_downRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7196
+   },
+   "gaha3d_plain_fallAir_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.868,
+    "footX": 0.3952
+   },
+   "gaha3d_plain_fallAir_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9659,
+    "footX": 0.3427
+   },
+   "gaha3d_plain_fallAir_downLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2911
+   },
+   "gaha3d_plain_fallAir_downLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2683
+   },
+   "gaha3d_plain_fallAir_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9194,
+    "footX": 0.6048
+   },
+   "gaha3d_plain_fallAir_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.9704,
+    "footX": 0.6573
+   },
+   "gaha3d_plain_fallAir_upRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7089
+   },
+   "gaha3d_plain_fallAir_upRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7317
+   },
+   "gaha3d_plain_fallAir_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9817,
+    "footX": 0.4395
+   },
+   "gaha3d_plain_fallAir_upLeft_1.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3815
+   },
+   "gaha3d_plain_fallAir_upLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3135
+   },
+   "gaha3d_plain_fallAir_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2804
+   },
+   "gaha3d_plain_fallLand_downRight_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6404
+   },
+   "gaha3d_plain_fallLand_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.9048,
+    "footX": 0.3286
+   },
+   "gaha3d_plain_fallLand_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8786,
+    "footX": 0.3216
+   },
+   "gaha3d_plain_fallLand_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.7817,
+    "footX": 0.329
+   },
+   "gaha3d_plain_fallLand_downLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3308
+   },
+   "gaha3d_plain_fallLand_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8351,
+    "footX": 0.5876
+   },
+   "gaha3d_plain_fallLand_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7541,
+    "footX": 0.5894
+   },
+   "gaha3d_plain_fallLand_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.7088,
+    "footX": 0.5845
+   },
+   "gaha3d_plain_fallLand_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9821,
+    "footX": 0.6692
+   },
+   "gaha3d_plain_fallLand_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8683,
+    "footX": 0.4124
+   },
+   "gaha3d_plain_fallLand_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.7864,
+    "footX": 0.4106
+   },
+   "gaha3d_plain_fallLand_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.76,
+    "footX": 0.4155
+   },
+   "gaha3d_plain_fallLand_upLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3596
+   },
+   "gaha3d_plain_fallLand_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9019,
+    "footX": 0.6714
+   },
+   "gaha3d_plain_fallLand_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8519,
+    "footX": 0.6784
+   },
+   "gaha3d_plain_fallLand_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.836,
+    "footX": 0.6739
+   },
+   "gaha3d_plain_fallRise_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8294,
+    "footX": 0.4296
+   },
+   "gaha3d_plain_fallRise_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8571,
+    "footX": 0.3871
+   },
+   "gaha3d_plain_fallRise_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8571,
+    "footX": 0.4186
+   },
+   "gaha3d_plain_fallRise_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8571,
+    "footX": 0.4308
+   },
+   "gaha3d_plain_fallRise_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7718,
+    "footX": 0.66
+   },
+   "gaha3d_plain_fallRise_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8333,
+    "footX": 0.5327
+   },
+   "gaha3d_plain_fallRise_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8333,
+    "footX": 0.5429
+   },
+   "gaha3d_plain_fallRise_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8333,
+    "footX": 0.5481
+   },
+   "gaha3d_plain_fallRise_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8897,
+    "footX": 0.34
+   },
+   "gaha3d_plain_fallRise_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8898,
+    "footX": 0.4673
+   },
+   "gaha3d_plain_fallRise_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8861,
+    "footX": 0.4571
+   },
+   "gaha3d_plain_fallRise_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8861,
+    "footX": 0.4519
+   },
+   "gaha3d_plain_fallRise_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9123,
+    "footX": 0.5704
+   },
+   "gaha3d_plain_fallRise_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9219,
+    "footX": 0.6098
+   },
+   "gaha3d_plain_fallRise_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9538,
+    "footX": 0.5814
+   },
+   "gaha3d_plain_fallRise_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9538,
+    "footX": 0.5692
+   },
+   "gaha3d_plain_down_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.9174,
+    "footX": 0.7485
+   },
+   "gaha3d_plain_down_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.8,
+    "footX": 0.2062
+   },
+   "gaha3d_plain_down_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.6699,
+    "footX": 0.7938
+   },
+   "gaha3d_plain_down_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.6292,
+    "footX": 0.2515
+   }
+  },
+  "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
+  "heightPx": 175,
+  "gfx2": "plain"
+ },
+ "painted": {
+  "note": "Gaha in 3D (roadmap 6.102, Graphics 2.0): Suleiman's Tripo model, rigged with Rigify and posed to his sheets in Blender (dev/blender/gaha3d_*.py), painted look. Shown only with ?gfx=2 in the address (src/gfx2.js). Moves not made in 3D yet (Sonic Javelin, the throws, Fury Dive, the victory pose) keep his drawn pictures.",
+  "height": 87.5,
+  "standing": {
+   "downRight": {
+    "file": "gaha3d_painted_stand_downRight_0.png",
+    "originX": 0.6494
+   },
+   "downLeft": {
+    "file": "gaha3d_painted_stand_downLeft_0.png",
+    "originX": 0.5636
+   },
+   "upRight": {
+    "file": "gaha3d_painted_stand_upRight_0.png",
+    "originX": 0.4364
+   },
+   "upLeft": {
+    "file": "gaha3d_painted_stand_upLeft_0.png",
+    "originX": 0.3506
+   }
+  },
+  "battle": {
+   "downRight": {
+    "file": "gaha3d_painted_battle_downRight_0.png",
+    "originX": 0.2887
+   },
+   "downLeft": {
+    "file": "gaha3d_painted_battle_downLeft_0.png",
+    "originX": 0.6597
+   },
+   "upRight": {
+    "file": "gaha3d_painted_battle_upRight_0.png",
+    "originX": 0.3403
+   },
+   "upLeft": {
+    "file": "gaha3d_painted_battle_upLeft_0.png",
+    "originX": 0.7113
+   }
+  },
+  "poses": {
+   "windup": {
+    "downRight": {
+     "file": "gaha3d_painted_windup_downRight_3.png",
+     "originX": 0.3362,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_downRight_0.png",
+       "originX": 0.2887
+      },
+      {
+       "file": "gaha3d_painted_windup_downRight_1.png",
+       "originX": 0.2816
+      },
+      {
+       "file": "gaha3d_painted_windup_downRight_2.png",
+       "originX": 0.3333
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_windup_downLeft_3.png",
+     "originX": 0.6829,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_downLeft_0.png",
+       "originX": 0.6597
+      },
+      {
+       "file": "gaha3d_painted_windup_downLeft_1.png",
+       "originX": 0.6747
+      },
+      {
+       "file": "gaha3d_painted_windup_downLeft_2.png",
+       "originX": 0.6839
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_painted_windup_upRight_3.png",
+     "originX": 0.3171,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_upRight_0.png",
+       "originX": 0.3403
+      },
+      {
+       "file": "gaha3d_painted_windup_upRight_1.png",
+       "originX": 0.3253
+      },
+      {
+       "file": "gaha3d_painted_windup_upRight_2.png",
+       "originX": 0.3161
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_windup_upLeft_3.png",
+     "originX": 0.6638,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_upLeft_0.png",
+       "originX": 0.7113
+      },
+      {
+       "file": "gaha3d_painted_windup_upLeft_1.png",
+       "originX": 0.7184
+      },
+      {
+       "file": "gaha3d_painted_windup_upLeft_2.png",
+       "originX": 0.6696
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "attack": {
+    "downRight": {
+     "file": "gaha3d_painted_attack_downRight_4.png",
+     "originX": 0.283,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_downRight_0.png",
+       "originX": 0.3059
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_1.png",
+       "originX": 0.3362
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_2.png",
+       "originX": 0.3114
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_3.png",
+       "originX": 0.2885
+      }
+     ],
+     "seqMs": 40
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_attack_downLeft_4.png",
+     "originX": 0.8069,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_downLeft_0.png",
+       "originX": 0.6796
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_1.png",
+       "originX": 0.6829
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_2.png",
+       "originX": 0.7164
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_3.png",
+       "originX": 0.7811
+      }
+     ],
+     "seqMs": 40
+    },
+    "upRight": {
+     "file": "gaha3d_painted_attack_upRight_4.png",
+     "originX": 0.1931,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_upRight_0.png",
+       "originX": 0.3204
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_1.png",
+       "originX": 0.3171
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_2.png",
+       "originX": 0.2836
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_3.png",
+       "originX": 0.2189
+      }
+     ],
+     "seqMs": 40
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_attack_upLeft_4.png",
+     "originX": 0.718,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_upLeft_0.png",
+       "originX": 0.6972
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_1.png",
+       "originX": 0.6638
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_2.png",
+       "originX": 0.6886
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_3.png",
+       "originX": 0.7115
+      }
+     ],
+     "seqMs": 40
+    }
+   },
+   "ready": {
+    "downRight": {
+     "file": "gaha3d_painted_battle_downRight_0.png",
+     "originX": 0.2887
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_battle_downLeft_0.png",
+     "originX": 0.6597
+    },
+    "upRight": {
+     "file": "gaha3d_painted_battle_upRight_0.png",
+     "originX": 0.3403
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_battle_upLeft_0.png",
+     "originX": 0.7113
+    }
+   },
+   "guard": {
+    "downRight": {
+     "file": "gaha3d_painted_battle_downRight_0.png",
+     "originX": 0.2887
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_battle_downLeft_0.png",
+     "originX": 0.6597
+    },
+    "upRight": {
+     "file": "gaha3d_painted_battle_upRight_0.png",
+     "originX": 0.3403
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_battle_upLeft_0.png",
+     "originX": 0.7113
+    }
+   },
+   "dodge": {
+    "downRight": {
+     "file": "gaha3d_painted_dodge_downRight_7.png",
+     "originX": 0.3208,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_downRight_0.png",
+       "originX": 0.2661
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_1.png",
+       "originX": 0.2978
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_2.png",
+       "originX": 0.3811
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_3.png",
+       "originX": 0.4269
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_4.png",
+       "originX": 0.3968
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_5.png",
+       "originX": 0.3429
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_6.png",
+       "originX": 0.3264
+      }
+     ],
+     "seqMs": 32
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_dodge_downLeft_7.png",
+     "originX": 0.4145,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_downLeft_0.png",
+       "originX": 0.6083
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_1.png",
+       "originX": 0.56
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_2.png",
+       "originX": 0.4458
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_3.png",
+       "originX": 0.4508
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_4.png",
+       "originX": 0.4323
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_5.png",
+       "originX": 0.4167
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_6.png",
+       "originX": 0.4167
+      }
+     ],
+     "seqMs": 32
+    },
+    "upRight": {
+     "file": "gaha3d_painted_dodge_upRight_7.png",
+     "originX": 0.5855,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_upRight_0.png",
+       "originX": 0.3884
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_1.png",
+       "originX": 0.4444
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_2.png",
+       "originX": 0.5542
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_3.png",
+       "originX": 0.5492
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_4.png",
+       "originX": 0.5677
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_5.png",
+       "originX": 0.5833
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_6.png",
+       "originX": 0.5833
+      }
+     ],
+     "seqMs": 32
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_dodge_upLeft_7.png",
+     "originX": 0.6792,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_upLeft_0.png",
+       "originX": 0.7373
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_1.png",
+       "originX": 0.7022
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_2.png",
+       "originX": 0.6212
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_3.png",
+       "originX": 0.5731
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_4.png",
+       "originX": 0.6032
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_5.png",
+       "originX": 0.6571
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_6.png",
+       "originX": 0.6736
+      }
+     ],
+     "seqMs": 32
+    }
+   },
+   "throw": {
+    "downLeft": {
+     "file": "gaha_wind_downLeft.png",
+     "originX": 0.259
+    },
+    "upLeft": {
+     "file": "gaha_wind_upLeft.png",
+     "originX": 0.86
+    },
+    "upRight": {
+     "file": "gaha_wind_upRight.png",
+     "originX": 0.781
+    },
+    "downRight": {
+     "file": "gaha_wind_downRight.png",
+     "originX": 0.741,
+     "flip": true
+    }
+   },
+   "hurt": {
+    "downRight": {
+     "file": "gaha3d_painted_hurt_downRight_7.png",
+     "originX": 0.5139,
+     "seq": [
+      {
+       "file": "gaha3d_painted_hurt_downRight_0.png",
+       "originX": 0.3184
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_1.png",
+       "originX": 0.529
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_2.png",
+       "originX": 0.5302
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_3.png",
+       "originX": 0.5302
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_4.png",
+       "originX": 0.5238
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_5.png",
+       "originX": 0.5172
+      },
+      {
+       "file": "gaha3d_painted_hurt_downRight_6.png",
+       "originX": 0.5172
+      }
+     ],
+     "seqMs": 35
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_hurt_downLeft_7.png",
+     "originX": 0.5536,
+     "seq": [
+      {
+       "file": "gaha3d_painted_hurt_downLeft_0.png",
+       "originX": 0.6121
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_1.png",
+       "originX": 0.5
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_2.png",
+       "originX": 0.431
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_3.png",
+       "originX": 0.4397
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_4.png",
+       "originX": 0.4783
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_5.png",
+       "originX": 0.5221
+      },
+      {
+       "file": "gaha3d_painted_hurt_downLeft_6.png",
+       "originX": 0.5446
+      }
+     ],
+     "seqMs": 35
+    },
+    "upRight": {
+     "file": "gaha3d_painted_hurt_upRight_7.png",
+     "originX": 0.4464,
+     "seq": [
+      {
+       "file": "gaha3d_painted_hurt_upRight_0.png",
+       "originX": 0.3879
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_1.png",
+       "originX": 0.5
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_2.png",
+       "originX": 0.569
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_3.png",
+       "originX": 0.5603
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_4.png",
+       "originX": 0.5217
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_5.png",
+       "originX": 0.4779
+      },
+      {
+       "file": "gaha3d_painted_hurt_upRight_6.png",
+       "originX": 0.4554
+      }
+     ],
+     "seqMs": 35
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_hurt_upLeft_7.png",
+     "originX": 0.4861,
+     "seq": [
+      {
+       "file": "gaha3d_painted_hurt_upLeft_0.png",
+       "originX": 0.6854
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_1.png",
+       "originX": 0.471
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_2.png",
+       "originX": 0.4698
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_3.png",
+       "originX": 0.4698
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_4.png",
+       "originX": 0.4762
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_5.png",
+       "originX": 0.4828
+      },
+      {
+       "file": "gaha3d_painted_hurt_upLeft_6.png",
+       "originX": 0.4828
+      }
+     ],
+     "seqMs": 35
+    }
+   },
+   "knocked": {
+    "downRight": {
+     "file": "gaha3d_painted_fallAir_downRight_3.png",
+     "originX": 0.7173
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_fallAir_downLeft_3.png",
+     "originX": 0.2711
+    },
+    "upRight": {
+     "file": "gaha3d_painted_fallAir_upRight_3.png",
+     "originX": 0.7289
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_fallAir_upLeft_3.png",
+     "originX": 0.2842
+    }
+   },
+   "down": {
+    "downRight": {
+     "file": "gaha3d_painted_down_downRight_0.png",
+     "originX": 0.75
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_down_downLeft_0.png",
+     "originX": 0.2112
+    },
+    "upRight": {
+     "file": "gaha3d_painted_down_upRight_0.png",
+     "originX": 0.7888
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_down_upLeft_0.png",
+     "originX": 0.25
+    }
+   },
+   "fallAir": {
+    "downRight": {
+     "file": "gaha3d_painted_fallAir_downRight_3.png",
+     "originX": 0.7173,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallAir_downRight_0.png",
+       "originX": 0.5597
+      },
+      {
+       "file": "gaha3d_painted_fallAir_downRight_1.png",
+       "originX": 0.6171
+      },
+      {
+       "file": "gaha3d_painted_fallAir_downRight_2.png",
+       "originX": 0.6845
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_fallAir_downLeft_3.png",
+     "originX": 0.2711,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallAir_downLeft_0.png",
+       "originX": 0.3968
+      },
+      {
+       "file": "gaha3d_painted_fallAir_downLeft_1.png",
+       "originX": 0.3448
+      },
+      {
+       "file": "gaha3d_painted_fallAir_downLeft_2.png",
+       "originX": 0.2938
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_painted_fallAir_upRight_3.png",
+     "originX": 0.7289,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallAir_upRight_0.png",
+       "originX": 0.6032
+      },
+      {
+       "file": "gaha3d_painted_fallAir_upRight_1.png",
+       "originX": 0.6552
+      },
+      {
+       "file": "gaha3d_painted_fallAir_upRight_2.png",
+       "originX": 0.7062
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_fallAir_upLeft_3.png",
+     "originX": 0.2842,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallAir_upLeft_0.png",
+       "originX": 0.4403
+      },
+      {
+       "file": "gaha3d_painted_fallAir_upLeft_1.png",
+       "originX": 0.3829
+      },
+      {
+       "file": "gaha3d_painted_fallAir_upLeft_2.png",
+       "originX": 0.3155
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "fallLand": {
+    "downRight": {
+     "file": "gaha3d_painted_fallLand_downRight_3.png",
+     "originX": 0.3305,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallLand_downRight_0.png",
+       "originX": 0.6389
+      },
+      {
+       "file": "gaha3d_painted_fallLand_downRight_1.png",
+       "originX": 0.3302
+      },
+      {
+       "file": "gaha3d_painted_fallLand_downRight_2.png",
+       "originX": 0.3231
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_fallLand_downLeft_3.png",
+     "originX": 0.5837,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallLand_downLeft_0.png",
+       "originX": 0.3308
+      },
+      {
+       "file": "gaha3d_painted_fallLand_downLeft_1.png",
+       "originX": 0.5867
+      },
+      {
+       "file": "gaha3d_painted_fallLand_downLeft_2.png",
+       "originX": 0.5865
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_painted_fallLand_upRight_3.png",
+     "originX": 0.4163,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallLand_upRight_0.png",
+       "originX": 0.6667
+      },
+      {
+       "file": "gaha3d_painted_fallLand_upRight_1.png",
+       "originX": 0.4133
+      },
+      {
+       "file": "gaha3d_painted_fallLand_upRight_2.png",
+       "originX": 0.4115
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_fallLand_upLeft_3.png",
+     "originX": 0.6695,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallLand_upLeft_0.png",
+       "originX": 0.3611
+      },
+      {
+       "file": "gaha3d_painted_fallLand_upLeft_1.png",
+       "originX": 0.6698
+      },
+      {
+       "file": "gaha3d_painted_fallLand_upLeft_2.png",
+       "originX": 0.6769
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "fallRise": {
+    "downRight": {
+     "file": "gaha3d_painted_fallRise_downRight_3.png",
+     "originX": 0.4275,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallRise_downRight_0.png",
+       "originX": 0.4307
+      },
+      {
+       "file": "gaha3d_painted_fallRise_downRight_1.png",
+       "originX": 0.3889
+      },
+      {
+       "file": "gaha3d_painted_fallRise_downRight_2.png",
+       "originX": 0.4154
+      }
+     ],
+     "seqMs": 60
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_fallRise_downLeft_3.png",
+     "originX": 0.5472,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallRise_downLeft_0.png",
+       "originX": 0.6579
+      },
+      {
+       "file": "gaha3d_painted_fallRise_downLeft_1.png",
+       "originX": 0.5321
+      },
+      {
+       "file": "gaha3d_painted_fallRise_downLeft_2.png",
+       "originX": 0.5421
+      }
+     ],
+     "seqMs": 60
+    },
+    "upRight": {
+     "file": "gaha3d_painted_fallRise_upRight_3.png",
+     "originX": 0.4528,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallRise_upRight_0.png",
+       "originX": 0.3421
+      },
+      {
+       "file": "gaha3d_painted_fallRise_upRight_1.png",
+       "originX": 0.4679
+      },
+      {
+       "file": "gaha3d_painted_fallRise_upRight_2.png",
+       "originX": 0.4579
+      }
+     ],
+     "seqMs": 60
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_fallRise_upLeft_3.png",
+     "originX": 0.5682,
+     "seq": [
+      {
+       "file": "gaha3d_painted_fallRise_upLeft_0.png",
+       "originX": 0.5693
+      },
+      {
+       "file": "gaha3d_painted_fallRise_upLeft_1.png",
+       "originX": 0.6048
+      },
+      {
+       "file": "gaha3d_painted_fallRise_upLeft_2.png",
+       "originX": 0.5769
+      }
+     ],
+     "seqMs": 60
+    }
+   },
+   "victory": {
+    "file": "gaha_n6_victory_single.png",
+    "originX": 0.538
+   },
+   "throwRelease": {
+    "downLeft": {
+     "file": "gaha_release_downLeft.png",
+     "originX": 0.328
+    },
+    "upLeft": {
+     "file": "gaha_release_upLeft.png",
+     "originX": 0.866
+    },
+    "upRight": {
+     "file": "gaha_release_upRight.png",
+     "originX": 0.125
+    },
+    "downRight": {
+     "file": "gaha_release_downRight.png",
+     "originX": 0.672,
+     "flip": true
+    }
+   },
+   "clashPress": {
+    "downRight": {
+     "file": "gaha3d_painted_attack_downRight_4.png",
+     "originX": 0.283,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_downRight_0.png",
+       "originX": 0.3059
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_1.png",
+       "originX": 0.3362
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_2.png",
+       "originX": 0.3114
+      },
+      {
+       "file": "gaha3d_painted_attack_downRight_3.png",
+       "originX": 0.2885
+      }
+     ],
+     "seqMs": 40
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_attack_downLeft_4.png",
+     "originX": 0.8069,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_downLeft_0.png",
+       "originX": 0.6796
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_1.png",
+       "originX": 0.6829
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_2.png",
+       "originX": 0.7164
+      },
+      {
+       "file": "gaha3d_painted_attack_downLeft_3.png",
+       "originX": 0.7811
+      }
+     ],
+     "seqMs": 40
+    },
+    "upRight": {
+     "file": "gaha3d_painted_attack_upRight_4.png",
+     "originX": 0.1931,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_upRight_0.png",
+       "originX": 0.3204
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_1.png",
+       "originX": 0.3171
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_2.png",
+       "originX": 0.2836
+      },
+      {
+       "file": "gaha3d_painted_attack_upRight_3.png",
+       "originX": 0.2189
+      }
+     ],
+     "seqMs": 40
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_attack_upLeft_4.png",
+     "originX": 0.718,
+     "seq": [
+      {
+       "file": "gaha3d_painted_attack_upLeft_0.png",
+       "originX": 0.6972
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_1.png",
+       "originX": 0.6638
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_2.png",
+       "originX": 0.6886
+      },
+      {
+       "file": "gaha3d_painted_attack_upLeft_3.png",
+       "originX": 0.7115
+      }
+     ],
+     "seqMs": 40
+    }
+   },
+   "clashGuard": {
+    "downRight": {
+     "file": "gaha3d_painted_battle_downRight_0.png",
+     "originX": 0.2887
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_battle_downLeft_0.png",
+     "originX": 0.6597
+    },
+    "upRight": {
+     "file": "gaha3d_painted_battle_upRight_0.png",
+     "originX": 0.3403
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_battle_upLeft_0.png",
+     "originX": 0.7113
+    }
+   },
+   "clashSlip": {
+    "downRight": {
+     "file": "gaha3d_painted_dodge_downRight_7.png",
+     "originX": 0.3208,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_downRight_0.png",
+       "originX": 0.2661
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_1.png",
+       "originX": 0.2978
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_2.png",
+       "originX": 0.3811
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_3.png",
+       "originX": 0.4269
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_4.png",
+       "originX": 0.3968
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_5.png",
+       "originX": 0.3429
+      },
+      {
+       "file": "gaha3d_painted_dodge_downRight_6.png",
+       "originX": 0.3264
+      }
+     ],
+     "seqMs": 32
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_dodge_downLeft_7.png",
+     "originX": 0.4145,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_downLeft_0.png",
+       "originX": 0.6083
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_1.png",
+       "originX": 0.56
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_2.png",
+       "originX": 0.4458
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_3.png",
+       "originX": 0.4508
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_4.png",
+       "originX": 0.4323
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_5.png",
+       "originX": 0.4167
+      },
+      {
+       "file": "gaha3d_painted_dodge_downLeft_6.png",
+       "originX": 0.4167
+      }
+     ],
+     "seqMs": 32
+    },
+    "upRight": {
+     "file": "gaha3d_painted_dodge_upRight_7.png",
+     "originX": 0.5855,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_upRight_0.png",
+       "originX": 0.3884
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_1.png",
+       "originX": 0.4444
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_2.png",
+       "originX": 0.5542
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_3.png",
+       "originX": 0.5492
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_4.png",
+       "originX": 0.5677
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_5.png",
+       "originX": 0.5833
+      },
+      {
+       "file": "gaha3d_painted_dodge_upRight_6.png",
+       "originX": 0.5833
+      }
+     ],
+     "seqMs": 32
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_dodge_upLeft_7.png",
+     "originX": 0.6792,
+     "seq": [
+      {
+       "file": "gaha3d_painted_dodge_upLeft_0.png",
+       "originX": 0.7373
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_1.png",
+       "originX": 0.7022
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_2.png",
+       "originX": 0.6212
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_3.png",
+       "originX": 0.5731
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_4.png",
+       "originX": 0.6032
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_5.png",
+       "originX": 0.6571
+      },
+      {
+       "file": "gaha3d_painted_dodge_upLeft_6.png",
+       "originX": 0.6736
+      }
+     ],
+     "seqMs": 32
+    }
+   },
+   "sonicWindup": {
+    "upLeft": {
+     "file": "gaha_n6_sonicPrep_upLeft.png",
+     "originX": 0.345
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicPrep_upRight.png",
+     "originX": 0.152
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicPrep_downLeft.png",
+     "originX": 0.621
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicPrep_downRight.png",
+     "originX": 0.812
+    }
+   },
+   "sonicClose": {
+    "upLeft": {
+     "file": "gaha_n6_sonicClose_upLeft.png",
+     "originX": 0.897
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicClose_upRight.png",
+     "originX": 0.066
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicClose_downLeft.png",
+     "originX": 0.338
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicClose_downRight.png",
+     "originX": 0.691
+    }
+   },
+   "sonicRelease": {
+    "upLeft": {
+     "file": "gaha_n6_sonicThrow_upLeft.png",
+     "originX": 0.858
+    },
+    "upRight": {
+     "file": "gaha_n6_sonicThrow_upRight.png",
+     "originX": 0.146
+    },
+    "downLeft": {
+     "file": "gaha_n6_sonicThrow_downRight.png",
+     "originX": 0.797,
+     "flip": true
+    },
+    "downRight": {
+     "file": "gaha_n6_sonicThrow_downRight.png",
+     "originX": 0.797
+    }
+   },
+   "strikeWindup": {
+    "downRight": {
+     "file": "gaha3d_painted_windup_downRight_3.png",
+     "originX": 0.3362,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_downRight_0.png",
+       "originX": 0.2887
+      },
+      {
+       "file": "gaha3d_painted_windup_downRight_1.png",
+       "originX": 0.2816
+      },
+      {
+       "file": "gaha3d_painted_windup_downRight_2.png",
+       "originX": 0.3333
+      }
+     ],
+     "seqMs": 45
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_windup_downLeft_3.png",
+     "originX": 0.6829,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_downLeft_0.png",
+       "originX": 0.6597
+      },
+      {
+       "file": "gaha3d_painted_windup_downLeft_1.png",
+       "originX": 0.6747
+      },
+      {
+       "file": "gaha3d_painted_windup_downLeft_2.png",
+       "originX": 0.6839
+      }
+     ],
+     "seqMs": 45
+    },
+    "upRight": {
+     "file": "gaha3d_painted_windup_upRight_3.png",
+     "originX": 0.3171,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_upRight_0.png",
+       "originX": 0.3403
+      },
+      {
+       "file": "gaha3d_painted_windup_upRight_1.png",
+       "originX": 0.3253
+      },
+      {
+       "file": "gaha3d_painted_windup_upRight_2.png",
+       "originX": 0.3161
+      }
+     ],
+     "seqMs": 45
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_windup_upLeft_3.png",
+     "originX": 0.6638,
+     "seq": [
+      {
+       "file": "gaha3d_painted_windup_upLeft_0.png",
+       "originX": 0.7113
+      },
+      {
+       "file": "gaha3d_painted_windup_upLeft_1.png",
+       "originX": 0.7184
+      },
+      {
+       "file": "gaha3d_painted_windup_upLeft_2.png",
+       "originX": 0.6696
+      }
+     ],
+     "seqMs": 45
+    }
+   },
+   "lungeLeap": {
+    "downRight": {
+     "file": "gaha3d_painted_leap_downRight_3.png",
+     "originX": 0.2736,
+     "seq": [
+      {
+       "file": "gaha3d_painted_leap_downRight_0.png",
+       "originX": 0.3261
+      },
+      {
+       "file": "gaha3d_painted_leap_downRight_1.png",
+       "originX": 0.3275
+      },
+      {
+       "file": "gaha3d_painted_leap_downRight_2.png",
+       "originX": 0.2949
+      }
+     ],
+     "seqMs": 50
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_leap_downLeft_3.png",
+     "originX": 0.754,
+     "seq": [
+      {
+       "file": "gaha3d_painted_leap_downLeft_0.png",
+       "originX": 0.686
+      },
+      {
+       "file": "gaha3d_painted_leap_downLeft_1.png",
+       "originX": 0.6971
+      },
+      {
+       "file": "gaha3d_painted_leap_downLeft_2.png",
+       "originX": 0.7376
+      }
+     ],
+     "seqMs": 50
+    },
+    "upRight": {
+     "file": "gaha3d_painted_leap_upRight_3.png",
+     "originX": 0.246,
+     "seq": [
+      {
+       "file": "gaha3d_painted_leap_upRight_0.png",
+       "originX": 0.314
+      },
+      {
+       "file": "gaha3d_painted_leap_upRight_1.png",
+       "originX": 0.3029
+      },
+      {
+       "file": "gaha3d_painted_leap_upRight_2.png",
+       "originX": 0.2624
+      }
+     ],
+     "seqMs": 50
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_leap_upLeft_3.png",
+     "originX": 0.7228,
+     "seq": [
+      {
+       "file": "gaha3d_painted_leap_upLeft_0.png",
+       "originX": 0.6739
+      },
+      {
+       "file": "gaha3d_painted_leap_upLeft_1.png",
+       "originX": 0.6725
+      },
+      {
+       "file": "gaha3d_painted_leap_upLeft_2.png",
+       "originX": 0.7018
+      }
+     ],
+     "seqMs": 50
+    }
+   },
+   "lungeAttack": {
+    "downRight": {
+     "file": "gaha3d_painted_thrust_downRight_3.png",
+     "originX": 0.283,
+     "seq": [
+      {
+       "file": "gaha3d_painted_thrust_downRight_0.png",
+       "originX": 0.2895
+      },
+      {
+       "file": "gaha3d_painted_thrust_downRight_1.png",
+       "originX": 0.3061
+      },
+      {
+       "file": "gaha3d_painted_thrust_downRight_2.png",
+       "originX": 0.2976
+      }
+     ],
+     "seqMs": 35
+    },
+    "downLeft": {
+     "file": "gaha3d_painted_thrust_downLeft_3.png",
+     "originX": 0.8069,
+     "seq": [
+      {
+       "file": "gaha3d_painted_thrust_downLeft_0.png",
+       "originX": 0.7879
+      },
+      {
+       "file": "gaha3d_painted_thrust_downLeft_1.png",
+       "originX": 0.8079
+      },
+      {
+       "file": "gaha3d_painted_thrust_downLeft_2.png",
+       "originX": 0.8088
+      }
+     ],
+     "seqMs": 35
+    },
+    "upRight": {
+     "file": "gaha3d_painted_thrust_upRight_3.png",
+     "originX": 0.1931,
+     "seq": [
+      {
+       "file": "gaha3d_painted_thrust_upRight_0.png",
+       "originX": 0.2121
+      },
+      {
+       "file": "gaha3d_painted_thrust_upRight_1.png",
+       "originX": 0.1921
+      },
+      {
+       "file": "gaha3d_painted_thrust_upRight_2.png",
+       "originX": 0.1912
+      }
+     ],
+     "seqMs": 35
+    },
+    "upLeft": {
+     "file": "gaha3d_painted_thrust_upLeft_3.png",
+     "originX": 0.718,
+     "seq": [
+      {
+       "file": "gaha3d_painted_thrust_upLeft_0.png",
+       "originX": 0.7105
+      },
+      {
+       "file": "gaha3d_painted_thrust_upLeft_1.png",
+       "originX": 0.6939
+      },
+      {
+       "file": "gaha3d_painted_thrust_upLeft_2.png",
+       "originX": 0.7024
+      }
+     ],
+     "seqMs": 35
+    }
+   }
+  },
+  "portrait": "gaha_face.png",
+  "portraitHurt": "gaha_face_hurt.png",
+  "shout": "gaha_shout.png",
+  "moves": {
+   "note": "Sonic Javelin (roadmap 3.11), from his \"Sonic Javelin being depicted\" and \"MORE SONIC JAVELIN\" sheets. All facing right; left is the mirror image.",
+   "sonicWhirl": {
+    "frameMs": 75,
+    "frames": [
+     {
+      "file": "gaha_sj_whirl_0.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_1.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_2.png",
+      "originX": 0.45
+     },
+     {
+      "file": "gaha_sj_whirl_3.png",
+      "originX": 0.453
+     },
+     {
+      "file": "gaha_sj_whirl_4.png",
+      "originX": 0.412
+     },
+     {
+      "file": "gaha_sj_whirl_5.png",
+      "originX": 0.469
+     }
+    ]
+   },
+   "sonicThrow": {
+    "frameMs": 65,
+    "frames": [
+     {
+      "file": "gaha_sj_throw_0.png",
+      "originX": 0.503
+     },
+     {
+      "file": "gaha_sj_throw_1.png",
+      "originX": 0.596
+     },
+     {
+      "file": "gaha_sj_throw_2.png",
+      "originX": 0.496
+     },
+     {
+      "file": "gaha_sj_throw_3.png",
+      "originX": 0.369
+     },
+     {
+      "file": "gaha_sj_throw_4.png",
+      "originX": 0.505
+     },
+     {
+      "file": "gaha_sj_throw_5.png",
+      "originX": 0.472
+     }
+    ]
+   },
+   "sonicSweep": {
+    "frameMs": 110,
+    "frames": [
+     {
+      "file": "gaha_sj_sweep_0.png",
+      "originX": 0.534
+     },
+     {
+      "file": "gaha_sj_sweep_1.png",
+      "originX": 0.499
+     },
+     {
+      "file": "gaha_sj_sweep_2.png",
+      "originX": 0.392
+     }
+    ]
+   },
+   "furyDive": {
+    "note": "Fury Dive (roadmap 3.14), isometric (his 2 Nov 22:17 sequence): wind-up, leap, dive, landing crouch.",
+    "frameMs": 120,
+    "frames": [
+     {
+      "file": "gaha_n6_furyDive_f0.png",
+      "originX": 0.671
+     },
+     {
+      "file": "gaha_n6_furyDive_f1.png",
+      "originX": 0.181
+     },
+     {
+      "file": "gaha_n6_furyDive_f2.png",
+      "originX": 0.942
+     },
+     {
+      "file": "gaha_n6_furyDive_f3.png",
+      "originX": 0.425
+     },
+     {
+      "file": "gaha_n6_furyDive_f3.png",
+      "originX": 0.425
+     }
+    ]
+   }
+  },
+  "walk": {
+   "frameMs": 60,
+   "downRight": [
+    {
+     "file": "gaha3d_painted_walk_downRight_0.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_1.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_2.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_3.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_4.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_5.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_6.png",
+     "originX": 0.6494
+    },
+    {
+     "file": "gaha3d_painted_walk_downRight_7.png",
+     "originX": 0.6494
+    }
+   ],
+   "downLeft": [
+    {
+     "file": "gaha3d_painted_walk_downLeft_0.png",
+     "originX": 0.5962
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_1.png",
+     "originX": 0.567
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_2.png",
+     "originX": 0.5417
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_3.png",
+     "originX": 0.5556
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_4.png",
+     "originX": 0.5636
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_5.png",
+     "originX": 0.5656
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_6.png",
+     "originX": 0.5692
+    },
+    {
+     "file": "gaha3d_painted_walk_downLeft_7.png",
+     "originX": 0.6106
+    }
+   ],
+   "upRight": [
+    {
+     "file": "gaha3d_painted_walk_upRight_0.png",
+     "originX": 0.4038
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_1.png",
+     "originX": 0.433
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_2.png",
+     "originX": 0.4526
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_3.png",
+     "originX": 0.4444
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_4.png",
+     "originX": 0.4364
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_5.png",
+     "originX": 0.439
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_6.png",
+     "originX": 0.4351
+    },
+    {
+     "file": "gaha3d_painted_walk_upRight_7.png",
+     "originX": 0.3947
+    }
+   ],
+   "upLeft": [
+    {
+     "file": "gaha3d_painted_walk_upLeft_0.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_1.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_2.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_3.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_4.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_5.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_6.png",
+     "originX": 0.3506
+    },
+    {
+     "file": "gaha3d_painted_walk_upLeft_7.png",
+     "originX": 0.3506
+    }
+   ]
+  },
+  "note_iso": "From Suleiman's isometric re-render (31 Oct, roadmap Phase 9): one picture facing up and one facing down per pose, the other two facings mirrored. Walk: his 3 frames walking away to the upper left (19:33), played 1, 2, 3, 2; mirrored for the upper right. Spear Throw: his wind-up and release (21:47).",
+  "clash": {
+   "file": "clash/gaha_clash.webp",
+   "tip": 0.899,
+   "name": {
+    "file": "clash/gaha_clash_name.webp",
+    "x": 0.525,
+    "y": 0.0267
+   }
+  },
+  "note_clash": "His own clash banner (roadmap 8.15): drawn on the left of a clash as it is; on the right it is flipped and the small name picture goes over its plate so the name still reads the right way. Loaded in the background once a battle starts (dev/tools/cut_banners31.py). Gadara's and Alagara's are cut too (public/art/clash) for Phase 10.",
+  "note_clash_poses": "Clash close-ups (roadmap 9.9): Press, Guard and Slip from his 30 Oct 21:14, 20:15 and 21:03 sheets, shown when the camera zooms on a clash. Sonic Javelin (9.16): his 1 Nov wind-up (08:32) and close-range strike (08:22). Cut by dev/tools/make_cleanup.py. 15 Nov (Suleiman 12:23: his dodge was still the concept-art close-up): clashSlip is now his sprite-sheet dodge (poses.dodge, four views); the two gaha_cu_clashSlip pictures are gone. Press and Guard were already his isometric pictures.",
+  "buffPoses": {
+   "stone": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_stoneAttack_upLeft.png",
+      "originX": 0.276
+     },
+     "upRight": {
+      "file": "gaha_n6_stoneAttack_upRight.png",
+      "originX": 0.216
+     },
+     "downLeft": {
+      "file": "gaha_n6_stoneAttack_downLeft.png",
+      "originX": 0.255
+     },
+     "downRight": {
+      "file": "gaha_n6_stoneAttack_downRight.png",
+      "originX": 0.73
+     }
+    },
+    "guard": {
+     "upLeft": {
+      "file": "gaha_n6_stoneGuard_upLeft.png",
+      "originX": 0.487
+     },
+     "upRight": {
+      "file": "gaha_n6_stoneGuard_upRight.png",
+      "originX": 0.504
+     },
+     "downLeft": {
+      "file": "gaha_n6_stoneGuard_downLeft.png",
+      "originX": 0.504
+     },
+     "downRight": {
+      "file": "gaha_n6_stoneGuard_downRight.png",
+      "originX": 0.496
+     }
+    }
+   },
+   "fury": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_furyAttack_upLeft.png",
+      "originX": 0.917
+     },
+     "upRight": {
+      "file": "gaha_n6_furyAttack_upRight.png",
+      "originX": 0.083
+     },
+     "downLeft": {
+      "file": "gaha_n6_furyAttack_downLeft.png",
+      "originX": 0.275
+     },
+     "downRight": {
+      "file": "gaha_n6_furyAttack_downRight.png",
+      "originX": 0.726
+     }
+    }
+   },
+   "swiftness": {
+    "attack": {
+     "upLeft": {
+      "file": "gaha_n6_swiftAttack_upLeft.png",
+      "originX": 0.871
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftAttack_upRight.png",
+      "originX": 0.179
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftAttack_downLeft.png",
+      "originX": 0.361
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftAttack_downRight.png",
+      "originX": 0.551
+     }
+    },
+    "guard": {
+     "upLeft": {
+      "file": "gaha_n6_swiftGuard_upLeft.png",
+      "originX": 0.132
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftGuard_upRight.png",
+      "originX": 0.19
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftGuard_downLeft.png",
+      "originX": 0.229
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftGuard_downRight.png",
+      "originX": 0.472
+     }
+    },
+    "dodge": {
+     "upLeft": {
+      "file": "gaha_n6_swiftDodge_upLeft.png",
+      "originX": 0.415
+     },
+     "upRight": {
+      "file": "gaha_n6_swiftDodge_upRight.png",
+      "originX": 0.364
+     },
+     "downLeft": {
+      "file": "gaha_n6_swiftDodge_downLeft.png",
+      "originX": 0.441
+     },
+     "downRight": {
+      "file": "gaha_n6_swiftDodge_downLeft.png",
+      "originX": 0.441,
+      "flip": true
+     }
+    }
+   }
+  },
+  "note_nov6": "Nov set (roadmap 6.28, 1.14): weakened, defeated, victory, Stone/Fury/Swift stances and their own attack, guard and dodge pictures (buffPoses), the dodge, Fury Dive, Sonic Javelin close range and wind-up. Facings are true views.",
+  "note_sonic": "Sonic Javelin throw (roadmap 6.28, 9.16): his 5 Nov 15:38 release pictures in four facings; the spear has left his hand (the flying spear and the 15:41 fire trail are effects).",
+  "note_fall": "Fall set (ART2, roadmap 18.1 and 18.18): Suleiman's 11 Nov sheet, one view facing down-right, mirrored for the other side. fallAir = thrown back in the air, fallLand = on hands and knees, fallRise = pushing up. Shown by src/knockback.js when he is pushed. Cut by dev/tools/make_gaha_fall.py.",
+  "note_oldstyle": "Size ruler batch (roadmap 18.2, 12 Nov): the old-style pictures are out until Suleiman redraws them (ART2, ART3): \"knocked\" uses his in-the-air fall picture. The game leans the picture back itself.",
+  "note_windup": "15 Nov (roadmap 6.52, 18.29): his drawn wind-up and release, four views each (dev/tools/make_gaha_windup.py). throw = the wind-up before Spear Throw, throwRelease = the release, strikeWindup = the same wind-up shown before his melee strike. Down-right is the down-left picture flipped.",
+  "note_n18": "18 Nov sheets, wired 21 Nov (6.72, dev/tools/make_gaha_new.py): the new neutral (spear on the shoulder) is his standing in four facings, the battle damaged sheets his weak look in four facings, the Lunge leap and Lunge attack sheets the poses lungeLeap and lungeAttack (BattleScene.castLunge).",
+  "note_attack_26nov": "26 Nov (1.106, Suleiman 23 Nov 07:26: \"Gaha is still using the skeleton we set up back when ... his lunge attack don't even animate right because he used that attack animation\"). CAUSE: his Attack played the old frame-by-frame thrust (gaha_thrust_0 to 5, thrustUp, 6.3, from the skeleton-era test), and BattleScene let those frames override any strike picture, the Lunge's own included. Those two moves are gone from here (the files stay in public/art); his Attack now strikes with his newest drawn thrust, the 18 Nov \"Gaha lunge attack\" sheet (four true views, the same as lungeAttack), after his drawn wind-up (strikeWindup).",
+  "ruler": {
+   "gaha_n_stand_upRight.png": {
+    "footX": 0.61
+   },
+   "gaha_n_stand_downRight.png": {
+    "footX": 0.516
+   },
+   "gaha_n_stand_downLeft.png": {
+    "footX": 0.481
+   },
+   "gaha_iso_battle_upRight.png": {
+    "scale": 0.92,
+    "footX": 0.53
+   },
+   "gaha_iso_battle_downRight.png": {
+    "scale": 0.92,
+    "footX": 0.409
+   },
+   "gaha_n6_stoneGuard_upLeft.png": {
+    "scale": 1.25,
+    "footX": 0.502
+   },
+   "gaha_n6_stoneGuard_upRight.png": {
+    "scale": 1.25,
+    "footX": 0.517
+   },
+   "gaha_n6_stoneGuard_downLeft.png": {
+    "scale": 1.25
+   },
+   "gaha_n6_stoneGuard_downRight.png": {
+    "scale": 1.25,
+    "footX": 0.512
+   },
+   "gaha_n6_furyStand_upLeft.png": {
+    "footX": 0.426
+   },
+   "gaha_n6_furyStand_upRight.png": {
+    "footX": 0.601
+   },
+   "gaha_n6_furyStand_downLeft.png": {
+    "footX": 0.45
+   },
+   "gaha_n6_furyStand_downRight.png": {
+    "footX": 0.544
+   },
+   "gaha_n6_swiftStand_upLeft.png": {
+    "scale": 1.13,
+    "footX": 0.286
+   },
+   "gaha_n6_swiftStand_upRight.png": {
+    "scale": 1.13,
+    "footX": 0.619
+   },
+   "gaha_n6_swiftStand_downLeft.png": {
+    "scale": 1.13,
+    "footX": 0.449
+   },
+   "gaha_n6_swiftStand_downRight.png": {
+    "scale": 1.13,
+    "footX": 0.503
+   },
+   "gaha_n_lunge_upLeft.png": {
+    "scale": 0.92,
+    "footX": 0.718
+   },
+   "gaha_n_lunge_upRight.png": {
+    "scale": 0.92,
+    "footX": 0.266
+   },
+   "gaha_n_lunge_downLeft.png": {
+    "scale": 0.92,
+    "footX": 0.601
+   },
+   "gaha_n_lunge_downRight.png": {
+    "scale": 0.92,
+    "footX": 0.398
+   },
+   "gaha_iso_guard_upRight.png": {
+    "scale": 0.9,
+    "footX": 0.524
+   },
+   "gaha_iso_guard_downRight.png": {
+    "scale": 0.9,
+    "footX": 0.383
+   },
+   "gaha_n6_dodge_upRight.png": {
+    "scale": 1.15,
+    "footX": 0.536
+   },
+   "gaha_n6_dodge_downLeft.png": {
+    "scale": 1.15,
+    "footX": 0.443
+   },
+   "gaha_wind_downLeft.png": {
+    "footX": 0.495
+   },
+   "gaha_wind_upLeft.png": {
+    "footX": 0.642
+   },
+   "gaha_wind_upRight.png": {
+    "footX": 0.551
+   },
+   "gaha_wind_downRight.png": {
+    "footX": 0.495
+   },
+   "gaha_iso_hurt_upLeft.png": {
+    "scale": 1.13,
+    "footX": 0.544
+   },
+   "gaha_iso_hurt_downRight.png": {
+    "scale": 1.13,
+    "footX": 0.464
+   },
+   "gaha_fall_air.png": {
+    "footX": 0.451
+   },
+   "gaha_n6_down_single.png": {
+    "scale": 0.8,
+    "footX": 0.505
+   },
+   "gaha_fall_air_upRight.png": {
+    "footX": 0.562
+   },
+   "gaha_fall_land.png": {
+    "footX": 0.481
+   },
+   "gaha_fall_land_upRight.png": {
+    "footX": 0.382
+   },
+   "gaha_fall_rise.png": {
+    "footX": 0.544
+   },
+   "gaha_fall_rise_upRight.png": {
+    "footX": 0.363
+   },
+   "gaha_release_downLeft.png": {
+    "footX": 0.59
+   },
+   "gaha_release_upLeft.png": {
+    "footX": 0.697
+   },
+   "gaha_release_upRight.png": {
+    "footX": 0.37
+   },
+   "gaha_release_downRight.png": {
+    "footX": 0.59
+   },
+   "gaha_iso_attack_upRight.png": {
+    "scale": 1.12
+   },
+   "gaha_iso_attack_downRight.png": {
+    "scale": 1.12,
+    "footX": 0.437
+   },
+   "gaha_n6_sonicPrep_upLeft.png": {
+    "scale": 1.24,
+    "footX": 0.45
+   },
+   "gaha_n6_sonicPrep_upRight.png": {
+    "scale": 1.24,
+    "footX": 0.355
+   },
+   "gaha_n6_sonicPrep_downLeft.png": {
+    "scale": 1.24,
+    "footX": 0.513
+   },
+   "gaha_n6_sonicPrep_downRight.png": {
+    "scale": 1.24,
+    "footX": 0.509
+   },
+   "gaha_n6_sonicClose_upLeft.png": {
+    "scale": 1.47,
+    "footX": 0.751
+   },
+   "gaha_n6_sonicClose_upRight.png": {
+    "scale": 1.47,
+    "footX": 0.118
+   },
+   "gaha_n6_sonicClose_downLeft.png": {
+    "scale": 1.47,
+    "footX": 0.602
+   },
+   "gaha_n6_sonicClose_downRight.png": {
+    "scale": 1.47,
+    "footX": 0.406
+   },
+   "gaha_n6_sonicThrow_upLeft.png": {
+    "scale": 1.6,
+    "footX": 0.626
+   },
+   "gaha_n6_sonicThrow_upRight.png": {
+    "scale": 1.6,
+    "footX": 0.285
+   },
+   "gaha_n6_sonicThrow_downRight.png": {
+    "scale": 1.6,
+    "footX": 0.502
+   },
+   "gaha_n_leap_upLeft.png": {
+    "footX": 0.512
+   },
+   "gaha_n_leap_upRight.png": {
+    "footX": 0.312
+   },
+   "gaha_n_leap_downLeft.png": {
+    "footX": 0.555
+   },
+   "gaha_n_leap_downRight.png": {
+    "footX": 0.421
+   },
+   "gaha_n_weakA_downLeft.png": {
+    "footX": 0.638
+   },
+   "gaha_n_weakA_upRight.png": {
+    "footX": 0.408
+   },
+   "gaha_n_weakB_upLeft.png": {
+    "footX": 0.592
+   },
+   "gaha_n_weakB_downRight.png": {
+    "footX": 0.362
+   },
+   "gaha_sj_whirl_0.png": {
+    "scale": 0.82,
+    "footX": 0.266
+   },
+   "gaha_sj_whirl_1.png": {
+    "scale": 0.82,
+    "footX": 0.296
+   },
+   "gaha_sj_whirl_2.png": {
+    "scale": 0.82,
+    "footX": 0.274
+   },
+   "gaha_sj_whirl_3.png": {
+    "scale": 0.82,
+    "footX": 0.264
+   },
+   "gaha_sj_whirl_4.png": {
+    "scale": 0.82,
+    "footX": 0.265
+   },
+   "gaha_sj_whirl_5.png": {
+    "scale": 0.82,
+    "footX": 0.338
+   },
+   "gaha_sj_throw_0.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_1.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_2.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_3.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_4.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_throw_5.png": {
+    "scale": 0.9
+   },
+   "gaha_sj_sweep_0.png": {
+    "scale": 0.75,
+    "footX": 0.485
+   },
+   "gaha_sj_sweep_1.png": {
+    "scale": 0.75,
+    "footX": 0.46
+   },
+   "gaha_sj_sweep_2.png": {
+    "scale": 0.75,
+    "footX": 0.336
+   },
+   "gaha_n6_furyDive_f0.png": {
+    "scale": 1.33,
+    "footX": 0.537
+   },
+   "gaha_n6_furyDive_f1.png": {
+    "scale": 1.33,
+    "footX": 0.05
+   },
+   "gaha_n6_furyDive_f2.png": {
+    "scale": 1.33,
+    "footX": 0.808
+   },
+   "gaha_n6_furyDive_f3.png": {
+    "scale": 1.33,
+    "footX": 0.271
+   },
+   "gaha_n6_stoneAttack_upLeft.png": {
+    "scale": 1.09,
+    "footX": 0.331
+   },
+   "gaha_n6_stoneAttack_upRight.png": {
+    "scale": 1.09,
+    "footX": 0.253
+   },
+   "gaha_n6_stoneAttack_downLeft.png": {
+    "scale": 1.09,
+    "footX": 0.566
+   },
+   "gaha_n6_stoneAttack_downRight.png": {
+    "scale": 1.09,
+    "footX": 0.413
+   },
+   "gaha_n6_furyAttack_upLeft.png": {
+    "scale": 1.34,
+    "footX": 0.812
+   },
+   "gaha_n6_furyAttack_upRight.png": {
+    "scale": 1.34,
+    "footX": 0.183
+   },
+   "gaha_n6_furyAttack_downLeft.png": {
+    "scale": 1.34,
+    "footX": 0.56
+   },
+   "gaha_n6_furyAttack_downRight.png": {
+    "scale": 1.34,
+    "footX": 0.447
+   },
+   "gaha_n6_swiftAttack_upLeft.png": {
+    "scale": 1.48,
+    "footX": 0.786
+   },
+   "gaha_n6_swiftAttack_upRight.png": {
+    "scale": 1.48,
+    "footX": 0.206
+   },
+   "gaha_n6_swiftAttack_downLeft.png": {
+    "scale": 1.48,
+    "footX": 0.544
+   },
+   "gaha_n6_swiftAttack_downRight.png": {
+    "scale": 1.48,
+    "footX": 0.438
+   },
+   "gaha_n6_swiftGuard_upLeft.png": {
+    "scale": 1.14,
+    "footX": 0.265
+   },
+   "gaha_n6_swiftGuard_upRight.png": {
+    "scale": 1.14,
+    "footX": 0.392
+   },
+   "gaha_n6_swiftGuard_downLeft.png": {
+    "scale": 1.14,
+    "footX": 0.476
+   },
+   "gaha_n6_swiftGuard_downRight.png": {
+    "scale": 1.14,
+    "footX": 0.507
+   },
+   "gaha_n6_swiftDodge_upLeft.png": {
+    "scale": 1.19,
+    "footX": 0.471
+   },
+   "gaha_n6_swiftDodge_upRight.png": {
+    "scale": 1.19,
+    "footX": 0.381
+   },
+   "gaha_n6_swiftDodge_downLeft.png": {
+    "scale": 1.19,
+    "footX": 0.527
+   },
+   "gaha3d_painted_stand_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.84,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_stand_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.8809,
+    "footX": 0.5636
+   },
+   "gaha3d_painted_stand_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9091,
+    "footX": 0.4364
+   },
+   "gaha3d_painted_stand_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9238,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_battle_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8513,
+    "footX": 0.2887
+   },
+   "gaha3d_painted_battle_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7797,
+    "footX": 0.6597
+   },
+   "gaha3d_painted_battle_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9052,
+    "footX": 0.3403
+   },
+   "gaha3d_painted_battle_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9638,
+    "footX": 0.7113
+   },
+   "gaha3d_painted_walk_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.84,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.863,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.875,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8791,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.871,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8514,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8289,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.8182,
+    "footX": 0.6494
+   },
+   "gaha3d_painted_walk_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9035,
+    "footX": 0.5962
+   },
+   "gaha3d_painted_walk_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8892,
+    "footX": 0.567
+   },
+   "gaha3d_painted_walk_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8727,
+    "footX": 0.5417
+   },
+   "gaha3d_painted_walk_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8646,
+    "footX": 0.5556
+   },
+   "gaha3d_painted_walk_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8809,
+    "footX": 0.5636
+   },
+   "gaha3d_painted_walk_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.8978,
+    "footX": 0.5656
+   },
+   "gaha3d_painted_walk_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9065,
+    "footX": 0.5692
+   },
+   "gaha3d_painted_walk_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9065,
+    "footX": 0.6106
+   },
+   "gaha3d_painted_walk_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9135,
+    "footX": 0.4038
+   },
+   "gaha3d_painted_walk_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8879,
+    "footX": 0.433
+   },
+   "gaha3d_painted_walk_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8756,
+    "footX": 0.4526
+   },
+   "gaha3d_painted_walk_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.9048,
+    "footX": 0.4444
+   },
+   "gaha3d_painted_walk_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.9453,
+    "footX": 0.4364
+   },
+   "gaha3d_painted_walk_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.9645,
+    "footX": 0.439
+   },
+   "gaha3d_painted_walk_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.95,
+    "footX": 0.4351
+   },
+   "gaha3d_painted_walk_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.9406,
+    "footX": 0.3947
+   },
+   "gaha3d_painted_walk_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9606,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9797,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9646,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9507,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9286,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9074,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8945,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_walk_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9289,
+    "footX": 0.3506
+   },
+   "gaha3d_painted_windup_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8513,
+    "footX": 0.2887
+   },
+   "gaha3d_painted_windup_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8542,
+    "footX": 0.2816
+   },
+   "gaha3d_painted_windup_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.861,
+    "footX": 0.3333
+   },
+   "gaha3d_painted_windup_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8649,
+    "footX": 0.3362
+   },
+   "gaha3d_painted_windup_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7797,
+    "footX": 0.6597
+   },
+   "gaha3d_painted_windup_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7727,
+    "footX": 0.6747
+   },
+   "gaha3d_painted_windup_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7617,
+    "footX": 0.6839
+   },
+   "gaha3d_painted_windup_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.7571,
+    "footX": 0.6829
+   },
+   "gaha3d_painted_windup_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9052,
+    "footX": 0.3403
+   },
+   "gaha3d_painted_windup_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8974,
+    "footX": 0.3253
+   },
+   "gaha3d_painted_windup_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8712,
+    "footX": 0.3161
+   },
+   "gaha3d_painted_windup_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8529,
+    "footX": 0.3171
+   },
+   "gaha3d_painted_windup_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9638,
+    "footX": 0.7113
+   },
+   "gaha3d_painted_windup_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.966,
+    "footX": 0.7184
+   },
+   "gaha3d_painted_windup_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9559,
+    "footX": 0.6696
+   },
+   "gaha3d_painted_windup_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9423,
+    "footX": 0.6638
+   },
+   "gaha3d_painted_leap_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8588,
+    "footX": 0.3261
+   },
+   "gaha3d_painted_leap_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.9167,
+    "footX": 0.3275
+   },
+   "gaha3d_painted_leap_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8789,
+    "footX": 0.2949
+   },
+   "gaha3d_painted_leap_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8578,
+    "footX": 0.2736
+   },
+   "gaha3d_painted_leap_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7385,
+    "footX": 0.686
+   },
+   "gaha3d_painted_leap_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7656,
+    "footX": 0.6971
+   },
+   "gaha3d_painted_leap_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8762,
+    "footX": 0.7376
+   },
+   "gaha3d_painted_leap_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.859,
+    "footX": 0.754
+   },
+   "gaha3d_painted_leap_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8529,
+    "footX": 0.314
+   },
+   "gaha3d_painted_leap_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8818,
+    "footX": 0.3029
+   },
+   "gaha3d_painted_leap_upRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2624
+   },
+   "gaha3d_painted_leap_upRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.246
+   },
+   "gaha3d_painted_leap_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9286,
+    "footX": 0.6739
+   },
+   "gaha3d_painted_leap_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9495,
+    "footX": 0.6725
+   },
+   "gaha3d_painted_leap_upLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7018
+   },
+   "gaha3d_painted_leap_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7228
+   },
+   "gaha3d_painted_thrust_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8063,
+    "footX": 0.2895
+   },
+   "gaha3d_painted_thrust_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.7759,
+    "footX": 0.3061
+   },
+   "gaha3d_painted_thrust_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.7765,
+    "footX": 0.2976
+   },
+   "gaha3d_painted_thrust_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8098,
+    "footX": 0.283
+   },
+   "gaha3d_painted_thrust_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.795,
+    "footX": 0.7879
+   },
+   "gaha3d_painted_thrust_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.6954,
+    "footX": 0.8079
+   },
+   "gaha3d_painted_thrust_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.6734,
+    "footX": 0.8088
+   },
+   "gaha3d_painted_thrust_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.6845,
+    "footX": 0.8069
+   },
+   "gaha3d_painted_thrust_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9643,
+    "footX": 0.2121
+   },
+   "gaha3d_painted_thrust_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8287,
+    "footX": 0.1921
+   },
+   "gaha3d_painted_thrust_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8119,
+    "footX": 0.1912
+   },
+   "gaha3d_painted_thrust_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8225,
+    "footX": 0.1931
+   },
+   "gaha3d_painted_thrust_upLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7105
+   },
+   "gaha3d_painted_thrust_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9785,
+    "footX": 0.6939
+   },
+   "gaha3d_painted_thrust_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9677,
+    "footX": 0.7024
+   },
+   "gaha3d_painted_thrust_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9677,
+    "footX": 0.718
+   },
+   "gaha3d_painted_attack_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8571,
+    "footX": 0.3059
+   },
+   "gaha3d_painted_attack_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8649,
+    "footX": 0.3362
+   },
+   "gaha3d_painted_attack_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.875,
+    "footX": 0.3114
+   },
+   "gaha3d_painted_attack_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.875,
+    "footX": 0.2885
+   },
+   "gaha3d_painted_attack_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8098,
+    "footX": 0.283
+   },
+   "gaha3d_painted_attack_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.765,
+    "footX": 0.6796
+   },
+   "gaha3d_painted_attack_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.7571,
+    "footX": 0.6829
+   },
+   "gaha3d_painted_attack_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7343,
+    "footX": 0.7164
+   },
+   "gaha3d_painted_attack_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.6965,
+    "footX": 0.7811
+   },
+   "gaha3d_painted_attack_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.6845,
+    "footX": 0.8069
+   },
+   "gaha3d_painted_attack_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8862,
+    "footX": 0.3204
+   },
+   "gaha3d_painted_attack_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8529,
+    "footX": 0.3171
+   },
+   "gaha3d_painted_attack_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8398,
+    "footX": 0.2836
+   },
+   "gaha3d_painted_attack_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8276,
+    "footX": 0.2189
+   },
+   "gaha3d_painted_attack_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.8225,
+    "footX": 0.1931
+   },
+   "gaha3d_painted_attack_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9636,
+    "footX": 0.6972
+   },
+   "gaha3d_painted_attack_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9423,
+    "footX": 0.6638
+   },
+   "gaha3d_painted_attack_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9442,
+    "footX": 0.6886
+   },
+   "gaha3d_painted_attack_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.957,
+    "footX": 0.7115
+   },
+   "gaha3d_painted_attack_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9677,
+    "footX": 0.718
+   },
+   "gaha3d_painted_hurt_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8624,
+    "footX": 0.3184
+   },
+   "gaha3d_painted_hurt_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8821,
+    "footX": 0.529
+   },
+   "gaha3d_painted_hurt_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5302
+   },
+   "gaha3d_painted_hurt_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5302
+   },
+   "gaha3d_painted_hurt_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5238
+   },
+   "gaha3d_painted_hurt_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5172
+   },
+   "gaha3d_painted_hurt_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5172
+   },
+   "gaha3d_painted_hurt_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.8848,
+    "footX": 0.5139
+   },
+   "gaha3d_painted_hurt_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7913,
+    "footX": 0.6121
+   },
+   "gaha3d_painted_hurt_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8109,
+    "footX": 0.5
+   },
+   "gaha3d_painted_hurt_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.431
+   },
+   "gaha3d_painted_hurt_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.4397
+   },
+   "gaha3d_painted_hurt_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.4783
+   },
+   "gaha3d_painted_hurt_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.5221
+   },
+   "gaha3d_painted_hurt_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.5446
+   },
+   "gaha3d_painted_hurt_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.8189,
+    "footX": 0.5536
+   },
+   "gaha3d_painted_hurt_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9063,
+    "footX": 0.3879
+   },
+   "gaha3d_painted_hurt_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.901,
+    "footX": 0.5
+   },
+   "gaha3d_painted_hurt_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.569
+   },
+   "gaha3d_painted_hurt_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.5603
+   },
+   "gaha3d_painted_hurt_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.5217
+   },
+   "gaha3d_painted_hurt_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.4779
+   },
+   "gaha3d_painted_hurt_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.4554
+   },
+   "gaha3d_painted_hurt_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.8942,
+    "footX": 0.4464
+   },
+   "gaha3d_painted_hurt_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.96,
+    "footX": 0.6854
+   },
+   "gaha3d_painted_hurt_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9476,
+    "footX": 0.471
+   },
+   "gaha3d_painted_hurt_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4698
+   },
+   "gaha3d_painted_hurt_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4698
+   },
+   "gaha3d_painted_hurt_upLeft_4.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4762
+   },
+   "gaha3d_painted_hurt_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4828
+   },
+   "gaha3d_painted_hurt_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4828
+   },
+   "gaha3d_painted_hurt_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9318,
+    "footX": 0.4861
+   },
+   "gaha3d_painted_dodge_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8579,
+    "footX": 0.2661
+   },
+   "gaha3d_painted_dodge_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.8826,
+    "footX": 0.2978
+   },
+   "gaha3d_painted_dodge_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8922,
+    "footX": 0.3811
+   },
+   "gaha3d_painted_dodge_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.8958,
+    "footX": 0.4269
+   },
+   "gaha3d_painted_dodge_downRight_4.png": {
+    "scale": 1,
+    "feet": 0.8912,
+    "footX": 0.3968
+   },
+   "gaha3d_painted_dodge_downRight_5.png": {
+    "scale": 1,
+    "feet": 0.8947,
+    "footX": 0.3429
+   },
+   "gaha3d_painted_dodge_downRight_6.png": {
+    "scale": 1,
+    "feet": 0.8947,
+    "footX": 0.3264
+   },
+   "gaha3d_painted_dodge_downRight_7.png": {
+    "scale": 1,
+    "feet": 0.8953,
+    "footX": 0.3208
+   },
+   "gaha3d_painted_dodge_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.792,
+    "footX": 0.6083
+   },
+   "gaha3d_painted_dodge_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8259,
+    "footX": 0.56
+   },
+   "gaha3d_painted_dodge_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8649,
+    "footX": 0.4458
+   },
+   "gaha3d_painted_dodge_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8824,
+    "footX": 0.4508
+   },
+   "gaha3d_painted_dodge_downLeft_4.png": {
+    "scale": 1,
+    "feet": 0.8807,
+    "footX": 0.4323
+   },
+   "gaha3d_painted_dodge_downLeft_5.png": {
+    "scale": 1,
+    "feet": 0.872,
+    "footX": 0.4167
+   },
+   "gaha3d_painted_dodge_downLeft_6.png": {
+    "scale": 1,
+    "feet": 0.8696,
+    "footX": 0.4167
+   },
+   "gaha3d_painted_dodge_downLeft_7.png": {
+    "scale": 1,
+    "feet": 0.8689,
+    "footX": 0.4145
+   },
+   "gaha3d_painted_dodge_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9132,
+    "footX": 0.3884
+   },
+   "gaha3d_painted_dodge_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.927,
+    "footX": 0.4444
+   },
+   "gaha3d_painted_dodge_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.9303,
+    "footX": 0.5542
+   },
+   "gaha3d_painted_dodge_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.9292,
+    "footX": 0.5492
+   },
+   "gaha3d_painted_dodge_upRight_4.png": {
+    "scale": 1,
+    "feet": 0.9299,
+    "footX": 0.5677
+   },
+   "gaha3d_painted_dodge_upRight_5.png": {
+    "scale": 1,
+    "feet": 0.9306,
+    "footX": 0.5833
+   },
+   "gaha3d_painted_dodge_upRight_6.png": {
+    "scale": 1,
+    "feet": 0.9309,
+    "footX": 0.5833
+   },
+   "gaha3d_painted_dodge_upRight_7.png": {
+    "scale": 1,
+    "feet": 0.9309,
+    "footX": 0.5855
+   },
+   "gaha3d_painted_dodge_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9684,
+    "footX": 0.7373
+   },
+   "gaha3d_painted_dodge_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9733,
+    "footX": 0.7022
+   },
+   "gaha3d_painted_dodge_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9944,
+    "footX": 0.6212
+   },
+   "gaha3d_painted_dodge_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.5731
+   },
+   "gaha3d_painted_dodge_upLeft_4.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6032
+   },
+   "gaha3d_painted_dodge_upLeft_5.png": {
+    "scale": 1,
+    "feet": 0.9535,
+    "footX": 0.6571
+   },
+   "gaha3d_painted_dodge_upLeft_6.png": {
+    "scale": 1,
+    "feet": 0.9412,
+    "footX": 0.6736
+   },
+   "gaha3d_painted_dodge_upLeft_7.png": {
+    "scale": 1,
+    "feet": 0.9349,
+    "footX": 0.6792
+   },
+   "gaha3d_painted_fallAir_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.9104,
+    "footX": 0.5597
+   },
+   "gaha3d_painted_fallAir_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.9658,
+    "footX": 0.6171
+   },
+   "gaha3d_painted_fallAir_downRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.6845
+   },
+   "gaha3d_painted_fallAir_downRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7173
+   },
+   "gaha3d_painted_fallAir_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.8651,
+    "footX": 0.3968
+   },
+   "gaha3d_painted_fallAir_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9624,
+    "footX": 0.3448
+   },
+   "gaha3d_painted_fallAir_downLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2938
+   },
+   "gaha3d_painted_fallAir_downLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2711
+   },
+   "gaha3d_painted_fallAir_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9164,
+    "footX": 0.6032
+   },
+   "gaha3d_painted_fallAir_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.9668,
+    "footX": 0.6552
+   },
+   "gaha3d_painted_fallAir_upRight_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7062
+   },
+   "gaha3d_painted_fallAir_upRight_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.7289
+   },
+   "gaha3d_painted_fallAir_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9773,
+    "footX": 0.4403
+   },
+   "gaha3d_painted_fallAir_upLeft_1.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3829
+   },
+   "gaha3d_painted_fallAir_upLeft_2.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3155
+   },
+   "gaha3d_painted_fallAir_upLeft_3.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.2842
+   },
+   "gaha3d_painted_fallLand_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.9958,
+    "footX": 0.6389
+   },
+   "gaha3d_painted_fallLand_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.9,
+    "footX": 0.3302
+   },
+   "gaha3d_painted_fallLand_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.8732,
+    "footX": 0.3231
+   },
+   "gaha3d_painted_fallLand_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.7778,
+    "footX": 0.3305
+   },
+   "gaha3d_painted_fallLand_downLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3308
+   },
+   "gaha3d_painted_fallLand_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8316,
+    "footX": 0.5867
+   },
+   "gaha3d_painted_fallLand_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.7514,
+    "footX": 0.5865
+   },
+   "gaha3d_painted_fallLand_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.7065,
+    "footX": 0.5837
+   },
+   "gaha3d_painted_fallLand_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.9786,
+    "footX": 0.6667
+   },
+   "gaha3d_painted_fallLand_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8648,
+    "footX": 0.4133
+   },
+   "gaha3d_painted_fallLand_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.7837,
+    "footX": 0.4115
+   },
+   "gaha3d_painted_fallLand_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.7574,
+    "footX": 0.4163
+   },
+   "gaha3d_painted_fallLand_upLeft_0.png": {
+    "scale": 1,
+    "feet": 1.0,
+    "footX": 0.3611
+   },
+   "gaha3d_painted_fallLand_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8981,
+    "footX": 0.6698
+   },
+   "gaha3d_painted_fallLand_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8482,
+    "footX": 0.6769
+   },
+   "gaha3d_painted_fallLand_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8325,
+    "footX": 0.6695
+   },
+   "gaha3d_painted_fallRise_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.8256,
+    "footX": 0.4307
+   },
+   "gaha3d_painted_fallRise_downRight_1.png": {
+    "scale": 1,
+    "feet": 0.854,
+    "footX": 0.3889
+   },
+   "gaha3d_painted_fallRise_downRight_2.png": {
+    "scale": 1,
+    "feet": 0.854,
+    "footX": 0.4154
+   },
+   "gaha3d_painted_fallRise_downRight_3.png": {
+    "scale": 1,
+    "feet": 0.854,
+    "footX": 0.4275
+   },
+   "gaha3d_painted_fallRise_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.7692,
+    "footX": 0.6579
+   },
+   "gaha3d_painted_fallRise_downLeft_1.png": {
+    "scale": 1,
+    "feet": 0.8309,
+    "footX": 0.5321
+   },
+   "gaha3d_painted_fallRise_downLeft_2.png": {
+    "scale": 1,
+    "feet": 0.8309,
+    "footX": 0.5421
+   },
+   "gaha3d_painted_fallRise_downLeft_3.png": {
+    "scale": 1,
+    "feet": 0.8309,
+    "footX": 0.5472
+   },
+   "gaha3d_painted_fallRise_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.8869,
+    "footX": 0.3421
+   },
+   "gaha3d_painted_fallRise_upRight_1.png": {
+    "scale": 1,
+    "feet": 0.8861,
+    "footX": 0.4679
+   },
+   "gaha3d_painted_fallRise_upRight_2.png": {
+    "scale": 1,
+    "feet": 0.8824,
+    "footX": 0.4579
+   },
+   "gaha3d_painted_fallRise_upRight_3.png": {
+    "scale": 1,
+    "feet": 0.8824,
+    "footX": 0.4528
+   },
+   "gaha3d_painted_fallRise_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.9094,
+    "footX": 0.5693
+   },
+   "gaha3d_painted_fallRise_upLeft_1.png": {
+    "scale": 1,
+    "feet": 0.9185,
+    "footX": 0.6048
+   },
+   "gaha3d_painted_fallRise_upLeft_2.png": {
+    "scale": 1,
+    "feet": 0.9502,
+    "footX": 0.5769
+   },
+   "gaha3d_painted_fallRise_upLeft_3.png": {
+    "scale": 1,
+    "feet": 0.9502,
+    "footX": 0.5682
+   },
+   "gaha3d_painted_down_downRight_0.png": {
+    "scale": 1,
+    "feet": 0.9134,
+    "footX": 0.75
+   },
+   "gaha3d_painted_down_downLeft_0.png": {
+    "scale": 1,
+    "feet": 0.8009,
+    "footX": 0.2112
+   },
+   "gaha3d_painted_down_upRight_0.png": {
+    "scale": 1,
+    "feet": 0.6688,
+    "footX": 0.7888
+   },
+   "gaha3d_painted_down_upLeft_0.png": {
+    "scale": 1,
+    "feet": 0.6283,
+    "footX": 0.25
+   }
+  },
+  "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
+  "heightPx": 175,
+  "gfx2": "painted"
+ }
+}

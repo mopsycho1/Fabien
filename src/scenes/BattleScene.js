@@ -44,7 +44,7 @@ import { songstressMethods, SONG_KINDS, SONG_SELF_KINDS, drumbeatDamage } from '
 import songRules from '../data/songs.json';
 import { spiritMethods, SPIRITS, setSpiritMap } from '../spirits.js'; // Kofi's spirits and the ground's elements (13.72) // Leol and the Thief (19.1, 19.2) // the two kings' moves and AI (Phase 10)
 import { feedMask, feedMaskOnce, maskFromHits, forkSecond, gripBonus, gripAttackName, KING_RULES, soakShield, tickShield } from '../kings.js';
-import { hasArt, artHeight, standingFrame, standingKeys, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
+import { hasArt, artHeight, standingFrame, standingKeys, artHeightPx, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
 import { codeStep, sandStep, settle, dropWalk } from '../codeWalk.js';
 import { drawUnitCard, drawSkillPanel, CARD, CARD_ROOMY, SKILL_PANEL, goldDiamond, emblemFor, framePanel, diamondPortrait, tileBlock } from '../battleCard.js';
 import { createHudTextures, bronzePanel, CommandButton, MenuRow, darkPanel, portraitMedallion, roundPortrait, drawIcon, textStyle, UI, hasUiArt, ringPortrait, medalPortrait, iconImage } from '../hud.js';
@@ -56,8 +56,9 @@ import clashData from '../data/clashBanner.json';
 import { play, startBattleMusic, stopMusic, isMuted, setMuted, heartbeat } from '../audio.js';
 import { installLighting } from '../lighting.js';
 import { installFighterLight } from '../fighterLight.js';
+import { installWorldLight, softShadows } from '../worldLight.js';
 import { installMood } from '../mood.js';
-import { board3dReady, drawBoard3d, withBoard3d } from '../board3d.js';
+import { board3dReady, drawBoard3d, withBoard3d, setMapLook } from '../board3d.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
 import { LOOKS, lookOn, setLook, onLookChange } from '../look2.js';
 import * as clash2All from '../clash2.js';
@@ -105,12 +106,10 @@ import { testMode, setTestMode, fieldedEntries, startingLineUp } from '../lineup
 import { queueBattleArt, fighterIds, showLoadBar, retryFailedArt } from '../battleLoad.js';
 import { pauseBackgroundDownload } from '../prefetch.js';
 import { artUrl } from '../artUrl.js';
-import cavernMap from '../data/maps/cavern.json'; // Suleiman's Hidden Cavern (Phase 11)
-import yobaMap from '../data/maps/yoba.json';     // the first cave map (kept for the rule tests)
+import { MAPS, resolveMap, mapLook } from '../maps.js'; // the maps: the Hidden Cavern, Layered and Classic (11.13), and the old test map
 // The maps a battle can be fought on. A battle in story.json can name one
 // ("map": "cavern"); the game uses the Hidden Cavern otherwise.
-const MAPS = { cavern: cavernMap, yoba: yobaMap };
-let mapData = cavernMap; // the map of the battle being played (set in create)
+let mapData = MAPS.cavern; // the map of the battle being played (set in create)
 import clashMeterData from '../data/clashMeter.json'; // his clash meter's slots (roadmap 8.21)
 import spells from '../data/spells.json';   // the Sage's spells
 
@@ -209,10 +208,10 @@ export default class BattleScene extends Phaser.Scene {
   // (null means the battle was started on its own, outside the story.)
   init(data) {
     this.stepIndex = data && data.stepIndex !== undefined ? data.stepIndex : null;
-    // which map: the battle's own (story.json), else the Hidden Cavern; the
-    // test scripts can ask for another one (window.__mapName)
-    const asked = (data && data.map) || (typeof window !== 'undefined' && window.__mapName) || 'cavern';
-    this.mapName = MAPS[asked] ? asked : 'cavern';
+    // which map: the one asked for (the select's pick, a save), else a test's (window.__mapName),
+    // else the player's last pick on the select, Layered or Classic (11.13)
+    this.mapName = resolveMap(data && data.map);
+    setMapLook(mapLook(this.mapName)); // Layered: the Blender board; Classic: today's painted board
     this.resumeAsked = !!(data && data.resume); // "Continue the battle" on the title screen (M16)
     // the line-up picked on the character select (18.30): { hero: [ids], enemy: [ids] }, or null for the map's own
     this.chosenLineUp = data && data.lineUp ? data.lineUp : null;
@@ -249,6 +248,7 @@ export default class BattleScene extends Phaser.Scene {
     this.uiCam.fadeIn(500, 0, 0, 0);
 
     mapData = MAPS[this.mapName];
+    this.mapData = mapData; // (the browser checks read which layout is on the board, 11.13)
     setSpiritMap(mapData); // (the ground Kofi's spirits and Alagara's Claim read, 13.72)
     setBoardShape(mapData.board);    // how many tiles, and how big (each map has its own)
     setTileHeights(mapData.heights); // tell grid.js how high each tile is
@@ -376,6 +376,7 @@ export default class BattleScene extends Phaser.Scene {
 
     installLighting(this); // only with ?light in the address (roadmap 1.38)
     installFighterLight(this); // the torches and effects light the fighters (18.58, Settings: Fighter lighting)
+    installWorldLight(this); // on the Blender board: soft contact shadows and a rim of firelight (11.10)
     installMood(this); // colour grade, bloom on glows, dust, edge blur (18.59, Settings: Mood)
     createHudTextures(this);
     this.buildHud();
@@ -1970,7 +1971,7 @@ export default class BattleScene extends Phaser.Scene {
 
     // A soft shadow on the tile, so the unit looks like it is standing on it
     // (M10, 17.6: a small dark patch where the feet touch, and a wider soft one that darkens the floor a little)
-    const [floorShade, shadow] = figureShadows(this);
+    const [floorShade, shadow] = softShadows(this) || figureShadows(this); // (the Blender board: soft ones, worldLight.js)
 
     // If this unit has pictures (see src/art.js) and they loaded, it is drawn
     // as a picture. Otherwise it is a colored circle.
@@ -1999,7 +2000,7 @@ export default class BattleScene extends Phaser.Scene {
       // Every picture of this unit is drawn at one size, set so its TALLEST
       // standing picture is "height" pixels (so it never depends on which way
       // it happens to face first: a side view without the staff overhead is shorter)
-      const tallest = Math.max(...standingKeys(data.id).filter((k) => this.textures.exists(k)).map((k) => this.textures.get(k).getSourceImage().height));
+      const tallest = artHeightPx(data.id) || Math.max(...standingKeys(data.id).filter((k) => this.textures.exists(k)).map((k) => this.textures.get(k).getSourceImage().height));
       artScale = height / (Number.isFinite(tallest) && tallest > 0 ? tallest : sprite.height);
       // (the size ruler, roadmap 18.2, then corrects single pictures cut too big or too small: frame.scale)
       sprite.setScale(artScale * (frame.scale || 1)).setFlipX(frame.flip);
@@ -4831,6 +4832,26 @@ export default class BattleScene extends Phaser.Scene {
   // Returns true if the picture was shown.
   showFrame(unit, frame) {
     if (!unit.sprite || !unit.sprite.active || !frame || !this.textures.exists(frame.key)) return false;
+    // a new picture stops the in-betweens still playing from the last pose (6.102)
+    if (unit.seqTimer) { unit.seqTimer.remove(false); unit.seqTimer = null; }
+    // a pose with in-between frames (the 3D Gaha, 6.102) plays them first, then settles on its own picture;
+    // not when it is already showing that pose (a held stance asked again)
+    if (frame.seq && frame.seq.length && unit.sprite.texture.key !== frame.key && frame.seq.every((f) => this.textures.exists(f.key))) {
+      const steps = [...frame.seq, frame];
+      let i = 0;
+      this.showOneFrame(unit, steps[0]);
+      unit.seqTimer = this.time.addEvent({ delay: frame.seqMs || 40, repeat: steps.length - 2, callback: () => {
+        i++;
+        if (unit.sprite && unit.sprite.active) this.showOneFrame(unit, steps[i]);
+        if (i >= steps.length - 1) unit.seqTimer = null;
+      } });
+      return true;
+    }
+    return this.showOneFrame(unit, frame);
+  }
+
+  // One picture on a unit, with its own size and anchor (showFrame without the in-betweens).
+  showOneFrame(unit, frame) {
     unit.sprite.setTexture(frame.key);
     unit.sprite.setFlipX(frame.flip);
     // The size ruler (roadmap 18.2): this picture's own scale and ground line. The sprite is

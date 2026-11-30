@@ -118,7 +118,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
       if (sig !== lastSig) {
         // where fighters stand once per turn (roadmap 14.2, the wide cavern): flank lanes, the side towers,
         // and the height a shooter or caster stands on. Keys: enemyFlank, heroTower, enemyRangedH2 and so on.
-        if (process.env.FABIEN_MAP === 'cavern' && u.label + b.turnCount !== b.__posSeen) {
+        if (/cavern|classic/.test(process.env.FABIEN_MAP || '') && u.label + b.turnCount !== b.__posSeen) {
           b.__posSeen = u.label + b.turnCount;
           const side = u.side === 'hero' ? 'hero' : 'enemy', G = w.__grid, h = G.getHeight(u.col, u.row);
           if ((u.col <= 2 || u.col >= 8) && u.row >= 3 && u.row <= 7) tally[side + 'Flank'] = (tally[side + 'Flank'] || 0) + 1;

@@ -40,7 +40,7 @@ const art = JSON.parse(fs.readFileSync(__dirname + '/../../src/data/art.json', '
   // a push off the platform onto the bridge beside it, for a unit facing a given way
   for (const [who, name, prefix] of [[sudeen, 'Sudeen', 'sudeen_fall'], [gaha, 'Gaha', 'gaha_fall']]) {
     for (const facing of ['downRight', 'upRight', 'upLeft']) {
-      clear(); put(who, 3, 4); put(tayo, 4, 4); who.facing = facing; b.showStanding(who); // pushed west off the platform (2 levels) onto the bridge (1 level)
+      clear(); put(who, 4, 0); put(tayo, 5, 0); who.facing = facing; b.showStanding(who); // pushed west off the back shrine (3 levels) onto the terrace (2; 11.10)
       const pushed = b.pushLoser(who, tayo, 2);
       b.knockBack(who, pushed, 1);
       const keys = await seen(who, 1600);

@@ -7,16 +7,25 @@
 //   base  the whole board, drawn under everything (depth -6)
 //   top   every tile block cut out on its own; each piece is drawn at its tile's depth, as the
 //         old tile blocks were, so a fighter behind a taller tile is hidden by it.
-// Still drawn live on top, because they move: the flames, the waterfalls, the pots and bones you
-// can dig up, and every highlight.
+// Still drawn live on top, because they move: the flames, the pots and bones you can dig up, and
+// every highlight. The waterfalls (11.14) are Blender loops too, rendered in the board's own light
+// with the board as a holdout (so the board already hides them where it stands in front): one strip
+// per fall and camera turn, played at the cliff's depth, so a fighter standing in front covers it.
+const fallKey = (rot, i) => 'board3d:fall:' + rot + ':' + i;
 import data from './data/board3d.json';
 import { depthFor } from './grid.js';
-import { flame } from './boardArt.js';
+import { flame, waterfallSprites } from './boardArt.js';
+
+// Since 11.13 (30 Nov) the map decides: "Hidden Cavern: Layered" is drawn by these pictures (they were
+// rendered from its layout), "Classic" and the test map by today's painted board. A test or the address
+// can still ask for the painted board on Layered (window.__mapStyle = 'drawn', or ?map=drawn).
+let look = 'drawn';
+export function setMapLook(l) { look = l; }
 
 export function board3dOn() {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || look !== 'blender') return false;
   if (window.__mapStyle) return window.__mapStyle === 'blender';
-  return /[?&]map=blender/.test(window.location.search || '');
+  return !/[?&]map=drawn/.test(window.location.search || '');
 }
 
 const baseKey = (rot) => 'board3d:base:' + rot;
@@ -28,6 +37,9 @@ export function queueBoard3d(scene, rot) {
   if (!r) return false;
   if (!scene.textures.exists(baseKey(rot))) scene.load.image(baseKey(rot), './' + r.base);
   if (!scene.textures.exists(topKey(rot))) scene.load.image(topKey(rot), './' + r.top);
+  (r.falls || []).forEach((f, i) => {
+    if (!scene.textures.exists(fallKey(rot, i))) scene.load.spritesheet(fallKey(rot, i), './' + f.file, { frameWidth: f.fw, frameHeight: f.fh });
+  });
   return true;
 }
 
@@ -55,6 +67,17 @@ export function drawBoard3d(scene, rot) {
     if (!tex.has(name)) tex.add(name, 0, ax, ay, w, h);
     scene.add.image(gx, gy, topKey(rot), name).setOrigin(0, 0).setScale(s).setDepth(depthFor(col, row));
   }
+  // the waterfalls: each loop at the depth of the pool it lands in, under a fighter standing there (fighters stand at their tile's depth + 1)
+  waterfallSprites.length = 0;
+  (r.falls || []).forEach((f, i) => {
+    const key = fallKey(rot, i);
+    if (!scene.textures.exists(key)) return; // (not loaded: the board still works without it)
+    if (!scene.anims.exists(key)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: f.frames - 1 }), frameRate: 1000 / f.ms, repeat: -1 });
+    const fall = scene.add.sprite(f.x, f.y, key).setOrigin(0, 0).setScale(s).setDepth(depthFor(f.pool[0], f.pool[1]) + 0.3); // over the pool's own piece, under a fighter standing in it (+1); a rock in front still covers it
+    fall.play({ key, startFrame: i * 5 % f.frames }); // (the two falls out of step)
+    fall.fallTile = f.tile;
+    waterfallSprites.push(fall);
+  });
   // the fires: the ritual lamps on their tiles, the braziers on the ledge (places measured in Blender)
   for (const f of r.flames) {
     if (f.kind === 'lamp') flame(scene, f.x, f.y, depthFor(f.col, f.row) + (f.front ? 1.5 : 0.3) + 0.01, 0.45);

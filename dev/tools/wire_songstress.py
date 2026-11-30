@@ -6,7 +6,10 @@ Run:  python3 dev/tools/wire_songstress.py
 import json, os
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'art.json')
 GRID = {'upRight': 1, 'downRight': 2, 'downLeft': 3, 'upLeft': 4}
-TURN = {'upLeft': 1, 'upRight': 2, 'downRight': 3, 'downLeft': 4}
+# 1.131 (30 Nov, Baiyee: she faced the wrong way at the start of a battle): the turnaround's plates say NW, NE but the
+# figures are the other way round. Read by the drum on her left hip: turned up-left her left side comes toward us and the
+# drum shows big (figure 2); turned up-right it goes behind her (figure 1). So 2 is up-left and 1 up-right; the fronts are right.
+TURN = {'upLeft': 2, 'upRight': 1, 'downRight': 3, 'downLeft': 4}
 def views(fam, order=None):
     if order:
         return {k: {'file': 'songstress_%s_%d.png' % (fam, n)} for k, n in order.items()}

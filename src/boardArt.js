@@ -1216,12 +1216,15 @@ function fireTint(f) {
 // rock walls round the far sides with his props on the ledge, water pouring
 // off the ritual platform, and the ritual lamps. All read from the map file.
 // baked: the Blender board (?map=blender, board3d.js) already shows the walls, ledge, props and
-// lamp bowls, and draws their flames itself; only the waterfalls and the dig sites are added.
+// lamp bowls, and draws their flames and waterfalls itself (11.14); only the dig sites are added.
 export function drawCavern(scene, map, baked = false) {
   if (setting !== 'cavern') return;
   if (!baked) drawSurround(scene, map.surround || {});
-  waterfallSprites.length = 0; // (a new board: the old pictures went with the old scene)
-  for (const w of map.waterfalls || []) drawWaterfall(scene, w);
+  // the waterfalls: on the Blender board they are its own loops, drawn by board3d.js (11.14)
+  if (!baked) {
+    waterfallSprites.length = 0; // (a new board: the old pictures went with the old scene)
+    for (const w of map.waterfalls || []) drawWaterfall(scene, w);
+  }
   if (!baked) for (const [c, r] of map.lamps || []) drawLamp(scene, c, r, map.sigilCircle || [4, 4]);
   drawSites(scene);
 }
