@@ -56,6 +56,10 @@ TERRAIN = MAP['terrain']
 TEX = os.path.join(ROOT, 'public', 'art', 'terrain')
 WATER_Z = -0.02                                         # the pool's surface, just under level 0 (lower and taps at its edge miss)
 SLAB = 0.055                                            # flagstone thickness
+# The colour grade (roadmap 11.12, 30 Nov): 'cool' = less orange, more depth of colour (stone
+# 25 percent less saturated, floors a dusty grey-brown, a cool blue-grey fill in the shadows,
+# on the water and far walls, more moss; the fires stay warm). GRADE=warm renders the old look.
+COOL = os.environ.get('GRADE', 'cool') != 'warm'
 # The region of the game world the render covers (game pixels): the board, the walls behind,
 # the floor in front. Anything outside is the game's own cave backdrop.
 X0, Y0, WG, HG = -400, -90, 1520, 1350
@@ -158,7 +162,7 @@ class NT:
 
 
 def stone(name, file=None, rgb=None, box=None, tint=(1, 1, 1), crack=0.6, crack_scale=5.0, moss=0.3,
-          ao=0.35, rough=0.88, bump=0.45, zdark=None, emit=0.0):
+          ao=0.35, rough=0.88, bump=0.45, zdark=None, emit=0.0, sat=None):
     """A stone material: Suleiman's painting (or a plain colour) for the colour, then cracks,
     worn colour variation, moss on what faces up and in the corners, and darkening where
     surfaces meet (ambient occlusion). box = world box projection scale; otherwise the UVs."""
@@ -181,6 +185,12 @@ def stone(name, file=None, rgb=None, box=None, tint=(1, 1, 1), crack=0.6, crack_
     else:
         col = t.mix(0.0, lin(rgb), lin(rgb))
     col = t.mix(1.0, col, lin(tint), 'MULTIPLY')
+    # the cool grade: pull the colour toward its own grey (25 percent less orange; floors more)
+    s = sat if sat is not None else (0.75 if COOL else 1.0)
+    if s != 1.0:
+        hs = t.node('ShaderNodeHueSaturation', Saturation=s)
+        t.link(col, hs.inputs['Color'])
+        col = hs.outputs['Color']
     # worn colour: large soft patches a little lighter or darker
     nz = t.node('ShaderNodeTexNoise', Scale=2.2, Detail=4.0, Roughness=0.6)
     t.link(obj, nz.inputs['Vector'])
@@ -212,14 +222,23 @@ def stone(name, file=None, rgb=None, box=None, tint=(1, 1, 1), crack=0.6, crack_
         geo = t.node('ShaderNodeNewGeometry')
         sep = t.node('ShaderNodeSeparateXYZ')
         t.link(geo.outputs['Normal'], sep.inputs[0])
-        up = t.ramp(sep.outputs['Z'], 0.35, 0.85)
+        up = t.ramp(sep.outputs['Z'], 0.25 if COOL else 0.35, 0.85)
         mz = t.node('ShaderNodeTexNoise', Scale=4.5, Detail=8.0, Roughness=0.65)
         t.link(obj, mz.inputs['Vector'])
         patches = t.ramp(mz.outputs['Fac'], 0.5, 0.62)
         corners = t.ramp(aon.outputs['AO'], 0.75, 0.35)
         mm = t.math('MAXIMUM', t.math('MULTIPLY', up, patches), t.math('MULTIPLY', corners, t.ramp(mz.outputs['Fac'], 0.4, 0.55)))
+        if COOL:
+            # more moss, and on the edges too: worn convex edges (pointiness) get a green line
+            pt = geo.outputs['Pointiness']
+            edge = t.math('MULTIPLY', t.ramp(pt, 0.52, 0.6), t.ramp(mz.outputs['Fac'], 0.38, 0.52))
+            mm = t.math('MAXIMUM', mm, t.math('MULTIPLY', edge, 0.8))
+            moss = moss * 1.9
         mm = t.math('MULTIPLY', mm, moss, clamp=True)
-        mosscol = t.mix(t.ramp(mz.outputs['Fac'], 0.45, 0.75), lin((0.20, 0.24, 0.09)), lin((0.33, 0.37, 0.14)))
+        if COOL:
+            mosscol = t.mix(t.ramp(mz.outputs['Fac'], 0.45, 0.75), lin((0.12, 0.26, 0.08)), lin((0.24, 0.42, 0.14)))
+        else:
+            mosscol = t.mix(t.ramp(mz.outputs['Fac'], 0.45, 0.75), lin((0.20, 0.24, 0.09)), lin((0.33, 0.37, 0.14)))
         col = t.mix(mm, col, mosscol)
     if zdark:
         sp = t.node('ShaderNodeSeparateXYZ')
@@ -265,7 +284,7 @@ def water_mat(name, file):
     b = principled(m)
     tex = t.node('ShaderNodeTexImage')
     tex.image = image(os.path.join(TEX, file))
-    col = t.mix(1.0, tex.outputs['Color'], lin((0.7, 0.85, 0.92)), 'MULTIPLY')
+    col = t.mix(1.0, tex.outputs['Color'], lin((0.42, 0.66, 0.95) if COOL else (0.7, 0.85, 0.92)), 'MULTIPLY')
     t.link(col, b.inputs['Base Color'])
     t.link(col, b.inputs['Emission Color'])
     b.inputs['Emission Strength'].default_value = 0.55
@@ -338,7 +357,10 @@ def make_materials():
     # tile tops: his floor, sand and sigil paintings run across the flagstones (UVs per tile)
     for kind, file in (('F', 'floor'), ('S', 'sand'), ('G', 'sigil'), ('R', 'rubble')):
         for v in range(4):
-            MATS['%s%d' % (kind, v)] = stone('top_%s_%d' % (kind, v), 'cave_%s_%d.jpg' % (file, v), tint=(0.86, 0.83, 0.79),
+            # cool grade: the floor and sand a neutral, dusty grey-brown (half the colour, a cooler tint)
+            MATS['%s%d' % (kind, v)] = stone('top_%s_%d' % (kind, v), 'cave_%s_%d.jpg' % (file, v),
+                                             tint=((0.84, 0.83, 0.81) if COOL else (0.86, 0.83, 0.79)),
+                                             sat=(0.55 if kind in 'FS' else 0.7) if COOL else 1.0,
                                              crack=0.75 if kind != 'S' else 0.0, crack_scale=7.0,
                                              moss=0.34 if kind != 'S' else 0.08, bump=0.35 if kind != 'S' else 0.25, ao=0.3)
         if kind == 'S':
@@ -347,13 +369,13 @@ def make_materials():
         MATS['W%d' % v] = water_mat('water_%d' % v, 'cave_water_%d.jpg' % v)
     MATS['ring'] = stone('top_ring', 'cave_sigilring.jpg', crack=0.4, moss=0.05, bump=0.6, ao=0.2)
     # stone blocks of the cliffs (his lit wall painting, box projected), the mortar between them
-    MATS['block'] = stone('block', 'cave_wall_lit.jpg', box=0.9, tint=(0.86, 0.76, 0.66), crack=0.8, crack_scale=4.0, moss=0.32, ao=0.45, bump=0.55)
+    MATS['block'] = stone('block', 'cave_wall_lit.jpg', box=0.9, tint=(0.82, 0.77, 0.72) if COOL else (0.86, 0.76, 0.66), crack=0.8, crack_scale=4.0, moss=0.32, ao=0.45, bump=0.55)
     MATS['mortar'] = stone('mortar', rgb=(0.16, 0.11, 0.075), crack=0.0, moss=0.45, ao=0.6, rough=0.95)
     MATS['slabSide'] = stone('slab_side', 'cave_wall_lit.jpg', box=1.6, tint=(0.8, 0.7, 0.6), crack=0.3, moss=0.25, ao=0.4)
     MATS['grout'] = stone('grout', rgb=(0.15, 0.11, 0.07), crack=0.0, moss=0.7, ao=0.55, rough=0.95)
     MATS['rock'] = stone('rock', 'cave_wall_lit.jpg', box=0.55, tint=(0.9, 0.8, 0.7), crack=1.0, crack_scale=2.5, moss=0.5, ao=0.55, bump=0.8)
-    MATS['wall'] = stone('wall_rock', 'cave_wall_dark.jpg', box=0.45, tint=(0.75, 0.68, 0.6), crack=0.8, crack_scale=2.0, moss=0.35, ao=0.5, bump=0.7, zdark=(3 * LU, 9 * LU, 0.25))
-    MATS['wallTop'] = stone('wall_top', 'cave_rubble_1.jpg', box=0.8, tint=(0.45, 0.4, 0.36), moss=0.5, zdark=(3 * LU, 9 * LU, 0.25))
+    MATS['wall'] = stone('wall_rock', 'cave_wall_dark.jpg', box=0.45, tint=(0.64, 0.67, 0.71) if COOL else (0.75, 0.68, 0.6), crack=0.8, crack_scale=2.0, moss=0.35, ao=0.5, bump=0.7, zdark=(3 * LU, 9 * LU, 0.25))
+    MATS['wallTop'] = stone('wall_top', 'cave_rubble_1.jpg', box=0.8, tint=(0.4, 0.41, 0.42) if COOL else (0.45, 0.4, 0.36), moss=0.5, zdark=(3 * LU, 9 * LU, 0.25))
     MATS['ledgeTop'] = stone('ledge_top', 'cave_floor_2.jpg', box=0.9, moss=0.35, crack=0.6)
     MATS['poolBed'] = stone('pool_bed', 'cave_rubble_2.jpg', box=1.2, tint=(0.45, 0.42, 0.4), moss=0.4)
     MATS['floorOut'] = ground_fade(stone('floor_out', 'cave_rubble_0.jpg', box=0.9, tint=(0.8, 0.74, 0.68), moss=0.3))
@@ -373,8 +395,8 @@ def make_materials():
     MATS['root'] = stone('root', rgb=(0.3, 0.2, 0.12), crack=0.0, moss=0.3, ao=0.3, rough=0.85)
     MATS['crystal'] = plain('crystal', (0.35, 0.75, 0.85), rough=0.15, emit=((0.45, 0.85, 1.0), 3.2))
     MATS['pebble'] = stone('pebble', rgb=(0.4, 0.33, 0.26), crack=0.0, moss=0.2)
-    MATS['mist'] = volume_mat('mist', (0.86, 0.9, 0.94), 1.4, noisy=2.2, top=(WATER_Z, WATER_Z + 0.55))
-    MATS['shaft'] = volume_mat('shaft', (1.0, 0.97, 0.9), 0.09, aniso=0.55)
+    MATS['mist'] = volume_mat('mist', (0.78, 0.87, 0.97) if COOL else (0.86, 0.9, 0.94), 1.4, noisy=2.2, top=(WATER_Z, WATER_Z + 0.55))
+    MATS['shaft'] = volume_mat('shaft', (0.9, 0.95, 1.0) if COOL else (1.0, 0.97, 0.9), 0.09, aniso=0.55)
 
 
 # ---------------------------------------------------------------- geometry helpers
@@ -885,7 +907,7 @@ def build_shafts():
         # the spot light, high above, pointing straight down
         ld = bpy.data.lights.new('shaft%d' % i, 'SPOT')
         ld.energy = 40000 * r * r
-        ld.color = (1.0, 0.95, 0.86)
+        ld.color = (0.88, 0.93, 1.0) if COOL else (1.0, 0.95, 0.86)   # cool daylight from above
         ld.spot_size = 2 * math.atan(r / hgt) * 1.15
         ld.spot_blend = 0.45
         ld.shadow_soft_size = 0.15
@@ -895,7 +917,7 @@ def build_shafts():
         # the visible beam: a cone of thin haze the spot light lights up
         bm = bmesh.new()
         cylinder(bm, (x, y, z + 5.5), (x, y, z - 0.05), r * 0.62, 24, 0, r * 1.05)
-        o = new_obj('beam%d' % i, bm, [volume_mat('shaft%d' % i, (1.0, 0.97, 0.9), 0.07, top=(z + 0.2, z + 5.5), aniso=0.55)])
+        o = new_obj('beam%d' % i, bm, [volume_mat('shaft%d' % i, (0.9, 0.95, 1.0) if COOL else (1.0, 0.97, 0.9), 0.07, top=(z + 0.2, z + 5.5), aniso=0.55)])
         FX.append(o)
 
 
@@ -1055,7 +1077,7 @@ FLAMES = []
 def build_lights(rng):
     for i, f in enumerate(FLAMES):
         ld = bpy.data.lights.new('fire%d' % i, 'POINT')
-        ld.color = (1.0, 0.72, 0.48)
+        ld.color = (1.0, 0.44, 0.14) if COOL else (1.0, 0.72, 0.48)   # the fires stay warm pools
         big = f['kind'] == 'brazier'
         ld.energy = 520 if big else 150
         ld.shadow_soft_size = 0.18 if big else 0.1
@@ -1076,16 +1098,16 @@ def build_lights(rng):
     ld = bpy.data.lights.new('fill', 'AREA')
     ld.shape = 'DISK'
     ld.size = 12
-    ld.energy = 140
-    ld.color = (0.78, 0.82, 0.95)
+    ld.energy = 300 if COOL else 140                      # cool grade: a stronger blue-grey fill in the shadows
+    ld.color = (0.48, 0.63, 1.0) if COOL else (0.78, 0.82, 0.95)
     ob = bpy.data.objects.new('fill', ld)
     ob.location = (N / 2, -N / 2, 14)
     bpy.context.scene.collection.objects.link(ob)
     # a faint warm bounce from the camera side (the fires lighting the cave behind us)
     ld = bpy.data.lights.new('bounce', 'AREA')
     ld.size = 14
-    ld.energy = 320
-    ld.color = (1.0, 0.86, 0.72)
+    ld.energy = 280 if COOL else 320                      # cool grade: blue-grey on the far walls, not warm
+    ld.color = (0.6, 0.72, 0.98) if COOL else (1.0, 0.86, 0.72)
     ob = bpy.data.objects.new('bounce', ld)
     ob.location = (N + 6, -N - 6, 8)
     ob.rotation_euler = Vector((-1, 1, 1.3)).to_track_quat('Z', 'Y').to_euler()
@@ -1132,7 +1154,7 @@ def setup_render(scene):
     world = bpy.data.worlds.new('cave')
     world.use_nodes = True
     bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
-    bg.inputs['Color'].default_value = (0.006, 0.004, 0.003, 1)
+    bg.inputs['Color'].default_value = (0.004, 0.005, 0.007, 1) if COOL else (0.006, 0.004, 0.003, 1)
     scene.world = world
 
 
