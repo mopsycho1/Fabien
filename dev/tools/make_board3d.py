@@ -185,8 +185,10 @@ for rot in ROTS:
         c, r = (t - 1) % N, (t - 1) // N
         out.append([c, r, ax, ay, im.width, im.height, round(X0 + x0 / K, 2), round(Y0 + y0 / K, 2)])
     atlas.save(os.path.join(OUT, 'top_r%d.webp' % rot), quality=90, method=6)
+    old = data['rotations'].get(str(rot), {})
     data['rotations'][str(rot)] = {'base': 'art/board3d/base_r%d.webp' % rot, 'top': 'art/board3d/top_r%d.webp' % rot,
                                     'pieces': out, 'flames': meta['flames'][str(rot)]}
+    if 'falls' in old: data['rotations'][str(rot)]['falls'] = old['falls']   # the waterfall loops (make_falls3d.py, 11.14) stay
     print('  base %dx%d %d KB, top layer %dx%d %d KB, %d pieces' % (beauty.width, beauty.height, os.path.getsize(os.path.join(OUT, 'base_r%d.webp' % rot)) // 1024,
                                                                   size[0], size[1], os.path.getsize(os.path.join(OUT, 'top_r%d.webp' % rot)) // 1024, len(out)))
 

@@ -32,7 +32,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const imgs = b.children.list.filter((o) => o.type === 'Image' && o.texture).map((o) => o.texture.key);
   check('11.2 his rock walls on the sides of the tiles', imgs.some((k) => /^face:cavern:112:/.test(k)));
   check('11.2 his props round the board (stalagmites, pillar, pots, braziers, bones, pool)', ['stalagmiteTall', 'pillar', 'pots', 'brazier', 'bones', 'rockPool'].every((p) => imgs.includes('terrain:' + p)));
-  check('11.2 water falls off the stairs into the pool (the faces turned to the camera; 11.10)', b.children.list.filter((o) => o.texture && /^water:waterfall/.test(o.texture.key)).length >= 2); // (the v2 loops, roadmap 18.3; they were drawn strips before)
+  check('11.2 water falls into the pool (Classic: off the platform; Layered since 11.14: out of the tall rock facing the camera)', b.children.list.filter((o) => o.texture && /^water:waterfall/.test(o.texture.key)).length >= (process.env.FABIEN_MAP === 'classic' ? 2 : 1)); // (the v2 loops, roadmap 18.3; they were drawn strips before)
   check('11.6 his cavern painting behind', imgs.includes('terrain:caveBackdrop'));
   b.activeUnit = gaha; b.pendingTarget = null; b.approach = null;
   const put = (u, c, r) => { u.col = c; u.row = r; const p = G.tileToScreen(c, r); u.view.setPosition(p.x, p.y); };

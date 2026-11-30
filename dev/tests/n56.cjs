@@ -14,14 +14,14 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const falls = () => b.children.list.filter((o) => o.texture && /^water:waterfall/.test(o.texture.key));
   const rings = () => b.children.list.filter((o) => o.texture && o.texture.key === 'water:splash_ring');
   const old = () => b.children.list.filter((o) => o.texture && o.texture.key === 'fx-waterfall');
-  const map = require('../../src/data/maps/cavern.json');
+  const map = require('../../src/data/maps/' + (process.env.FABIEN_MAP === 'classic' ? 'cavern_classic' : 'cavern') + '.json') /* the map the test runs on (11.13) */;
   const TW = map.board.tileWidth, TH = map.board.tileHeight, LH = map.board.levelHeight;
   const want = [];
   for (const [c, r, c2, r2] of map.waterfalls) {
     const p = G.tileToScreen(c, r); const left = c2 === c && r2 === r + 1; const right = c2 === c + 1 && r2 === r;
-    if (left || right) want.push({ x: p.x + (left ? -TW / 4 : TW / 4), y: p.y + TH / 4 - 2, len: (G.getHeight(c, r) - G.getHeight(c2, r2)) * LH + 6, drop: G.getHeight(c, r) - G.getHeight(c2, r2) });
+    if (left || right) want.push({ x: p.x + (left ? -TW / 4 : TW / 4), y: p.y + TH / 4 - 2, len: (G.getHeight(c, r) - G.getHeight(c2, r2)) * LH + 6, drop: G.getHeight(c, r) - G.getHeight(c2, r2), right });
   }
-  const F = want.length; // falls that face the camera: 4 on the 9 by 9 map, 8 on the 11 by 11 one (the tower springs, roadmap 14.2)
+  const F = want.length; // falls that face the camera: 4 on the 9 by 9 map, 8 on the 11 by 11 one (the tower springs, roadmap 14.2); on Layered since 11.14 one of its two rock falls
   const near = (f) => want.find((q) => Math.abs(q.x - f.x) < 0.5 && Math.abs(q.y - f.y) < 0.5);
   // The same checks for both styles. The game shows Suleiman's (his art comes first);
   // the Blender loops are the other style (window.__waterStyle = 'blender', or ?water=blender).
@@ -32,18 +32,19 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
     const n = ringed ? F : 0;
     check(style + ': ' + F + ' falls face the camera' + (ringed ? ', each with its ring of ripples' : ', with their own splash (no ripple rings)') + ', and the old code-drawn strips are gone', falls().length === F && rings().length === n && old().length === 0, falls().length + ' falls, ' + rings().length + ' rings, ' + old().length + ' old');
     check(style + ': a two-level drop uses the tall sheet, one level the short one', falls().every((f) => f.texture.key === 'water:' + key(f)), falls().map((f) => f.texture.key).join());
-    check(style + ': half are on left faces and half on right faces (mirrored)', falls().filter((f) => f.flipX).length === F / 2, falls().map((f) => f.flipX).join());
+    check(style + ': the falls on right faces are mirrored, the left ones not', falls().filter((f) => f.flipX).length === want.filter((q) => q.right).length, falls().map((f) => f.flipX).join());
     check(style + ': each fall hangs from the middle of its ledge edge',  falls().every(near), falls().map((f) => Math.round(f.x) + ',' + Math.round(f.y)).join(' '));
     check(style + ': and is as long as the drop (the sheet\'s fall scaled to the drop, not squashed)', falls().every((f) => Math.abs(f.scaleY * sheet(f) - near(f).len) < 0.5 && f.scaleX === f.scaleY), falls().map((f) => (f.scaleY * sheet(f)).toFixed(1)).join());
     if (ringed) check(style + ': the ripples lie on the pool at the foot of each fall', rings().every((g) => falls().some((f) => Math.abs(f.x - g.x) < 0.5 && Math.abs(g.y - (f.y + near(f).len + 4)) < 1)));
     // it moves (not a whole loop later: his 6 frames come round every 720 ms)
+    // (watched for up to 1.5 s: with a single fall on the board one look can land on the same frame a loop later)
     const f0 = falls().map((f) => f.frame.name).join();
-    await sleep(400);
-    const f1 = falls().map((f) => f.frame.name).join();
+    let f1 = f0;
+    for (let t = 0; t < 30 && f1 === f0; t++) { await sleep(50); f1 = falls().map((f) => f.frame.name).join(); }
     check(style + ': the water moves: the frames change', f0 !== f1 && falls().every((f) => f.anims.isPlaying) && rings().every((f) => f.anims.isPlaying), f0 + ' then ' + f1);
     await sleep(170);
     const f2 = falls().map((f) => f.frame.name).join();
-    check(style + ': the falls do not all show the same frame (each starts on its own)', [f0, f1, f2].some((f) => new Set(f.split(',')).size > 1), f1);
+    if (F > 1) check(style + ': the falls do not all show the same frame (each starts on its own)', [f0, f1, f2].some((f) => new Set(f.split(',')).size > 1), f1);
   };
   check('the game shows Suleiman\'s waterfall unless asked otherwise', w.__art !== undefined && !w.__waterStyle);
   await look('his waterfall', ['waterfall_s_tall', 'waterfall_s'], [228, 136], false);

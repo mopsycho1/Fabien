@@ -1072,6 +1072,217 @@ def prop(kind, x, y, z, rng, flip=False):
         bevel(ob, 0.015)
 
 
+# ---------------------------------------------------------------- waterfalls (11.14)
+# Water only where it would really come from (Baiyee 30 Nov: the old falls looked pasted on): out of a
+# crevice in a cliff into the pool. The map's "waterfalls" are [col, row] of the cliff, [col, row] of the
+# pool tile below. Each fall is a curved sheet of water with streaks flowing down it, a ring of ripples
+# and foam where it lands, and mist over the landing, all lit by the board's own lights.
+# FALLS=1 renders them as animated loops (FALL_FRAMES frames that join up) with everything else a holdout,
+# so the board hides a fall exactly where the board stands in front of it; each loop is cropped to its fall:
+#   fall_r<rot>_<i>_<frame>.png  and in meta.json "falls": {rot: [{tile, pool, px: [x, y, w, h]}]}
+# dev/tools/make_falls3d.py turns them into the game's strips.
+FALL_FRAMES = 12
+FALL_PARTS = []   # (object, phase nodes) of the falls built for this camera turn
+
+
+def fall_materials():
+    """The sheet, the ripple ring and the mist. Each returns (material, [nodes whose phase loops])."""
+    # the sheet: vertical streaks (stretched noise, still) times ripples running down it (wave bands whose
+    # phase goes round once per loop), see-through at its sides, its top in the rock and its foot in the pool
+    m = bpy.data.materials.new('fall_sheet')
+    m.use_nodes = True
+    t = NT(m)
+    b = principled(m)
+    tc = t.node('ShaderNodeTexCoord')
+    uv = tc.outputs['UV']
+    sep = t.node('ShaderNodeSeparateXYZ')
+    t.link(uv, sep.inputs[0])
+    u, v = sep.outputs['X'], sep.outputs['Y']
+    st = t.node('ShaderNodeMapping', Scale=(14.0, 0.45, 1.0))
+    t.link(uv, st.inputs['Vector'])
+    streak = t.node('ShaderNodeTexNoise', Scale=3.0, Detail=6.0, Roughness=0.6)
+    t.link(st.outputs['Vector'], streak.inputs['Vector'])
+    wm = t.node('ShaderNodeMapping', Scale=(1.0, 2.0, 1.0))
+    t.link(uv, wm.inputs['Vector'])
+    wave = t.node('ShaderNodeTexWave', Scale=2.0, Distortion=12.0, Detail=6.0, **{'Detail Scale': 3.0})
+    wave.wave_type = 'BANDS'
+    wave.bands_direction = 'Y'
+    t.link(wm.outputs['Vector'], wave.inputs['Vector'])
+    body = t.math('MULTIPLY', t.ramp(streak.outputs['Fac'], 0.3, 0.68, 0.15, 1.0), t.ramp(wave.outputs['Fac'], 0.1, 0.9, 0.72, 1.0))   # long streaks; the flow only a soft pulse
+    edge = t.math('MULTIPLY', t.ramp(u, 0.0, 0.25), t.ramp(u, 1.0, 0.75))
+    ends = t.math('MULTIPLY', t.ramp(v, 0.0, 0.08), t.ramp(v, 1.0, 0.93, 0.35, 1.0))
+    alpha = t.math('MULTIPLY', t.math('MULTIPLY', body, edge), ends, clamp=True)
+    col = t.mix(t.ramp(wave.outputs['Fac'], 0.3, 0.9), lin((0.55, 0.7, 0.82)), lin((0.9, 0.96, 1.0)))
+    t.link(col, b.inputs['Base Color'])
+    t.link(alpha, b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = 0.12
+    t.link(col, b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value = 0.18      # a little light of its own, so it reads in the dark between fires
+    sheet = (m, [wave])
+
+    # the ripple ring: rings spreading out from where it lands, foam near the middle
+    m2 = bpy.data.materials.new('fall_ring')
+    m2.use_nodes = True
+    t = NT(m2)
+    b = principled(m2)
+    tc = t.node('ShaderNodeTexCoord')
+    rings = t.node('ShaderNodeTexWave', Scale=5.0, Distortion=1.5, Detail=2.0)
+    rings.wave_type = 'RINGS'
+    rings.rings_direction = 'SPHERICAL'
+    t.link(tc.outputs['Object'], rings.inputs['Vector'])
+    ln = t.node('ShaderNodeVectorMath')
+    ln.operation = 'LENGTH'
+    t.link(tc.outputs['Object'], ln.inputs[0])
+    r = ln.outputs['Value']
+    fade = t.ramp(r, 0.36, 0.12)                         # gone at the ring's rim
+    foam = t.ramp(r, 0.14, 0.04)                          # white foam where the water hits
+    fz = t.node('ShaderNodeTexNoise', Scale=14.0, Detail=4.0)
+    t.link(tc.outputs['Object'], fz.inputs['Vector'])
+    foam = t.math('MULTIPLY', foam, t.ramp(fz.outputs['Fac'], 0.35, 0.6, 0.4, 1.0))
+    alpha = t.math('MAXIMUM', t.math('MULTIPLY', t.ramp(rings.outputs['Fac'], 0.55, 0.95), t.math('MULTIPLY', fade, 0.75)), foam)
+    t.link(alpha, b.inputs['Alpha'])
+    b.inputs['Base Color'].default_value = (*lin((0.86, 0.93, 1.0)), 1)
+    b.inputs['Emission Color'].default_value = (*lin((0.7, 0.82, 0.95)), 1)
+    b.inputs['Emission Strength'].default_value = 0.15
+    b.inputs['Roughness'].default_value = 0.2
+    ring = (m2, [rings])
+
+    # the mist over the landing: patchy, its noise drifting round a small circle once per loop
+    m3 = volume_mat('fall_mist', (0.82, 0.9, 1.0), 6.0)
+    t = NT(m3)
+    v = next(n for n in m3.node_tree.nodes if n.type == 'PRINCIPLED_VOLUME')
+    tc = t.node('ShaderNodeTexCoord')
+    mp = t.node('ShaderNodeMapping')
+    t.link(tc.outputs['Object'], mp.inputs['Vector'])
+    nz = t.node('ShaderNodeTexNoise', Scale=3.5, Detail=3.0)
+    t.link(mp.outputs['Vector'], nz.inputs['Vector'])
+    ln = t.node('ShaderNodeVectorMath')
+    ln.operation = 'LENGTH'
+    t.link(tc.outputs['Object'], ln.inputs[0])
+    d = t.math('MULTIPLY', t.ramp(nz.outputs['Fac'], 0.4, 0.7), t.ramp(ln.outputs['Value'], 1.0, 0.3))
+    t.set(v.inputs['Density'], t.math('MULTIPLY', d, 6.0))
+    mist = (m3, [mp])
+    return sheet, ring, mist
+
+
+def build_falls(rot, mats):
+    """The map's falls for this camera turn. Returns [(fall entry, [objects], game px box)]."""
+    sheet, ring, mist = mats
+    out = []
+    for i, (c, r, c2, r2) in enumerate(MAP.get('waterfalls', [])):
+        vc, vr = to_view(c, r, rot)
+        wc, wr = to_view(c2, r2, rot)
+        cliff = Vector((vc, -vr, 0))
+        d = Vector((wc - vc, -(wr - vr), 0)).normalized()      # out of the cliff, toward the pool
+        side = Vector((-d.y, d.x, 0))
+        top = HEIGHTS[r][c] * LU
+        z0 = top * (0.72 if HEIGHTS[r][c] >= 4 else 0.92)     # a crevice high on the face
+        lip = cliff + d * (0.34 if HEIGHTS[r][c] >= 4 else 0.5)
+        lip.z = z0
+        # the sheet: rows down the fall, columns across it; it leaves the crevice and drops almost straight
+        bm = bmesh.new()
+        uvl = bm.loops.layers.uv.new()
+        rows, cols = 18, 7
+        grid = []
+        for a in range(rows + 1):
+            s_ = a / rows
+            z = z0 + (WATER_Z - 0.02 - z0) * s_
+            out_d = 0.05 + 0.2 * math.sqrt(s_)                # the arc out from the cliff
+            w = 0.07 + 0.13 * s_                               # it spreads as it falls
+            row_ = []
+            for k in range(cols + 1):
+                q = k / cols
+                p = lip + d * (out_d + 0.05 * math.sin(math.pi * q)) + side * (q - 0.5) * w * 2
+                p.z = z
+                row_.append(bm.verts.new(p))
+            grid.append(row_)
+        for a in range(rows):
+            for k in range(cols):
+                f = bm.faces.new((grid[a][k], grid[a][k + 1], grid[a + 1][k + 1], grid[a + 1][k]))
+                for lp, (aa, kk) in zip(f.loops, ((a, k), (a, k + 1), (a + 1, k + 1), (a + 1, k))):
+                    lp[uvl].uv = (kk / cols, aa / rows)
+        so = new_obj('fall_%d' % i, bm, [sheet[0]])
+        foot = lip + d * 0.25
+        # the ripple ring on the pool
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=True, radius=0.36, segments=32)
+        ro = new_obj('fall_ring_%d' % i, bm, [ring[0]])
+        ro.location = (foot.x, foot.y, WATER_Z + 0.008)
+        # the mist: a soft ball, squashed, over the landing
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        mo = new_obj('fall_mist_%d' % i, bm, [mist[0]])
+        mo.location = (foot.x, foot.y, WATER_Z + 0.12)
+        mo.scale = (0.45, 0.45, 0.34)
+        objs = [so, ro, mo]
+        for ob in objs:
+            OBJS[:] = [(o, t_) for o, t_ in OBJS if o is not ob]   # (not a tile)
+        # its box in game pixels: the sheet, the ring and the mist, with a margin
+        pts = [lip + side * 0.2, lip - side * 0.2]
+        for k in range(16):                                   # all round the ring and the mist
+            a = 2 * math.pi * k / 16
+            pts.append(Vector((foot.x + 0.5 * math.cos(a), foot.y + 0.5 * math.sin(a), WATER_Z)))   # (on the water, not at the crevice)
+        for p in list(pts):
+            pts.append(Vector((p.x, p.y, WATER_Z + 0.45)))
+        gp = [game_px(p.x, p.y, p.z) for p in pts]
+        box = [min(x for x, _ in gp) - 10, min(y for _, y in gp) - 10, max(x for x, _ in gp) + 10, max(y for _, y in gp) + 10]
+        out.append(({'tile': [c, r], 'pool': [c2, r2]}, objs, box))
+    return out
+
+
+def render_falls(scene, rot, meta):
+    """FALLS=1: each fall's loop, with the board as a holdout (it hides the fall but is not drawn)."""
+    mats = fall_materials()
+    falls = build_falls(rot, mats)
+    ours = {ob.name for _, objs, _ in falls for ob in objs}
+    for ob in bpy.data.objects:
+        if ob.type != 'MESH' or ob.name in ours: continue
+        if ob.name.startswith(('mist', 'beam')): ob.hide_render = True      # volumes: not drawn, not a holdout
+        else: ob.is_holdout = True
+    try:
+        scene.render.engine = 'CYCLES'
+    except TypeError as e:
+        print(e)
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        prefs.compute_device_type = 'METAL'
+        prefs.get_devices()
+        for dv in prefs.devices: dv.use = True
+        scene.cycles.device = 'GPU'
+    except Exception as e:
+        print('GPU not available, using the CPU:', e)
+    scene.cycles.samples = int(os.environ.get('FALL_SAMPLES', '48'))
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 4
+    scene.cycles.transparent_max_bounces = 16
+    scene.cycles.volume_bounces = 0
+    scene.render.use_persistent_data = True
+    rx, ry = scene.render.resolution_x, scene.render.resolution_y
+    entries = []
+    for i, (entry, objs, box) in enumerate(falls):
+        # the crop, on whole render pixels
+        px0 = max(0, int(math.floor((box[0] - X0) * K))); px1 = min(rx, int(math.ceil((box[2] - X0) * K)))
+        py0 = max(0, int(math.floor((box[1] - Y0) * K))); py1 = min(ry, int(math.ceil((box[3] - Y0) * K)))
+        scene.render.use_border = True
+        scene.render.use_crop_to_border = True
+        scene.render.border_min_x, scene.render.border_max_x = px0 / rx, px1 / rx
+        scene.render.border_min_y, scene.render.border_max_y = 1 - py1 / ry, 1 - py0 / ry
+        for ob in objs: ob.hide_render = False
+        for o2 in [o for _, oo, _ in falls for o in oo if o not in objs]: o2.hide_render = True
+        for f in range(FALL_FRAMES):
+            a = 2 * math.pi * f / FALL_FRAMES
+            mats[0][1][0].inputs['Phase Offset'].default_value = -a           # ripples run down the sheet
+            mats[1][1][0].inputs['Phase Offset'].default_value = -a           # rings spread outward
+            mats[2][1][0].inputs['Location'].default_value = (0.35 * math.cos(a), 0.35 * math.sin(a), 0.0)
+            scene.render.filepath = os.path.join(OUT, 'fall_r%d_%d_%02d.png' % (rot, i, f))
+            bpy.ops.render.render(write_still=True)
+        entry['px'] = [px0, py0, px1 - px0, py1 - py0]
+        entries.append(entry)
+        print('FALL %d of turn %d: %d by %d render pixels' % (i, rot, px1 - px0, py1 - py0))
+    scene.render.use_border = False
+    meta.setdefault('falls', {})[str(rot)] = entries
+
+
 # ---------------------------------------------------------------- lights, camera
 FLAMES = []
 
@@ -1226,6 +1437,7 @@ def clear():
     FX.clear()
     CRYSTALS.clear()
     SHAFTS.clear()
+    for m in [m for m in bpy.data.materials if m.name.startswith('fall_')]: bpy.data.materials.remove(m)
 
 
 def main():
@@ -1258,6 +1470,11 @@ def main():
                 e['depth'] = round((f['X'] - f['Y']) * 2 - 0.2, 2)
             flames.append(e)
         meta['flames'][str(rot)] = flames
+        if os.environ.get('FALLS'):
+            render_falls(scene, rot, meta)            # the waterfall loops only (11.14)
+            json.dump(meta, open(meta_path, 'w'), indent=1)
+            print('ROTATION %d DONE' % rot)
+            continue
         if not os.environ.get('NO_BEAUTY'):
             render_beauty(scene, os.path.join(OUT, 'beauty_r%d.png' % rot))
         if not os.environ.get('NO_IDS'):
