@@ -1152,23 +1152,6 @@
     "auraPainted": [
       "fury"
     ],
-    "walk": {
-      "frameMs": 75,
-      "upLeft": [
-        {
-          "file": "gaha_iso_walk0_upLeft.png",
-          "originX": 0.245
-        },
-        {
-          "file": "gaha_iso_walk1_upLeft.png",
-          "originX": 0.535
-        },
-        {
-          "file": "gaha_iso_walk2_upLeft.png",
-          "originX": 0.307
-        }
-      ]
-    },
     "note_iso": "From Suleiman's isometric re-render (31 Oct, roadmap Phase 9): one picture facing up and one facing down per pose, the other two facings mirrored. Walk: his 3 frames walking away to the upper left (19:33), played 1, 2, 3, 2; mirrored for the upper right. Spear Throw: his wind-up and release (21:47).",
     "clash": {
       "file": "clash/gaha_clash.webp",
@@ -1674,7 +1657,8 @@
         "footX": 0.527
       }
     },
-    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here."
+    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
+    "note_walk": "1.132 (30 Nov, Baiyee: his walk looked like his body turning on the spot): his three old walk frames (gaha_iso_walk0 to 2, from his first look, up-left only) are no longer wired; he walks in code like every other fighter (src/codeWalk.js). The files stay in public/art."
   },
   "h3": {
     "walkStyle": "sand",

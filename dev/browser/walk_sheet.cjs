@@ -15,7 +15,7 @@ const { openBattle } = require('./lib/play.cjs');
       const game = window.__game; const b = game.scene.getScene('BattleScene'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       b.endTurn = () => {}; b.runEnemyTurn = () => {};
       const who = b.units.find((u) => u.id === id);
-      const spots = [[0, 0], [8, 0], [0, 8], [8, 8], [0, 2], [8, 2], [1, 1], [7, 1]]; let k = 0;
+      const spots = [[0, 0], [8, 0], [0, 8], [8, 8], [0, 2], [8, 2], [1, 1], [7, 1], [10, 0], [0, 10], [10, 10], [2, 0], [10, 2], [0, 4]]; let k = 0; /* room for 13 fighters and more (30 Nov) */
       for (const u of b.units) if (u !== who) b.placeUnit(u, spots[k][0], spots[k++][1]);
       const cam = b.cameras.main; const canvas = game.canvas; const k2 = canvas.width / game.scale.width;
       const OUT = 150; const shot = document.createElement('canvas'); shot.width = OUT; shot.height = OUT; const g = shot.getContext('2d');

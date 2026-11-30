@@ -1,7 +1,7 @@
 // M13 (roadmap 18.13): movement life in code.
 //  - a fighter without walk pictures walks in code: two footfalls a tile, a lean, a squash, foot dust, a settle
 //  - Layra is carried by sand (13.41): no footfalls, sand round her legs, gone when she stops
-//  - Gaha keeps his own walk frames where he has them, and walks in code toward the camera
+//  - Gaha walks in code both ways, like everyone (1.132, 30 Nov: his old walk frames are no longer wired)
 //  - channel, then cast (13.10): Layra gathers her Lightning before it flies
 const { start, battle } = require('./boot.cjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,7 +39,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
 
   // ---------- who walks how ----------
   check('Layra is marked as carried by sand; the others walk in code', A.walkStyle('h3') === 'sand' && ['h1', 'h2', 'e1', 'e2', 'e3', 'e4'].every((id) => A.walkStyle(id) === 'code'));
-  check('only Gaha has walk pictures, and only away from the camera', !!A.walkFrames('h2', 'upLeft') && !!A.walkFrames('h2', 'upRight') && !A.walkFrames('h2', 'downLeft') && ['h1', 'h3', 'e1', 'e2', 'e3', 'e4'].every((id) => !A.walkFrames(id, 'upLeft') && !A.walkFrames(id, 'downRight')));
+  check('1.132 nobody has walk pictures now (Gaha too): everyone walks in code', ['h1', 'h2', 'h3', 'e1', 'e2', 'e3', 'e4'].every((id) => !A.walkFrames(id, 'upLeft') && !A.walkFrames(id, 'upRight') && !A.walkFrames(id, 'downRight')));
 
   // ---------- the code walk: every fighter without pictures, all four ways ----------
   const ways = { 'down-right': [2, 0], 'up-left': [-2, 0], 'down-left': [0, 2], 'up-right': [0, -2] };
@@ -64,11 +64,11 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const timed = await walk(sudeen, 3, 6);
   check('the code walk takes no longer than the slide did (3 tiles in about 570 ms)', timed.ms > 480 && timed.ms < 900, timed.ms);
 
-  // ---------- Gaha: his own frames going away, the code walk coming toward us ----------
+  // ---------- Gaha (1.132): the code walk going away from us and coming toward us ----------
   park(); put(gaha, 3, 5);
   let c0 = { ...W.walkCount };
-  let s = await walk(gaha, 3, 3); // up-right: he has frames (mirrored)
-  check('Gaha walking away from us plays his walk pictures, not the code walk', [...s.keys].some((k) => /walk/.test(k)) && W.walkCount.steps === c0.steps && Math.abs(s.maxLean) < 0.01 && Math.abs(s.minLean) < 0.01, [...s.keys].join(' ').slice(0, 120));
+  let s = await walk(gaha, 3, 3); // up-right
+  check('1.132 Gaha walking away from us walks in code (two footfalls a tile, a lean), no old walk frames', W.walkCount.steps - c0.steps === 2 && Math.max(Math.abs(s.maxLean), Math.abs(s.minLean)) > 3.5 && ![...s.keys].some((k) => /walk/.test(k)), [...s.keys].join(' ').slice(0, 120));
   await rest(gaha); park(); put(gaha, 3, 3); c0 = { ...W.walkCount };
   s = await walk(gaha, 3, 5); // down-left: no frames
   check('Gaha walking toward us has no pictures for it, so he walks in code', W.walkCount.steps - c0.steps === 2 && -s.minLean > 3.5 && ![...s.keys].some((k) => /walk/.test(k)), 'lean ' + s.minLean.toFixed(1));
