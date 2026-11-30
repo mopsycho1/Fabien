@@ -67,16 +67,23 @@ def inside(px, py, pts):
     return ins
 
 
+ROCK_LEVEL = 4   # grid.js ROCK_LEVEL: a tile too tall to stand on is picked only where no other tile is
+
+
 def screen_to_tile(x, y, rot):
     """grid.js screenToTile, line for line: nearest tiles first."""
+    rock = None
     for s in range((N - 1) * 2, -1, -1):
         for vc in range(N):
             vr = s - vc
             if vr < 0 or vr >= N: continue
             c, r = from_view(vc, vr, rot)
             if inside(x, y, outline(c, r, rot)):
+                if H[r][c] >= ROCK_LEVEL:
+                    rock = rock or (c, r)
+                    continue
                 return c, r
-    return None
+    return rock
 
 
 def decode_ids(ids):
@@ -133,6 +140,8 @@ for rot in ROTS:
             t = screen_to_tile(x, y, rot)
             near = {tid[iy + dy, ix + dx] for dx in (-3, 0, 3) for dy in (-3, 0, 3)}
             if len(near) > 1: continue   # exactly on the line between two tiles
+            # the tall rocks (11.10): nobody stands on them, and a tile behind one is hidden by it
+            if H[r][c] >= ROCK_LEVEL or H[(tid[iy, ix] - 1) // N][(tid[iy, ix] - 1) % N] >= ROCK_LEVEL: continue
             if tid[iy, ix] != t[1] * N + t[0] + 1:
                 miss.append((c, r, int(tid[iy, ix])))
     # --- check 2: taps over the whole board land on the tile the picture shows there
@@ -143,6 +152,7 @@ for rot in ROTS:
             ix, iy = int((gx - X0) * K), int((gy - Y0) * K)
             shown = tid[iy, ix]
             if shown == 0: continue
+            if H[(shown - 1) // N][(shown - 1) % N] >= ROCK_LEVEL: continue   # the rocks: nobody stands there
             # leave out a 2 pixel band at the edges of tiles (bevels and the anti-aliased line)
             ok_near = {tid[min(max(iy + dy, 0), tid.shape[0] - 1), min(max(ix + dx, 0), tid.shape[1] - 1)] for dx in (-3, 0, 3) for dy in (-3, 0, 3)}
             if len(ok_near) > 1: continue

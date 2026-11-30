@@ -56,6 +56,7 @@ import clashData from '../data/clashBanner.json';
 import { play, startBattleMusic, stopMusic, isMuted, setMuted, heartbeat } from '../audio.js';
 import { installLighting } from '../lighting.js';
 import { installFighterLight } from '../fighterLight.js';
+import { installWorldLight, softShadows } from '../worldLight.js';
 import { installMood } from '../mood.js';
 import { board3dReady, drawBoard3d, withBoard3d } from '../board3d.js';
 import { createBoardTextures, drawTileBlock, drawUnderside, drawBackdrop, drawScenery, drawCavern, drawSite, prepareLights, setBoardSetting, terrainAt, groundName, groundColors } from '../boardArt.js';
@@ -376,6 +377,7 @@ export default class BattleScene extends Phaser.Scene {
 
     installLighting(this); // only with ?light in the address (roadmap 1.38)
     installFighterLight(this); // the torches and effects light the fighters (18.58, Settings: Fighter lighting)
+    installWorldLight(this); // on the Blender board: soft contact shadows and a rim of firelight (11.10)
     installMood(this); // colour grade, bloom on glows, dust, edge blur (18.59, Settings: Mood)
     createHudTextures(this);
     this.buildHud();
@@ -1970,7 +1972,7 @@ export default class BattleScene extends Phaser.Scene {
 
     // A soft shadow on the tile, so the unit looks like it is standing on it
     // (M10, 17.6: a small dark patch where the feet touch, and a wider soft one that darkens the floor a little)
-    const [floorShade, shadow] = figureShadows(this);
+    const [floorShade, shadow] = softShadows(this) || figureShadows(this); // (the Blender board: soft ones, worldLight.js)
 
     // If this unit has pictures (see src/art.js) and they loaded, it is drawn
     // as a picture. Otherwise it is a colored circle.

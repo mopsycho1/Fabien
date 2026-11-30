@@ -44,7 +44,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const icons = gaha.tagRow.list.filter((o) => o.type === 'Image').length;
   check('five statuses on Gaha: two icons and "+3"', icons === 2 && rowTexts.includes('+3'), icons + ' ' + rowTexts.join());
   // everyone packed together, everyone with statuses
-  const spots = [[4, 4], [5, 4], [6, 4], [4, 5], [5, 5], [6, 5], [4, 6], [5, 6]]; // the platform (one tile further in on the 11 by 11 cavern, roadmap 14.2)
+  const spots = [[4, 8], [5, 8], [6, 8], [4, 9], [5, 9], [6, 9], [3, 8], [3, 9]]; // a flat block of the heroes' start terrace (level 2; the layered cavern, 11.10)
   b.units.forEach((u, i) => { put(u, spots[i][0], spots[i][1]); St.applyPoison(u, 'poisonArrow'); St.applyBurn(u, 'wildfire'); St.applyOffBalance(u); });
   b.refreshStatusTags();
   const N = w.Phaser ? null : null;

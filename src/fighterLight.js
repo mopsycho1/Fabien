@@ -15,8 +15,10 @@ import { lightingOn as oldTestOn } from './lighting.js';
 import art from './data/art.json';
 
 const SKIP = new Set(['props', 'name', 'portrait', 'portraitHurt', 'shout', 'hurtFaces', 'clash', 'height', 'auraPainted', 'ruler', 'headTurn', 'walkStyle', 'unwired', 'summonOf', 'weapon', 'swingFx', 'channelFx']);
-const AMBIENT = 0xd6cdc4;   // a little under full, a touch warm: a fighter away from any fire is slightly dimmer
-const TORCH = { color: 0xffc28a, intensity: 0.75, radius: 280 };
+// 30 Nov (11.10, Baiyee: "too orange"): a clearer, near-neutral light. The fires give a warm WHITE, so skin
+// tones and blues stay true; colour on a fighter comes from the spells (fxlight), not the torches.
+const AMBIENT = 0xd9d7d3;   // a little under full and almost neutral: a fighter away from any fire is slightly dimmer
+const TORCH = { color: 0xffe8d2, intensity: 0.7, radius: 280 };
 
 // Is the look on now? (switch on, Effects Full, WebGL)
 export function fighterLightOn(scene) {

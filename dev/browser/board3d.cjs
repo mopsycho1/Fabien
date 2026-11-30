@@ -2,7 +2,7 @@
 //   node dev/browser/board3d.cjs <out dir> [phone|desktop|both]      (with the preview running)
 // For each screen and each look (drawn = today's, blender = the render) it:
 //   1. photographs the turn view and the whole board (and, for the render, the other 3 camera turns)
-//   2. clicks (desktop: real mouse moves over the whole board) and checks each lands on the tile
+//   2. moves the pointer over the whole board on every camera turn (phone and desktop) and checks it picks the tile
 //      whose picture is on top under the pointer (read from the drawn top-layer pieces)
 //   3. taps a blue move tile (phone: a real touch; desktop: a real click) and checks the fighter walks there
 //   4. reads the frame rate for 5 seconds in the turn view and the whole board view
@@ -101,10 +101,10 @@ async function pagePoint(page, wx, wy) {
       await page.screenshot({ path: `${out}/${tag}_whole.png` });
       const fpsWhole = await fps(page);
 
-      // 2. clicks over the whole board (desktop: the mouse; the render only): the tile picked must be
-      // the tile whose picture is on top under the pointer
-      if (view === 'desktop' && style === 'blender') {
-        const pts = await page.evaluate(() => {
+      // 2. the pointer over the whole board (the render only; phone and desktop, every camera turn,
+      // 11.10): the tile picked must be the tile whose picture is on top under the pointer
+      const pointerCheck = async (turn, step) => {
+        const pts = await page.evaluate((step) => {
           const b = window.__game.scene.getScene('BattleScene');
           const pieces = b.boardObjects.filter((o) => o.texture && /^board3d:top/.test(o.texture.key));
           const shown = (x, y) => {
@@ -118,7 +118,7 @@ async function pagePoint(page, wx, wy) {
             return top ? top.frame.name : null;
           };
           const list = [];
-          for (let y = 300; y < 1200; y += 14) for (let x = -300; x < 1020; x += 14) {
+          for (let y = 300; y < 1200; y += step) for (let x = -300; x < 1020; x += step) {
             const s = shown(x, y);
             if (!s) continue;
             // leave out points within 3 pixels of another tile's picture (edges) or on a fighter
@@ -128,23 +128,33 @@ async function pagePoint(page, wx, wy) {
             list.push({ x, y, s });
           }
           return list;
-        });
+        }, step);
         let tested = 0, wrong = 0;
         const wrongs = [];
         for (const q of pts) {
+          // the tall rocks (11.10): nobody stands on them, and a tap on one goes to the ground round it
+          const [sc, sr] = q.s.split(':').map(Number);
+          if (cavern.heights[sr][sc] >= 4) continue;
           const p = await pagePoint(page, q.x, q.y);
           const onCanvas = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && e.tagName === 'CANVAS'; }, [p.x, p.y]);
           if (!onCanvas) continue;
-          await page.mouse.move(p.x, p.y);
-          const t = await page.evaluate(() => { const b = window.__game.scene.getScene('BattleScene'); b.hoverBoard(); return b.hoverTile ? b.hoverTile.col + ':' + b.hoverTile.row : null; });
+          let t;
+          if (view === 'phone') {
+            // a phone has no hover: ask the tile pick a tap uses (tileAtPoint) at that world point
+            t = await page.evaluate(([x, y]) => { const b = window.__game.scene.getScene('BattleScene'); const k = b.tileAtPoint(x, y); return k && k.col >= 0 ? k.col + ':' + k.row : null; }, [q.x, q.y]);
+          } else {
+            await page.mouse.move(p.x, p.y);
+            t = await page.evaluate(() => { const b = window.__game.scene.getScene('BattleScene'); b.hoverBoard(); return b.hoverTile ? b.hoverTile.col + ':' + b.hoverTile.row : null; });
+          }
           tested++;
           if (t !== q.s) { wrong++; if (wrongs.length < 8) wrongs.push({ at: [q.x, q.y], shown: q.s, picked: t }); }
         }
-        const ok = tested > 500 && wrong <= tested * 0.005;
+        const ok = tested > (view === 'phone' ? 120 : 400) && wrong <= tested * 0.005;
         if (!ok) bad++;
-        console.log((ok ? 'PASS ' : 'FAIL ') + `${tag} mouse over the board: ${tested - wrong} of ${tested} points picked the tile shown` + (wrongs.length ? ' ' + JSON.stringify(wrongs) : ''));
-        report.push({ tag, clicks: [tested - wrong, tested] });
-      }
+        console.log((ok ? 'PASS ' : 'FAIL ') + `${tag} turn ${turn} pointer over the board: ${tested - wrong} of ${tested} points picked the tile shown` + (wrongs.length ? ' ' + JSON.stringify(wrongs) : ''));
+        report.push({ tag, turn, clicks: [tested - wrong, tested] });
+      };
+      if (style === 'blender') await pointerCheck(0, 14);
 
       // the render's other three camera turns
       if (style === 'blender') {
@@ -155,6 +165,7 @@ async function pagePoint(page, wx, wy) {
           await page.screenshot({ path: `${out}/${tag}_whole_turn${k}.png` });
           const n = await page.evaluate(() => window.__game.scene.getScene('BattleScene').boardObjects.filter((o) => o.texture && /^board3d:/.test(o.texture.key)).length);
           if (n < 100) { bad++; console.log('FAIL ' + tag + ' turn ' + k + ': the render is not on the board'); }
+          await pointerCheck(k, 20);
         }
       }
       console.log(`${tag} fps turn view ${fpsPlay}, whole board ${fpsWhole}` + (errors.length ? ' ERRORS ' + errors.slice(0, 2).join(' || ') : ''));

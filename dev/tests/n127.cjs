@@ -21,12 +21,12 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('the spirits\' colours: Ember orange, Tide blue, Stone gold-brown, Gale pale green', S.ember.color === '#ff8a3c' && S.tide.color === '#6ab8ff' && S.stone.color === '#c9a060' && S.gale.color === '#b4f0b4', [S.ember.color, S.tide.color, S.stone.color, S.gale.color].join(' '));
 
   // ---------- the first summon of the battle ----------
-  park(); b.placeUnit(kofi, 2, 7); b.placeUnit(bull, 3, 5); b.activeUnit = kofi; kofi.mp = 9;
+  park(); b.placeUnit(kofi, 3, 2); b.placeUnit(bull, 4, 1); /* 11.10: by the back shrine fire */ b.activeUnit = kofi; kofi.mp = 9;
   const said = []; const ft = b.floatText.bind(b); b.floatText = (u, t, ...r) => { said.push(t); return ft(u, t, ...r); };
   const homeZoom = b.cameras.main.zoom;
   const poses = []; const spz = b.showPose.bind(b); b.showPose = (u, pose, ...r) => { if (u === kofi) poses.push(pose); return spz(u, pose, ...r); };
   let done = false; const t0 = Date.now();
-  b.castSpell(kofi, { col: 3, row: 6 }, 'callSpirit', () => { done = Date.now() - t0; });
+  b.castSpell(kofi, { col: 4, row: 0 }, 'callSpirit', () => { done = Date.now() - t0; });
   await sleep(150);
   check('it is a cut-in: the battle waits, a tap would speed it up', b.inCinematic === true && !!b.summoning && b.summoning.first === true);
   check('Kofi raises his lantern (his chant pose)', poses[0] === 'chant', poses.join(','));
@@ -52,7 +52,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   // ---------- later summons: about half ----------
   park(); b.placeUnit(kofi, 2, 7); b.placeUnit(bull, 7, 7); kofi.mp = 9; b.activeUnit = kofi;
   done = false; const t1 = Date.now();
-  b.castSpell(kofi, { col: 2, row: 5 }, 'callSpirit', () => { done = Date.now() - t1; });
+  b.castSpell(kofi, { col: 2, row: 6 }, 'callSpirit', () => { done = Date.now() - t1; });
   await sleep(100);
   check('a later summon is the short one', b.summoning && b.summoning.first === false);
   let tt = Date.now(); while (!done && Date.now() - tt < 8000) await sleep(30);

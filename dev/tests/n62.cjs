@@ -36,13 +36,14 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   };
 
   // ---------- the Reading ----------
-  park(); put(kofi, 2, 3); // water at (2,2),(3,2),(2,3),(2,5)...
+  // 11.10 (30 Nov, the layered cavern): the water spot is (4,4) in the sunken pool, the fire spot (5,1) by the back shrine's fire
+  park(); put(kofi, 4, 4); // in the sunken pool (11.10): water at (3,4),(4,4),(3,5),(4,6),(6,4)
   let r = b.reading(kofi);
   check('standing in the pool he reads Water', r.element === 'water' && r.points >= 2, JSON.stringify(r.all));
   check('and his Spirit Bolt is the Tide Bolt', b.readingMove(kofi) === 'spiritBoltWater');
-  park(); put(kofi, 4, 4); // the platform: four lamps on its corners within 2 tiles, and it is high ground
+  park(); put(kofi, 5, 1); // the back shrine (11.10): its fire next to him (2) beats the high ground (2) in the order
   r = b.reading(kofi);
-  check('on the platform, among the ritual lamps, he reads Fire', r.element === 'fire' && r.all.fire >= 4, JSON.stringify(r.all));
+  check('by the shrine fire he reads Fire', r.element === 'fire' && r.all.fire >= 2, JSON.stringify(r.all));
   park(); put(kofi, 1, 8); // rubble at (0,8),(1,8), sand at (1,7)
   r = b.reading(kofi);
   check('on rubble and sand he reads Earth', r.element === 'earth', JSON.stringify(r.all));
@@ -54,11 +55,11 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   for (let c = 0; c < 9 && !bare; c++) for (let rr = 0; rr < 9 && !bare; rr++) { if (b.getUnitAt(c, rr)) continue; put(kofi, c, rr); kofi.lastRead = null; if (b.reading(kofi).points === 0) bare = [c, rr]; }
   if (bare) { r = b.reading(kofi); check('with nothing to read (tile ' + bare + ') he falls back to Water at strength 0', r.element === 'water' && r.points === 0, JSON.stringify(r.all)); }
   else console.log('PASS (the cavern has no bare tile: every spot reads something)');
-  park(); put(kofi, 2, 3); b.activeUnit = kofi; b.refreshStatus();
+  park(); put(kofi, 4, 4); b.activeUnit = kofi; b.refreshStatus();
   check('his turn line says what he reads and what his bolt will be', /Reads Water \d+: Tide Bolt/.test(b.statusText.text), b.statusText.text.replace(/\n/g, ' | '));
   // his casting picture follows the reading
-  park(); put(kofi, 4, 4); kofi.facing = 'downRight'; b.showPose(kofi, 'chant', 10);
-  const kFire = kofi.sprite.texture.key; put(kofi, 2, 3); kofi.lastRead = null; b.showPose(kofi, 'chant', 10);
+  park(); put(kofi, 5, 1); kofi.facing = 'downRight'; b.showPose(kofi, 'chant', 10);
+  const kFire = kofi.sprite.texture.key; put(kofi, 4, 4); kofi.lastRead = null; b.showPose(kofi, 'chant', 10);
   check('his channel picture is the fire one among the lamps and the green one in the pool', /kofi_fire_chant_f1/.test(kFire) && /kofi_water_chant_f1/.test(kofi.sprite.texture.key), kFire + ' / ' + kofi.sprite.texture.key);
   kofi.facing = 'downLeft'; b.showPose(kofi, 'cast', -10);
   check('casting down-left shows figure 3 mirrored (no down-left view was drawn)', /kofi_water_cast_f3/.test(kofi.sprite.texture.key) && kofi.sprite.flipX === true, kofi.sprite.texture.key + ' ' + kofi.sprite.flipX);
@@ -73,9 +74,9 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
     w.Math.random = real; await sleep(700);
     return { hurt: foe.hp < hp, moved: foe.col !== from.col || foe.row !== from.row, othersHurt: b.units.filter((u) => u.side === 'enemy' && u !== foe).map((u) => u.hp).join() !== other };
   };
-  let out = await bolt(() => { put(kofi, 4, 4); put(tayo, 4, 7); }, tayo);
+  let out = await bolt(() => { put(kofi, 5, 1); put(tayo, 5, 4); }, tayo);
   check('Ember Bolt (Fire): it hurts and sets the target alight; it does not jump', out.hurt && St.isBurning(tayo) && !out.moved, JSON.stringify(out));
-  out = await bolt(() => { put(kofi, 2, 3); put(tayo, 2, 6); put(bull, 2, 7); }, tayo);
+  out = await bolt(() => { put(kofi, 4, 4); put(tayo, 4, 7); put(bull, 4, 8); }, tayo);
   check('Tide Bolt (Water): it hurts and leaves the target Drenched; the foe next to it is not struck', out.hurt && St.isDrenched(tayo) && !out.othersHurt, JSON.stringify(out));
   out = await bolt(() => { put(kofi, 1, 8); put(tayo, 4, 8); }, tayo);
   check('Stone Bolt (Earth): it hurts and knocks the target a tile back', out.hurt && out.moved && tayo.col === 5 && tayo.row === 8, tayo.col + ',' + tayo.row);
@@ -84,7 +85,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
 
   // ---------- Haunt (a hex since 20 Nov, 13.60; the old look back, 1.71) ----------
   const sureLand = (fn) => { const real = w.Math.random; let n = 0; w.Math.random = () => (n++ < 1 ? 0.01 : real()); try { return fn(); } finally { w.Math.random = real; } }; // the Haunt roll lands (13.60)
-  park(); put(kofi, 2, 3); put(tayo, 2, 6);
+  park(); put(kofi, 4, 4); put(tayo, 4, 7);
   b.activeUnit = kofi; b.cancelMode(); b.onSpellButton && b.onSpellButton(); b.chooseSpell('haunt');
   check('Haunt can be aimed at a foe within 4 tiles, not at an ally', b.mode === 'spellTarget' && b.targetsInRange.includes(tayo) && !b.targetsInRange.some((u) => u.side === 'hero'), b.mode);
   b.cancelMode();
@@ -100,13 +101,13 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('read in Earth it binds: the foe is slower', tayo.speed + St.statMod(tayo, 'speed') < sp0 && St.isDisoriented(tayo), sp0 + ' -> ' + (tayo.speed + St.statMod(tayo, 'speed')));
 
   // ---------- Infuse ----------
-  park(); put(kofi, 4, 4); put(gaha, 4, 6);
+  park(); put(kofi, 5, 1); put(gaha, 5, 3);
   b.activeUnit = kofi; b.cancelMode(); b.chooseSpell('infuse');
   check('Infuse can be aimed at an ally within 3 tiles or himself, not at a foe', b.mode === 'spellTarget' && b.targetsInRange.includes(gaha) && b.targetsInRange.includes(kofi) && !b.targetsInRange.some((u) => u.side === 'enemy'), b.targetsInRange.map((u) => u.id).join());
   b.cancelMode();
   await new Promise((res) => { b.busy = true; b.castSpell(kofi, gaha, 'infuse', () => { b.busy = false; res(); }); setTimeout(res, 6000); });
   check('read in Fire, Infuse gives the Fury Verse, for 2 MP in all', St.buffOf(gaha) && St.buffOf(gaha).id === 'fury' && kofi.mp === kofi.maxMp - 2 && St.cooldownOf(kofi, 'infuse') === 2, (St.buffOf(gaha) || {}).id + ' mp ' + kofi.mp);
-  park(); put(kofi, 2, 3); put(gaha, 2, 5); gaha.hp = 10; St.applyPoison(gaha, 'poisonArrow');
+  park(); put(kofi, 4, 4); put(gaha, 4, 6); gaha.hp = 10; St.applyPoison(gaha, 'poisonArrow');
   // 1.49 (15 Nov): in Water Infuse is the Renewal blessing, a Verse that lasts, not an herb pouch thrown at the ally
   let pouched = false; const realHeal = b.castHeal; b.castHeal = (...a) => { pouched = true; return realHeal.apply(b, a); };
   const castWords = []; const floatReal = b.floatText.bind(b); b.floatText = (u, t, ...r) => { castWords.push(u.id + ':' + t); return floatReal(u, t, ...r); }; /* 1.79: the number must show at the cast */
@@ -129,17 +130,17 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('1.49 Renewal ends after 3 turns', !St.buffOf(gaha));
 
   // ---------- 1.50: the bolt he fires is the one his preview names, from the tile he fires from ----------
-  park(); put(kofi, 4, 4); kofi.lastRead = null; b.reading(kofi); // fire among the lamps
-  let flip = null; for (let c = 1; c <= 7 && !flip; c++) for (let rr = 1; rr <= 7 && !flip; rr++) { if (Math.abs(c - 4) + Math.abs(rr - 4) <= 3 && !b.getUnitAt(c, rr) && b.reading(kofi, { col: c, row: rr }).element !== 'fire') flip = { col: c, row: rr }; }
+  park(); put(kofi, 5, 1); kofi.lastRead = null; b.reading(kofi); // fire among the lamps
+  let flip = null; for (let c = 1; c <= 7 && !flip; c++) for (let rr = 0; rr <= 7 && !flip; rr++) { if (Math.abs(c - 5) + Math.abs(rr - 1) <= 3 && !b.getUnitAt(c, rr) && b.reading(kofi, { col: c, row: rr }).element !== 'fire') flip = { col: c, row: rr }; }
   check('1.50 from the lamps he reads Fire, and a tile he could walk to reads something else', b.reading(kofi).element === 'fire' && !!flip, JSON.stringify(flip));
-  check('1.50 a what-if reading changes nothing: he stays put and still remembers Fire', kofi.col === 4 && kofi.row === 4 && kofi.lastRead === 'fire' && b.readingMove(kofi, flip) !== 'spiritBoltFire');
-  put(tayo, 4, 7); b.activeUnit = kofi; b.mode = 'approach'; b.approach = { target: tayo, options: [flip], tile: flip, optionKeys: new Set() }; b.refreshStatus();
+  check('1.50 a what-if reading changes nothing: he stays put and still remembers Fire', kofi.col === 5 && kofi.row === 1 && kofi.lastRead === 'fire' && b.readingMove(kofi, flip) !== 'spiritBoltFire');
+  put(tayo, 5, 4); b.activeUnit = kofi; b.mode = 'approach'; b.approach = { target: tayo, options: [flip], tile: flip, optionKeys: new Set() }; b.refreshStatus();
   const ap = b.statusText.text;
   const flipBolt = spells_of(b.readingMove(kofi, flip));
   check('1.50 the walk-then-attack preview names the bolt from the tile he will stand on', ap.includes(flipBolt + ' from there') && !ap.includes('Ember Bolt'), ap.replace(/\n/g, ' | '));
   check('1.50 and the cancel tag and the menu button name the bolt', b.pillName() === flipBolt);
-  b.cancelMode(); b.mode = 'idle'; park(); put(kofi, 4, 4); b.activeUnit = kofi; b.refreshStatus(); b.updateMenu && b.updateMenu();
-  check('1.50 in range, the preview names Ember Bolt and says it sets the target alight', (() => { put(tayo, 4, 7); b.mode = 'attack'; b.pendingTarget = tayo; b.targetsInRange = [tayo]; b.refreshStatus(); return /Ember Bolt at/.test(b.statusText.text) && /alight/.test(b.statusText.text); })(), b.statusText.text.replace(/\n/g, ' | '));
+  b.cancelMode(); b.mode = 'idle'; park(); put(kofi, 5, 1); b.activeUnit = kofi; b.refreshStatus(); b.updateMenu && b.updateMenu();
+  check('1.50 in range, the preview names Ember Bolt and says it sets the target alight', (() => { put(tayo, 5, 4); b.mode = 'attack'; b.pendingTarget = tayo; b.targetsInRange = [tayo]; b.refreshStatus(); return /Ember Bolt at/.test(b.statusText.text) && /alight/.test(b.statusText.text); })(), b.statusText.text.replace(/\n/g, ' | '));
   b.mode = 'idle'; b.pendingTarget = null;
 
   // ---------- a whole 4 v 4 enemy round does not break ----------

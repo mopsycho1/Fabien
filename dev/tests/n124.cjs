@@ -30,28 +30,28 @@ const dist = (a, c) => Math.abs(a.col - c.col) + Math.abs(a.row - c.row);
 
   // ---------- Kofi's kit and the ground ----------
   check("Kofi's kit: Haunt, Call Spirit, Spirit Swap (no Infuse)", ['haunt', 'callSpirit', 'spiritSwap'].every((s) => kofi.spells.includes(s)) && !kofi.spells.includes('infuse'), kofi.spells.join(','));
-  check('the ground: by a lamp (4,4 and next to it) is fire', b.natureAt({ col: 4, row: 4 }) === 'fire' && b.natureAt({ col: 4, row: 3 }) === 'fire');
-  check('...a water tile (3,3) is water', b.natureAt({ col: 3, row: 3 }) === 'water', b.natureAt({ col: 3, row: 3 }));
+  check('the ground: by a lamp (0,5 and next to it) is fire', b.natureAt({ col: 0, row: 5 }) === 'fire' && b.natureAt({ col: 1, row: 5 }) === 'fire');
+  check('...a water tile (3,4) is water', b.natureAt({ col: 3, row: 4 }) === 'water', b.natureAt({ col: 3, row: 4 }));
   check('...a sand tile (1,1) is earth', b.natureAt({ col: 1, row: 1 }) === 'earth', b.natureAt({ col: 1, row: 1 }));
   check('...high plain floor (2,0, 2 levels up) is storm', b.natureAt({ col: 2, row: 0 }) === 'storm', b.natureAt({ col: 2, row: 0 }));
-  check('...low plain floor (5,2) is nothing (Kofi falls back on his Reading)', b.natureAt({ col: 5, row: 2 }) === null, b.natureAt({ col: 5, row: 2 }));
+  check('...low plain floor (5,3) is nothing (Kofi falls back on his Reading)', b.natureAt({ col: 5, row: 3 }) === null, b.natureAt({ col: 5, row: 3 }));
   check('the spirit pictures load with Kofi', ['ember', 'tide', 'stone', 'gale'].every((k) => b.textures.exists('sp_' + k + ':sp_' + k + '_f1.png')));
 
   // ---------- Tide: called on water, heals the ally next to it at once ----------
-  park(); b.placeUnit(kofi, 3, 1); b.placeUnit(gaha, 2, 3); gaha.hp = gaha.maxHp - 9; b.activeUnit = kofi;
+  park(); b.placeUnit(kofi, 3, 2); b.placeUnit(gaha, 2, 4); /* 11.10: the pool's corner (3,4) */ gaha.hp = gaha.maxHp - 9; b.activeUnit = kofi;
   const tiles = b.spiritTiles(kofi);
   check('Call Spirit: empty tiles up to 3 away', tiles.length > 5 && tiles.every((t) => dist(t, kofi) <= 3 && !b.isBlocked(t.col, t.row)), tiles.length);
   b.chooseSpell('callSpirit');
   check('picking it lights the tiles, the hint names the spirits', b.mode === 'huskTile' && /Ember/.test(b.statusText.text) && /Tide/.test(b.statusText.text), b.statusText.text);
-  b.pendingTile = { col: 3, row: 3 };
+  b.pendingTile = { col: 3, row: 4 };
   b.refreshStatus();
   check('...a picked water tile says Tide Spirit', /Tide Spirit/.test(b.statusText.text), b.statusText.text);
   const mp0 = kofi.mp, hp0 = gaha.hp;
-  await waitDone((d) => b.castSpell(kofi, { col: 3, row: 3 }, 'callSpirit', d)); await sleep(800);
+  await waitDone((d) => b.castSpell(kofi, { col: 3, row: 4 }, 'callSpirit', d)); await sleep(800);
   const tide = b.spiritOf(kofi);
-  check('the Tide Spirit stands on the water tile', tide && tide.kind === 'tide' && tide.col === 3 && tide.row === 3);
+  check('the Tide Spirit stands on the water tile', tide && tide.kind === 'tide' && tide.col === 3 && tide.row === 4);
   check('...it is drawn with its own picture, small', tide && tide.body && /^sp_tide:/.test(tide.body.texture.key) && tide.body.displayHeight < kofi.topY, tide && tide.body.texture.key + ' ' + Math.round(tide.body.displayHeight));
-  check('...it blocks its tile', b.isBlocked(3, 3));
+  check('...it blocks its tile', b.isBlocked(3, 4));
   check('...3 MP', kofi.mp === mp0 - 3, mp0 + ' -> ' + kofi.mp);
   check('...Tide Mend: the ally next to it gets 5', gaha.hp === hp0 + 5, hp0 + ' -> ' + gaha.hp);
   check("...Kofi's card shows it", St.statusTags(kofi).some((t) => /TIDE SPIRIT/.test(t.text)), St.statusTags(kofi).map((t) => t.text).join(','));
@@ -59,17 +59,17 @@ const dist = (a, c) => Math.abs(a.col - c.col) + Math.abs(a.row - c.row);
   b.tickSpirits(kofi); await sleep(900);
   check('at the start of his next turn it moves again', tide.movesLeft === 1 && gaha.hp === hp0 + 9, tide.movesLeft + ' ' + gaha.hp);
   b.tickSpirits(kofi); await sleep(1000);
-  check('...after its third move it fades', !b.spiritOf(kofi) && !b.isBlocked(3, 3));
+  check('...after its third move it fades', !b.spiritOf(kofi) && !b.isBlocked(3, 4));
 
   // ---------- Ember: by a lamp, burns the foe next to it ----------
-  park(); b.placeUnit(kofi, 2, 4); b.placeUnit(bull, 4, 2); b.activeUnit = kofi;
+  park(); b.placeUnit(kofi, 3, 2); b.placeUnit(bull, 4, 1); b.activeUnit = kofi; /* 11.10: by the back shrine's fire (5,0) */
   const bh = bull.hp;
-  await waitDone((d) => b.castSpell(kofi, { col: 4, row: 3 }, 'callSpirit', d)); await sleep(800);
+  await waitDone((d) => b.castSpell(kofi, { col: 4, row: 0 }, 'callSpirit', d)); await sleep(800);
   check('Ember Spirit next to the lamp', b.spiritOf(kofi) && b.spiritOf(kofi).kind === 'ember');
   check('...Ember Lash: the Bull next to it is hurt and burns', bull.hp < bh && St.isBurning(bull), bh + ' -> ' + bull.hp);
   // one at a time
   await waitDone((d) => b.castSpell(kofi, { col: 2, row: 1 }, 'callSpirit', d)); await sleep(800);
-  check('a second call sends the first spirit away (one at a time)', b.spirits.filter((s) => s.owner === kofi).length === 1 && !b.isBlocked(4, 3));
+  check('a second call sends the first spirit away (one at a time)', b.spirits.filter((s) => s.owner === kofi).length === 1 && !b.isBlocked(4, 0));
 
   // ---------- Gale: high ground, blows the foe away ----------
   park(); b.placeUnit(kofi, 4, 1); b.placeUnit(bull, 2, 1); b.activeUnit = kofi;
@@ -111,13 +111,13 @@ const dist = (a, c) => Math.abs(a.col - c.col) + Math.abs(a.row - c.row);
 
   // ---------- the AI calls one where it helps ----------
   // (two foes by a lamp: an Ember Spirit between them burns both)
-  park(); b.placeUnit(kofi, 4, 1); b.placeUnit(bull, 3, 4); b.placeUnit(rabdul, 5, 4); b.activeUnit = kofi;
+  park(); b.placeUnit(kofi, 2, 3); b.placeUnit(bull, 1, 4); b.placeUnit(rabdul, 1, 6); b.activeUnit = kofi; /* 11.10: both by the lookout fire (0,5) */
   const pick = b.spiritChoice(kofi);
   check('the AI calls an Ember Spirit between the two foes by the lamp', pick && pick.id === 'callSpirit' && dist(pick.target, bull) === 1 && dist(pick.target, rabdul) === 1 && b.spiritKindAt(kofi, pick.target) === 'ember', pick && JSON.stringify(pick.target));
   // ...and none where it would do nothing (plain floor, nobody near)
   park(); b.placeUnit(kofi, 5, 1); b.placeUnit(bull, 9, 9); b.placeUnit(rabdul, 1, 9); b.activeUnit = kofi;
   check('...no spirit where it would do nothing', !b.spiritChoice(kofi));
-  park(); b.placeUnit(kofi, 4, 1); b.placeUnit(bull, 3, 4); b.placeUnit(rabdul, 5, 4); b.activeUnit = kofi;
+  park(); b.placeUnit(kofi, 2, 3); b.placeUnit(bull, 1, 4); b.placeUnit(rabdul, 1, 6); b.activeUnit = kofi; /* 11.10: both by the lookout fire (0,5) */
   const sc = b.shamanChoice(kofi);
   check('...through his usual choice (shamanChoice)', sc && sc.id === 'callSpirit', sc && sc.id);
 

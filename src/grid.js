@@ -136,18 +136,25 @@ function pointInShape(px, py, points) {
 // Tiles overlap on screen (a tall tile in front hides part of the tile behind
 // it), so we check the nearest tiles first and stop at the first one that
 // contains the tap.
+// A tile too tall to stand on (the layered cavern's two rocks, level 5; 11.10): nobody can walk
+// onto it, and its rock is narrower than a full block, so a tap on the ground showing round or
+// behind it picks that ground. It is picked only where no other tile is.
+export const ROCK_LEVEL = 4;
+
 export function screenToTile(x, y) {
+  let rock = null;
   for (let sum = (GRID_SIZE - 1) * 2; sum >= 0; sum--) {
     for (let vc = 0; vc < GRID_SIZE; vc++) {
       const vr = sum - vc;
       if (vr < 0 || vr >= GRID_SIZE) continue;
       const { col, row } = fromView(vc, vr);
       if (pointInShape(x, y, blockOutline(col, row))) {
+        if (getHeight(col, row) >= ROCK_LEVEL) { rock = rock || { col, row }; continue; }
         return { col, row };
       }
     }
   }
-  return { col: -1, row: -1 };
+  return rock || { col: -1, row: -1 };
 }
 
 // True if this column and row is a real tile on the board.

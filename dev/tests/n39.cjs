@@ -23,15 +23,16 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('11.3 the battle is on the Hidden Cavern (11 by 11 since roadmap 14.2)', b.mapName === 'cavern' && G.isInsideGrid(10, 10) && !G.isInsideGrid(11, 0), b.mapName);
   const startOk = Object.entries(map.starts).every(([id, [c, r]]) => { const u = b.units.find((v) => v.id === id); return !u || (u.col === c && u.row === r); });
   check('11.3 everyone starts where the map says', startOk, all.map((u) => u.label + '@' + u.col + ',' + u.row).join(' '));
-  check('11.3 the ritual platform is at mid height (2), the water at 0, the walkways at 1', G.getHeight(5, 5) === 2 && G.getHeight(3, 4) === 0 && G.getHeight(2, 5) === 1);
-  check('11.3 the bridges are at walkway height (1)', [[5, 3], [3, 5], [7, 5], [5, 7]].every(([c, r]) => G.getHeight(c, r) === 1));
+  // the layered cavern (11.10, 30 Nov): the sigil island and the stairs at 1, the sunken pool at 0, the start terraces at 2, the tall rocks at 5
+  check('11.10 the sigil island at 1, the pool at 0, the terraces at 2, the rocks at 5', G.getHeight(5, 5) === 1 && G.getHeight(3, 4) === 0 && G.getHeight(5, 2) === 2 && G.getHeight(2, 5) === 5);
+  check('11.10 the cross of bridges is at stair height (1)', [[5, 4], [4, 5], [6, 5], [5, 6]].every(([c, r]) => G.getHeight(c, r) === 1));
   const tiles = b.children.list.filter((o) => o.type === 'Image' && o.texture && /^tile:cavern:112:/.test(o.texture.key));
   check('11.1 his ground pictures on the tiles (floor, sand, rubble, water, bridge planks)', ['floor', 'caveSand', 'rubble', 'water', 'bridge'].every((k) => tiles.some((o) => o.texture.key.includes(':' + k + ':'))), [...new Set(tiles.map((o) => o.texture.key.split(':')[3]))].join(','));
-  check('11.1 his sigil ring laid across the platform', tiles.filter((o) => o.texture.key.includes(':ring:')).length === 9);
+  check('11.1 his sigil on the island (11.10: one tile)', tiles.filter((o) => o.texture.key.includes(':ring:')).length === 1);
   const imgs = b.children.list.filter((o) => o.type === 'Image' && o.texture).map((o) => o.texture.key);
   check('11.2 his rock walls on the sides of the tiles', imgs.some((k) => /^face:cavern:112:/.test(k)));
   check('11.2 his props round the board (stalagmites, pillar, pots, braziers, bones, pool)', ['stalagmiteTall', 'pillar', 'pots', 'brazier', 'bones', 'rockPool'].every((p) => imgs.includes('terrain:' + p)));
-  check('11.2 water falls off the platform (the faces turned to the camera)', b.children.list.filter((o) => o.texture && /^water:waterfall/.test(o.texture.key)).length >= 3); // (the v2 loops, roadmap 18.3; they were drawn strips before)
+  check('11.2 water falls off the stairs into the pool (the faces turned to the camera; 11.10)', b.children.list.filter((o) => o.texture && /^water:waterfall/.test(o.texture.key)).length >= 2); // (the v2 loops, roadmap 18.3; they were drawn strips before)
   check('11.6 his cavern painting behind', imgs.includes('terrain:caveBackdrop'));
   b.activeUnit = gaha; b.pendingTarget = null; b.approach = null;
   const put = (u, c, r) => { u.col = c; u.row = r; const p = G.tileToScreen(c, r); u.view.setPosition(p.x, p.y); };
@@ -45,9 +46,9 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
     for (const [u, c, r] of placed) put(u, c, r);
     b.busy = false; b.cancelMode(); b.refreshWater(); b.refreshStatusTags();
   };
-  reset([[gaha, 4, 3]]);
+  reset([[gaha, 1, 5]]);
   b.activeUnit = gaha; gaha.stepsUsed = S.moveOf(gaha) - 1; b.startMove(); // one step left
-  check('11.3 from the water you can\'t climb straight onto the platform (two levels up)', !b.reachableKeys.has('4,4'), [...b.reachableKeys].join(' '));
+  check('11.3 from the low path you can\'t climb straight onto the lookout (two levels up; 11.10)', !b.reachableKeys.has('0,5') && b.reachableKeys.has('1,4'), [...b.reachableKeys].join(' '));
   b.cancelMode(); reset([[gaha, 5, 3]]); b.activeUnit = gaha; gaha.stepsUsed = S.moveOf(gaha) - 1; b.startMove();
   check('11.3 from a bridge you can step up onto it', b.reachableKeys.has('5,4'));
   b.cancelMode();
@@ -103,7 +104,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const pushed = b.pushLoser(bull, gaha, 1);
   b.knockBack(bull, pushed, 1);
   await sleep(600);
-  check('11.4 a unit knocked into the water is Drenched', bull.col === 3 && bull.row === 4 && S.isDrenched(bull), bull.col + ',' + bull.row);
+  check('11.4 a unit knocked into the water is Drenched', [3, 4].includes(bull.col) && bull.row === 4 && G.getHeight(bull.col, 4) === 0 && S.isDrenched(bull), bull.col + ',' + bull.row);
 
   // ---------- 11.5 the camera ----------
   reset([[gaha, 5, 8], [bull, 5, 2]]);

@@ -166,9 +166,9 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   park();
   check('Gale Cut needs no Verse (10.34)', b.kingBlock(a, 'galeCut') === null, b.kingBlock(a, 'galeCut'));
   St.applyBuff(a, 'swiftness');
-  b.placeUnit(tayo, 6, 5); b.placeUnit(bull, 7, 5);
+  b.placeUnit(tayo, 5, 6); b.placeUnit(bull, 5, 7); // down the bridge (11.10: the tall rock stands at 8,5)
   const plan = b.galePlan(a, tayo);
-  check('the dash cuts both foes in the line and lands past them', plan.hits.includes(tayo) && plan.hits.includes(bull) && plan.land && plan.land.col >= 8, JSON.stringify(plan.land));
+  check('the dash cuts both foes in the line and lands past them', plan.hits.includes(tayo) && plan.hits.includes(bull) && plan.land && plan.land.row >= 8, JSON.stringify(plan.land));
   const t0 = tayo.hp, b0 = bull.hp;
   St.startCooldown(a, 'galeCut'); a.hasActed = true;
   await waitDone((d) => sure(() => b.castKingSkill(a, tayo, 'galeCut', d)));
@@ -252,7 +252,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   await sleep(1700);
   park(); casts.length = 0;
   St.applyBuff(a, 'swiftness');
-  b.placeUnit(tayo, 6, 5); b.placeUnit(bull, 7, 5);
+  b.placeUnit(tayo, 5, 6); b.placeUnit(bull, 5, 7); // (11.10: down the bridge)
   b.kingAiAct(a, () => {});
   check('AI: Gale Cut through two foes in a line', casts.includes('galeCut'), casts.join(','));
   await sleep(1700);

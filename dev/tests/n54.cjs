@@ -91,7 +91,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('bull: then used his 2 steps left to walk up', dist(bull, gaha) === 1 && bull.stepsUsed === w.__status.moveOf(bull), bull.col + ',' + bull.row + ' steps ' + bull.stepsUsed);
 
   // a fighter in a clash does not walk
-  fresh(tayo); here(tayo, 4, 7); here(gaha, 4, 8);
+  fresh(tayo); here(tayo, 4, 8); here(gaha, 5, 8); /* 11.10: both on the flat start terrace */
   ok = await turn(tayo);
   check('Tayo next to a hero: acts and stays in the fight', ok && dist(tayo, gaha) <= 2 && tayo.stepsUsed === 0, tayo.col + ',' + tayo.row + ' gaha ' + gaha.col + ',' + gaha.row + ' steps ' + tayo.stepsUsed);
 
@@ -99,7 +99,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   fresh(archer); here(archer, 4, 7); here(gaha, 6, 7); b.enemySecondWalk = false;
   archer.status.cooldowns.poisonArrow = 3; archer.status.cooldowns.smokeBomb = 3;
   ok = await turn(archer);
-  check('with enemySecondWalk off she walks, shoots and stops there (the old turn, for older tests)', ok && archer.hasActed && dist(archer, gaha) === 4, archer.col + ',' + archer.row);
+  check('with enemySecondWalk off she walks, shoots and stops there (the old turn, for older tests; 11.10: she may pick the high back ledge, 4 or 5 away)', ok && archer.hasActed && dist(archer, gaha) >= 4, archer.col + ',' + archer.row);
   b.enemySecondWalk = undefined;
 
   const real = errors.filter((e) => !e.includes('focus()'));
