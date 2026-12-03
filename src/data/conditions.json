@@ -183,6 +183,20 @@
     "song": {
       "name": "Song",
       "text": "A Songstress song is carried: a bonus while it lasts."
+    },
+    "gravity": {
+      "name": "Gravity",
+      "text": "An echoed Slow: a stronger pull. Each turn it rolls to stand; failing, it kneels."
+    },
+    "kneeling": {
+      "name": "Kneeling",
+      "text": "Pressed down by Gravity: it cannot walk and its defense is 2 lower. It can still attack next to it and cast."
     }
+  },
+  "gravity": {
+    "note": "Gravity (roadmap 13.65; Suleiman 19 Nov, Layra_Sage_Updated_Kit_Gravity.pdf, his proposed ruling; numbers picked by Claude 3 Dec, best feasible): a Slow doubled by Husk's Echo on the same target is Gravity. The Slow's own numbers and 2 turns still apply. The target rolls `dice` six-sided dice plus the higher of its Defense and its Magic Defense; `difficulty` or more and it stays standing, below and it is KNEELING: it cannot walk (or use a skill that moves it), and its defense is `defense` lower. It can still attack next to it, cast and fight in a clash; no lost turn. At the start of each of its turns while Gravity lasts it rolls again to stand up. Gravity ends with the Slow. difficulty 15: a fighter with 3 in its better defense kneels about 6 times in 10.",
+    "dice": 3,
+    "difficulty": 15,
+    "defense": 2
   }
 }

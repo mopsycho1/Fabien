@@ -26,7 +26,7 @@ function keyOf(text) {
     ['MEDITATING', 'meditating'], ['AIMING', 'aiming'], ['MARKED', 'marked'], ['BLEEDING', 'bleeding'], ['POISON', 'poison'],
     ['BURN', 'burn'], ['ENCHANTED', 'enchanted'], ['ROOTED', 'rooted'], ['STUNNED', 'stunned'], ['DISORIENTED', 'disoriented'],
     ['PINNED', 'pinned'], ['HELD', 'held'], ['REFRAIN', 'refrain'], ['PRIMED', 'primed'], ['BLINDED', 'blinded'],
-    ['DRENCHED', 'drenched'], ['ECHO ', 'echoVerse'], ['ECHO', 'echo'], ['SINGULARITY', 'singularity'], ['MASK', 'mask'],
+    ['DRENCHED', 'drenched'], ['GRAVITY', 'gravity'], ['KNEELING', 'kneeling'], ['ECHO ', 'echoVerse'], ['ECHO', 'echo'], ['SINGULARITY', 'singularity'], ['MASK', 'mask'],
     ['PRESS', 'press'], ['GUARD', 'guard'], ['SLIP', 'slip'],
   ];
   const hit = starts.find(([w]) => text === w.trim() || text.startsWith(w));
@@ -38,7 +38,8 @@ function keyOf(text) {
 // Turns left for a status that wears off by itself, or null.
 function turnsOf(unit, key) {
   const st = unit.status || {};
-  const obj = { poison: st.poison, bleeding: st.poison, burn: st.burn, enchanted: st.enchant, disoriented: st.disoriented, blinded: st.blinded, pinned: st.pinned }[key];
+  const hexLeft = st.hex ? { turnsLeft: st.hex.turnsLeft } : null;
+  const obj = { gravity: hexLeft, kneeling: hexLeft, poison: st.poison, bleeding: st.poison, burn: st.burn, enchanted: st.enchant, disoriented: st.disoriented, blinded: st.blinded, pinned: st.pinned }[key];
   return obj && typeof obj.turnsLeft === 'number' ? obj.turnsLeft : null;
 }
 

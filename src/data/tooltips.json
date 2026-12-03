@@ -11,7 +11,7 @@
     "Items": "Use something from the bag on yourself or an ally next to you. It takes your action.",
     "Dig up": "Something is buried or dropped close by: dig it up and keep it in the bag. It takes your action.",
     "Summon": "Call Spirit: raise a spirit on a tile near you. The ground picks which one (lamp, water, sand, high ground).",
-    "End turn": "Finish this fighter's turn. Unused Poise comes back while you stay out of clashes.",
+    "End turn": "Finish this fighter's turn. Unused Poise comes back while you stay out of clashes. Hold: end it without acting and the next turn comes sooner.",
     "Press": "Attack hard. Uses Power. Beats Slip, loses to Guard. A win moves momentum 2.",
     "Guard": "Hold firm. Uses Guard. Beats Press, loses to Slip.",
     "Slip": "Dodge and counter. Uses Agility. Beats Guard, loses to Press.",

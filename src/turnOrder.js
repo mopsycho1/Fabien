@@ -10,6 +10,9 @@
 // gets one every 20 ticks. Fast units act more often. That is all "speed" means.
 
 export const TURN_COST = 100;
+// Hold (roadmap 13.1, docs/BATTLE_SYSTEMS.md 11.2): a fighter who ends its turn without acting keeps this much on its
+// charge meter, so its next turn comes sooner. No healing and no damage cut: it rewards timing, not hiding.
+export const HOLD_CT = 30;
 
 // Finds a unit that is ready (CT of 100 or more). If several are ready, the one
 // with the most CT goes first. If they are tied, the one earlier in the list goes first.

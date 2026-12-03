@@ -22,7 +22,7 @@ import {
   toView,
 } from '../grid.js';
 import { getReachableTiles, getPath } from '../movement.js';
-import { startNextTurn, previewTurns } from '../turnOrder.js';
+import { startNextTurn, previewTurns, HOLD_CT } from '../turnOrder.js';
 import { getHitChance, getDamage, getTargetsInRange, inReach, rollAttack, usesCloseWeapon, holdsDagger, distance, isDistracted, chainTarget, chainDamage, setHeightLookup, heightAccuracy, hasClearShot, drenchedEffect, skyfallOn } from '../combat.js';
 import terrain from '../data/terrain.json'; // height rules: accuracy, falls, pushes, line of sight
 import conditions from '../data/conditions.json'; // stun, disoriented
@@ -32,7 +32,7 @@ import { smokeCloud } from '../smokeArt.js';
 import { impactLayers, floorLight, lightNearby, chargeUp, energyWaves, afterglow, hitLevel, FEEL, elementOf } from '../fxLayers.js'; // the layers round every effect (roadmap 18.23)
 import { planSkill, planAttack, planHusk, drawPlan } from '../preview.js'; // skills show what they will do (roadmap 18.4)
 import { playKnockback } from '../knockback.js'; // every push is drawn there (roadmap 18.1)
-import { buffCastFx, hasBuffLoop, hasBuffPart, buffLoopFx, weaponAuraFx, buffMoveFx, buffFuseFx, sfxHas, sfxAt, sfxInfo, sfxChannel, sfxBeam, sfxStrike, sandImpact, lightningStrike, verseAura, speedStreak, slowCast, slowAura, swiftAura, swiftTrail, furyAura, bulwarkAura, fxMode, setFxMode, fxSetActive, fxWatchFrameRate, goldDissolve, hasSonicArt, sonicSpear, sonicTrail, sonicRing, sonicImpact, earthBurst, fireball, flameBurst, burnAura, empowerAura, elementRise, enchantChant, enchantSigil, enchantLand, enchantAura, verseKinds, stepEffect, hitEffect, raiseSpike, crumbleSpike, elementOrb, elementHold, clashSparks, clashRing, clashShock, decisiveBurst, fxEmitter, channelSpiral } from '../spellArt.js';
+import { hitFlash, burstRing, buffCastFx, hasBuffLoop, hasBuffPart, buffLoopFx, weaponAuraFx, buffMoveFx, buffFuseFx, sfxHas, sfxAt, sfxInfo, sfxChannel, sfxBeam, sfxStrike, sandImpact, lightningStrike, verseAura, speedStreak, slowCast, slowAura, swiftAura, swiftTrail, furyAura, bulwarkAura, fxMode, setFxMode, fxSetActive, fxWatchFrameRate, goldDissolve, hasSonicArt, sonicSpear, sonicTrail, sonicRing, sonicImpact, earthBurst, fireball, flameBurst, burnAura, empowerAura, elementRise, enchantChant, enchantSigil, enchantLand, enchantAura, verseKinds, stepEffect, hitEffect, raiseSpike, crumbleSpike, elementOrb, elementHold, clashSparks, clashRing, clashShock, decisiveBurst, fxEmitter, channelSpiral } from '../spellArt.js';
 import { hasClashGif, loadClashGifs, pickClashGif, playClashGif, clashFilmsOn, setClashFilms } from '../clashGif.js'; // Gaha against the Bull Commander: his clash GIFs (6.62)
 import { takeHit, afterBeat, pushResist, pushExtra, autoPick, holdingSignature, riposteStep, tickBorrowed } from '../signature.js';
 import { startStep } from '../story.js';
@@ -99,7 +99,7 @@ import {
   openingHeightBonus,
 } from '../engagement.js';
 import { ITEMS, heldItems, giveItem, itemHelps, applyItem, enemyItemChoice, enemyAllyItemChoice } from '../items.js';
-import { isBleeding, healInPlaceOf, applyOffBalance, clearOffBalance, isOffBalance, applyBuff, buffOf, hexOf, tickBuff, statusTags, statMod, moveOf, applySlow, applyExposed, clearExposed, canAfford, usesLeft, spendMp, restoreMp, affinityTimes, startCooldown, cooldownOf, applyPoison, isPoisoned, curePoison, tickPoison, applyStun, isStunned, clearStun, applyDisoriented, isDisoriented, hexChance, setDominionLookup, applyBlinded, isBlinded, activeMove, mpShown, moveRules, settleRooted, isRooted, clearRooted, rootedShare, applyBurn, cureBurn, tickBurn, tickRenewal, isBurning, hasOwnMp, verseMovesOf, applyDrenched, isDrenched, dryOff, applyEnchant, isEnchanted, spendElement, applyPinned, isPinned, pinnedFrom, patientBonus, setWardUnits, wardShare, wardActive } from '../status.js';
+import { hasGravity, rollGravity, isKneeling, isBleeding, healInPlaceOf, applyOffBalance, clearOffBalance, isOffBalance, applyBuff, buffOf, hexOf, tickBuff, statusTags, statMod, moveOf, applySlow, applyExposed, clearExposed, canAfford, usesLeft, spendMp, restoreMp, affinityTimes, startCooldown, cooldownOf, applyPoison, isPoisoned, curePoison, tickPoison, applyStun, isStunned, clearStun, applyDisoriented, isDisoriented, hexChance, setDominionLookup, applyBlinded, isBlinded, activeMove, mpShown, moveRules, settleRooted, isRooted, clearRooted, rootedShare, applyBurn, cureBurn, tickBurn, tickRenewal, isBurning, hasOwnMp, verseMovesOf, applyDrenched, isDrenched, dryOff, applyEnchant, isEnchanted, spendElement, applyPinned, isPinned, pinnedFrom, patientBonus, setWardUnits, wardShare, wardActive } from '../status.js';
 import unitData from '../data/units.json'; // the list of units lives in its own file
 import jobs from '../data/jobs.json';       // the numbers for each job
 import { testMode, setTestMode, fieldedEntries, startingLineUp } from '../lineup.js';
@@ -2205,6 +2205,12 @@ export default class BattleScene extends Phaser.Scene {
     this.turnCount++;
     this.activeUnit = startNextTurn(this.units);
     this.showClashMeters(); // (18.42)
+    if (isKneeling(this.activeUnit)) { // Gravity (13.65): at the start of each of its turns it rolls to stand up
+      const kneeler = this.activeUnit;
+      const r = rollGravity(kneeler);
+      this.floatText(kneeler, r.kneeling ? 'Still kneeling (' + r.total + ')' : 'Stands up (' + r.total + ')', r.kneeling ? '#d7b8ff' : '#e8d5a8');
+      if (!r.kneeling && !kneeler.engagedWith) this.showStanding(kneeler);
+    }
     clearOffBalance(this.activeUnit); // it has found its footing again
     clearExposed(this.activeUnit);    // and it is on guard again after Meditating
     restoreMp(this.activeUnit, 1);     // magic points come back slowly, 1 a turn
@@ -2456,6 +2462,12 @@ export default class BattleScene extends Phaser.Scene {
     // Gaha under a Verse of Stone who didn't move this turn stands his ground
     if (this.activeUnit.alive && settleRooted(this.activeUnit)) this.floatText(this.activeUnit, 'Rooted', '#d9b77a');
     this.thiefEndsTurn(this.activeUnit); // the Thief hides when he ends a turn without acting (19.2)
+    // Hold (13.1): ended without acting (a stun or a meditation spends the turn: those count as acting), so it keeps 30 charge
+    if (this.activeUnit.alive && !this.activeUnit.hasActed) {
+      this.activeUnit.ct += HOLD_CT;
+      this.activeUnit.heldTurn = this.turnCount; // (for the tests)
+      this.floatText(this.activeUnit, 'Hold', '#cfe3ff');
+    }
     // still in the water: still soaked; out of it: a turn drier (roadmap 11.4)
     if (this.activeUnit.alive) {
       if (this.inWater(this.activeUnit)) applyDrenched(this.activeUnit, terrain.water.drenchedTurns);
@@ -2998,8 +3010,8 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       const left = this.stepsLeft(unit);
       // pinned by the archer's arrow (19.6) the row says so: on 26 Nov Baiyee found Sudeen "can't move at all" with no word why
-      const label = isPinned(unit) ? (unit.heldBySpirit ? 'Held: no move' : 'Pinned: no move') : unit.hasMoved && left > 0 ? 'Move  ' + left + ' left' : 'Move';
-      a.set(label, 'walk', isHero && left > 0, () => this.onMoveButton(), { selected: this.mode === 'move', tip: isPinned(unit) ? (unit.heldBySpirit ? { title: 'Held', body: 'A foe\'s spirit took over the clash and holds this fighter: no walking, and its attack can only strike the spirit. Break it to get free.' } : { title: 'Pinned', body: 'An arrow pins this fighter to the ground: no walking this turn. Attacks and skills still work.' }) : undefined });
+      const label = isPinned(unit) ? (unit.heldBySpirit ? 'Held: no move' : isKneeling(unit) ? 'Kneeling: no move' : 'Pinned: no move') : unit.hasMoved && left > 0 ? 'Move  ' + left + ' left' : 'Move';
+      a.set(label, 'walk', isHero && left > 0, () => this.onMoveButton(), { selected: this.mode === 'move', tip: isPinned(unit) ? (isKneeling(unit) ? { title: 'Kneeling', body: 'Gravity presses this fighter down: no walking. It rolls to stand up at the start of each of its turns. Attacks next to it and casting still work.' } : unit.heldBySpirit ? { title: 'Held', body: 'A foe\'s spirit took over the clash and holds this fighter: no walking, and its attack can only strike the spirit. Break it to get free.' } : { title: 'Pinned', body: 'An arrow pins this fighter to the ground: no walking this turn. Attacks and skills still work.' }) : undefined });
     }
     const weaponIcon = unit.attackType === 'magic' ? 'lightning' : unit.jobName === 'Spearman' ? 'spear' : 'sword';
     // a Verse can change the attack itself (Layra: Thunderclap under Stone, Wildfire under Fury)
@@ -4938,6 +4950,11 @@ export default class BattleScene extends Phaser.Scene {
     // choosing a target for a skill: the unit holds its charge pose (roadmap 13.12)
     if (unit.charging && this.showFrame(unit, poseFrame(unit.id, unit.charging.pose, unit.charging.dx >= 0 ? 'right' : 'left', unit.facing))) return;
     if (unit.meditating && this.showFrame(unit, poseFrame(unit.id, 'meditate', 'right', unit.facing))) return;
+    // kneeling under Gravity (13.65): his kneel picture if he has one, else his hurt (weak) picture pressed down a little
+    if (isKneeling(unit) && !unit.engagedWith) {
+      if (this.showFrame(unit, poseFrame(unit.id, 'kneel', 'right', unit.facing))) return;
+      if (this.showFrame(unit, standingFrame(unit.id, unit.facing, true, null, true))) { unit.squash = 0.06; return; }
+    } else if (unit.squash === 0.06) unit.squash = 0;
     if (unit.aiming) {
       // her kneeling Poison Arrow: four views (13.29), her up or down and the target's left or right
       const right = unit.aiming.target.view.x >= unit.view.x;
@@ -5528,17 +5545,22 @@ export default class BattleScene extends Phaser.Scene {
     const feel = FEEL[level];
     this.hitStop(feel.stop);
     play(style === 'bash' ? 'bash' : 'impact');
-    impactLayers(this, { x: spot.x, y: spot.y, gx: target.view.x, gy: target.view.y, element, level, dir, depth: 80 });
+    // his hit flash by the kind of blow (6.68): a cut, a bash, or a point (a spear's Thrust, an arrow)
+    const flashKind = style === 'bash' ? 'blunt' : style === 'arrow' || (style === 'slash' && attacker.jobName === 'Spearman' && !usesCloseWeapon(attacker, target)) ? 'pierce' : style === 'slash' ? 'slash' : null;
+    const hasFlash = !!flashKind && this.textures.exists('fx:hit_' + flashKind + '_0');
+    impactLayers(this, { x: spot.x, y: spot.y, gx: target.view.x, gy: target.view.y, element, level, dir, depth: 80, core: !hasFlash });
 
     // the old arc round the target (heavySlash) is the generic slash; with Weapon streaks on (18.57) the blow's streak comes
     // from the weapon instead: a skill that did not swing through the attack path gets a short one on landing
-    if (style === 'slash' && !lookOn('streaks')) heavySlash(this, spot.x, spot.y, dir, color);
+    if (style === 'slash' && !lookOn('streaks') && !(this.textures.exists('fx:hit_slash_0') && attacker.jobName !== 'Spearman')) heavySlash(this, spot.x, spot.y, dir, color); // (his slash flash, 6.68, takes the arc's place)
     else if (style === 'slash' && !swingFxOf(attacker.id) && !(attacker.lastStreakAt && this.time.now - attacker.lastStreakAt < 400)) weaponStreak(this, attacker, { ms: 70, element, dx });
     if (style === 'bash') {
       dustPuff(this, target.view.x, target.view.y);
       screenShake(this, 0.004, 120);
     }
-    impactBurst(this, spot.x, spot.y, dir, color, power);
+    // (his flash: over the impact layers, and in place of the code's own burst: his drawing is the hit's shape now)
+    const drawnFlash = flashKind ? hitFlash(this, flashKind, spot.x, spot.y, Math.max(40, (target.topY || 80) - 12), dir, { level, depth: 83 }) : null;
+    if (!drawnFlash) impactBurst(this, spot.x, spot.y, dir, color, power);
     groundRing(this, target.view.x, target.view.y, color, 0.6 + 0.3 * power);
     // a Verse on either of them flares at the target (16.1 step 7)
     const verses = [...verseKinds(attacker), ...verseKinds(target)];
@@ -6129,7 +6151,10 @@ export default class BattleScene extends Phaser.Scene {
 
     // It looks after itself first: a healing item when hurt, a cure when poisoned (roadmap 5.4)
     const itemId = enemyItemChoice(unit);
-    if (itemId) {
+    // 13.63 (Baiyee 17 Nov, Suleiman: "they be healing like twice"): a fighter that could finish a foe this turn does that
+    // instead of drinking a heal, unless it is close to falling itself (a quarter of its health or less)
+    const finishFirst = itemId && ITEMS[itemId].heal && unit.hp > unit.maxHp * 0.25 && this.canFinishFoe(unit);
+    if (itemId && !finishFirst) {
       this.busy = true;
       this.useItem(unit, unit, itemId, () => {
         this.busy = false;
@@ -6248,6 +6273,13 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       this.enemyAttack(unit);
     }
+  }
+
+  // 13.63: can this fighter defeat a foe this turn with a plain blow? A foe within its walk plus its reach whose health is
+  // no more than one of its hits (getDamage, before the dice). A cheap test: it does not check the path or the line of sight.
+  canFinishFoe(unit) {
+    const reach = moveOf(unit) + (unit.range || 1);
+    return this.enemyEyes().some((f) => f.alive && f.side !== unit.side && !f.isDecoy && distance(unit, f) <= reach && f.hp <= getDamage(unit, f));
   }
 
   // Enemies forage too (roadmap 13.48, Suleiman 13 Nov). What an enemy would dig up this turn,
@@ -7601,6 +7633,7 @@ export default class BattleScene extends Phaser.Scene {
     if (echoed) caster.echoReady = false;
     if (spell.kind === 'hex') applySlow(target, id, power);
     else applyBuff(target, id, power);
+    const gravity = spell.kind === 'hex' && hasGravity(target) ? rollGravity(target) : null; // an echoed Slow is Gravity: it rolls to stay standing (13.65)
     // the moves this Verse changes, to announce them (Sonic Javelin, Shield Ram, ...)
     const changed = spell.kind === 'buff' ? [...(target.spells || []), 'attack'].map((m) => activeMove(target, m)).filter((m) => spells[m] && spells[m].verse) : [];
     this.refreshButtons();
@@ -7637,12 +7670,20 @@ export default class BattleScene extends Phaser.Scene {
       afterglow(this, target.view.x, target.view.y - 10, verseElement, { level: 3, depth: target.view.depth + 2 });
       // 6.79: his Slow GIF (a purple ring on the floor, a column of light rising), where it lands; the older ring and
       // waves built from the Slow sheet only when the GIF is not there
-      if (spell.kind === 'hex' && (buffCastFx(this, target.view.x, target.view.y, id, target) || slowCast(this, target.view.x, target.view.y))) {
+      if (spell.kind === 'hex' && (buffCastFx(this, target.view.x, target.view.y, gravity ? 'gravity' : id, target) || buffCastFx(this, target.view.x, target.view.y, id, target) || slowCast(this, target.view.x, target.view.y))) {
         // (nothing more: the effect above is the whole cast)
       } else if (!verseAura(this, target.view.x, target.view.y, id, target)) buffAura(this, target.view.x, target.view.y, color);
       const times = (spell.kind === 'buff' ? affinityTimes(target, id) : 1) * power;
       // a Verse shows his card for it on the ally (Swift, Fury, Earth's Bulwark); other spells float their name
       const named = (spell.effect || spell.button) + (times > 1 ? ' x' + times : '');
+      if (gravity) { // 13.65: Gravity has its own name, and the roll shows how it went
+        this.floatText(target, 'Gravity', '#b48cff', { pop: true });
+        this.time.delayedCall(420, () => target.alive && this.floatText(target, gravity.kneeling ? 'Kneeling (' + gravity.total + ')' : 'Stands firm (' + gravity.total + ')', gravity.kneeling ? '#d7b8ff' : '#e8d5a8', { rise: 52 }));
+        this.refreshStatusTags();
+        if (!target.engagedWith) this.showStanding(target);
+        this.refreshTurnStrip();
+        return;
+      }
       if (!(spell.card && this.statusCard(target, spell.card, { label: named, color: spell.color }))) {
         this.floatText(target, spell.button + (times > 1 ? ' x' + times : ''), spell.color, times > 1 ? { pop: true } : {});
       }
@@ -8034,6 +8075,7 @@ export default class BattleScene extends Phaser.Scene {
       play('crash');
       screenShake(this, 0.01, 260);
       const base = tileToScreen(user.col, user.row);
+      burstRing(this, base.x, base.y, TILE_WIDTH * 2.2); // his ring of dust and rock over the ground (6.40)
       shockRing(this, base.x, base.y, TILE_WIDTH * 1.1, TILE_HEIGHT * 1.1);
       dustRing(this, base.x, base.y, 200);
       // sound: three pale rings rolling out, the floor and everyone near lit white-gold (18.23)

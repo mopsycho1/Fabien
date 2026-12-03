@@ -654,3 +654,8 @@ Rabdul (Oct 27, evening) keeps his job's own health (34) and is slower than Gaha
 - What each status says on the open unit card: src/data/conditions.json "describe". Each status has a "name" and a "text" (one plain line). A Verse or a hex shows the first sentence of its own "text" in src/data/spells.json; a song its "text" in src/data/songs.json. How many lines the card shows before "+n more": STATUS_LINES at the top of src/scenes/BattleScene.js (4).
 - The long-press words for the Dig up and Summon rows: src/data/tooltips.json "buttons" "Dig up" and "Summon".
 - How far the board dims behind the large winners on a wide victory screen: src/data/ending.json "dim".
+
+## Leftovers, 3 Dec (roadmap 13.1, 13.65, 6.68)
+- Hold (a turn ended without acting comes back sooner): HOLD_CT at the top of src/turnOrder.js (30).
+- Gravity, the echoed Slow: src/data/conditions.json "gravity" ("difficulty" 15, "dice" 3, "defense" 2), and its card lines in "describe" ("gravity", "kneeling").
+- His hit flashes: src/data/fxSlots.json "hits" ("size" in body heights, "frameMs" his timing).

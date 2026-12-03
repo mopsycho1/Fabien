@@ -272,7 +272,7 @@ These three were open. Each has an answer now so the build can go on. **Every on
 
 **11.2 Guard and Rest (roadmap 13.1). Default, Suleiman can change.**
 - **No Guard button and no Rest button for everyone in 1.0.** Guard stays a stance inside a clash. Rest stays what it is today: Layra's Meditate, items, and Poise coming back by itself outside a clash.
-- In their place, one small rule, **Hold: a fighter who ends its turn without acting keeps 30 on its charge meter, so its next turn comes sooner.** No healing and no damage cut. (Not built yet.)
+- In their place, one small rule, **Hold: a fighter who ends its turn without acting keeps 30 on its charge meter, so its next turn comes sooner.** No healing and no damage cut. (Built 3 Dec, roadmap 13.1: src/turnOrder.js HOLD_CT, BattleScene.endTurn; the word "Hold" floats over the fighter.)
 - Why: healing or blocking for free every turn makes battles longer, and the pace goal is 20 to 35 turns. It would also make Gaha stronger, which is Suleiman's own worry. Hold rewards timing and does not reward hiding.
 
 **11.3 Reward fast wins (roadmap 13.45). Default, Suleiman can change.**

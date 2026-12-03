@@ -211,17 +211,18 @@ export function afterglow(scene, x, y, element, { level = 2, depth = 80 } = {}) 
 //   gx, gy : the ground under it (the unit's feet)
 //   dir    : 1 = the blow came from the left, -1 from the right (sparks fly on)
 //   skip   : a unit that should not catch the light (none by default)
-export function impactLayers(scene, { x, y, gx = x, gy = y, element = 'steel', level = 2, dir = 1, depth = 80 } = {}) {
+//   core   : false leaves out the white-hot core (his drawn hit flash takes its place, 6.68); the soft halo stays
+export function impactLayers(scene, { x, y, gx = x, gy = y, element = 'steel', level = 2, dir = 1, depth = 80, core: hot = true } = {}) {
   const el = typeof element === 'string' ? elementOf(element) : element;
   fxLayerCount.impact++;
   const k = [0, 0.7, 1, 1.35, 1.7][level] || 1;
   scene.events.emit('fxlight', x, y, el.glow, 0.5 + 0.3 * k, 300); // the hit lights the fighters near it (18.58, when Fighter lighting is on)
   // 2. the flash: a white-hot core in a halo of the element's colour, two frames long
   if (has(scene, 'fx-glow')) {
-    const halo = scene.add.image(x, y, 'fx-glow').setBlendMode(ADD).setTint(el.glow).setDepth(depth + 1).setScale(0.3 * k).setAlpha(0.9);
+    const halo = scene.add.image(x, y, 'fx-glow').setBlendMode(ADD).setTint(el.glow).setDepth(depth + 1).setScale(0.3 * k).setAlpha(hot ? 0.9 : 0.45);
     scene.tweens.add({ targets: halo, scale: 0.62 * k, alpha: 0, duration: 150 + 40 * level, ease: 'Quad.easeOut', onComplete: () => halo.destroy() });
-    const core = scene.add.image(x, y, 'fx-glow').setBlendMode(ADD).setTint(el.core).setDepth(depth + 1.1).setScale(0.2 * k).setAlpha(1);
-    scene.tweens.add({ targets: core, scale: 0.09 * k, alpha: 0, duration: 90 + 20 * level, ease: 'Quad.easeIn', onComplete: () => core.destroy() });
+    const core = hot && scene.add.image(x, y, 'fx-glow').setBlendMode(ADD).setTint(el.core).setDepth(depth + 1.1).setScale(0.2 * k).setAlpha(1);
+    if (core) scene.tweens.add({ targets: core, scale: 0.09 * k, alpha: 0, duration: 90 + 20 * level, ease: 'Quad.easeIn', onComplete: () => core.destroy() });
   }
   // 3 and 4. the light it throws
   floorLight(scene, gx, gy, el.glow, { size: 0.8 * k, peak: 0.3 + 0.1 * level, ms: 260 + 90 * level });

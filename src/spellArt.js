@@ -57,6 +57,10 @@ const FILES = [
   'blast_orb_0', 'blast_orb_1', 'blast_orb_2', 'blast_orb_3',
   // the sand thrown up where a heavy hit lands (6.37, his 7 Nov 07:51 sheet; the north-east and north-west views)
   'sand_impact_ne', 'sand_impact_nw',
+  // his hit flashes (6.68, dev/tools/make_hit_fx.py): a cut, a bash, a pierce; two frames each, light, drawn added
+  'hit_slash_0', 'hit_slash_1', 'hit_blunt_0', 'hit_blunt_1', 'hit_pierce_0', 'hit_pierce_1',
+  // his shockwave ring seen from above (6.40, chat 1304), for Tayo's Sonic Burst
+  'sonic_ring',
 ];
 const PAINTED = (key) => /^(sj_|swift_swirl|swift_trail|death_|fury_cast|fury_ground|earth_cast|earth_crystal|spike_|dust_ring_|sand_impact)/.test(key);
 
@@ -411,6 +415,33 @@ function flipbook(scene, keys, x, y, { frameMs = 55, scale = 1, depth = 79, orig
   if (!PAINTED(keys[0])) img.setBlendMode(Phaser.BlendModes.ADD);
   keys.forEach((k, i) => scene.time.delayedCall(i * frameMs, () => img.active && img.setTexture('fx:' + k)));
   scene.tweens.add({ targets: img, alpha: 0, delay: keys.length * frameMs + hold, duration: fade, onComplete: () => img.destroy() });
+  return img;
+}
+
+// 6.68 (Suleiman 18 and 19 Nov: "a means of making hits appear more impactful"): his hit flash on the target as a
+// blow lands, by the attack. kind: 'slash', 'blunt' or 'pierce'. (x, y) the middle of the body, body its height in
+// pixels (the size follows the fighter, 6.64, never the picture); dir mirrors it for a blow from the other side.
+// A small hit gets a smaller flash, a finishing one a bigger flash. Returns the picture, or null.
+export function hitFlash(scene, kind, x, y, body, dir = 1, { level = 2, depth = 81 } = {}) {
+  const info = fxSlots.hits && fxSlots.hits[kind];
+  const keys = info ? range('hit_' + kind, info.frames) : [];
+  if (!keys.length || !has(scene, keys)) return null;
+  const across = body * info.size * (0.8 + 0.12 * level);
+  const scale = across / scene.textures.get('fx:' + keys[0]).getSourceImage().width;
+  const img = flipbook(scene, keys, x, y, { frameMs: info.frameMs, scale, depth, originY: 0.5, flip: dir < 0, fade: 120 });
+  scene.events.emit('fxlight', x, y, 0xffd9a0, 0.8, 260);
+  return img;
+}
+
+// 6.40: his shockwave ring (chat 1304) spreading over the ground from (x, y) to rx across, flattened to the board's
+// slant, then fading. Under the code rings of shockRing (effects.js), which keep the bright edge. Returns it, or null.
+export function burstRing(scene, x, y, rx, { ms = 560, depth = 78 } = {}) {
+  if (!has(scene, ['sonic_ring'])) return null;
+  const src = scene.textures.get('fx:sonic_ring').getSourceImage();
+  const full = (2 * rx) / (src.width * 0.86); // (the drawn ring fills about 86 percent of its picture)
+  const img = scene.add.image(x, y, 'fx:sonic_ring').setDepth(depth).setBlendMode(Phaser.BlendModes.ADD).setScale(full * 0.2, full * 0.2 * 0.75).setAlpha(1);
+  scene.tweens.add({ targets: img, scaleX: full, scaleY: full * 0.75, duration: ms, ease: 'Cubic.easeOut' }); // (his photo is 3 to 2; the board's tiles 2 to 1)
+  scene.tweens.add({ targets: img, alpha: 0, delay: ms * 0.45, duration: ms * 0.75, onComplete: () => img.destroy() });
   return img;
 }
 

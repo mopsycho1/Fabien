@@ -247,6 +247,28 @@
      "layer": "behind"
     }
    }
+  },
+  "gravity": {
+   "cast": 6,
+   "loop": 0,
+   "frameMs": 80,
+   "scale": 0.5,
+   "feetY": 0.4,
+   "castMs": 140,
+   "fit": {
+    "cast": {
+     "h": 190,
+     "w": 226,
+     "mx": 131,
+     "my": 275,
+     "by": 370,
+     "W": 262,
+     "H": 412,
+     "k": 1.3,
+     "anchor": "base",
+     "layer": "behind"
+    }
+   }
   }
  },
  "spells": {
@@ -1012,6 +1034,24 @@
    "fury": "#ff5a3a",
    "stone": "#e0b878",
    "renewal": "#7fe0cc"
+  }
+ },
+ "hits": {
+  "note": "Roadmap 6.68: his hit flashes (dev/tools/make_hit_fx.py). Two frames each, played on the target as a blow lands, by the attack: slash (a cut), blunt (a bash), pierce (a spear Thrust or an arrow). frameMs is his own; size is the picture across, in body heights (the drawing fills about half of it).",
+  "slash": {
+   "frames": 2,
+   "frameMs": 90,
+   "size": 1.8
+  },
+  "blunt": {
+   "frames": 2,
+   "frameMs": 80,
+   "size": 1.8
+  },
+  "pierce": {
+   "frames": 2,
+   "frameMs": 80,
+   "size": 1.8
   }
  }
 }

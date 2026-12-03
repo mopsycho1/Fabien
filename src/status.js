@@ -104,6 +104,7 @@ export function statMod(unit, stat) {
   if (exposed && exposed[stat]) mod -= exposed[stat];
   // slammed into a wall: it fights worse for a moment (conditions.json)
   if (isDisoriented(unit) && ['attack', 'defense', 'evade'].includes(stat)) mod -= conditions.disoriented[stat];
+  if (stat === 'defense' && isKneeling(unit)) mod -= conditions.gravity.defense; // kneeling under Gravity (13.65)
   if (stat === 'defense') mod += wardDefense(unit); // next to Sudeen (19.3): armour, so it stacks with any Verse
   mod += songMod(unit, stat); // the Songstress's songs (19.10): never a buff, capped at +3 a stat
   return mod;
@@ -382,6 +383,30 @@ export function applySlow(unit, spellId, power = 1) {
   unit.speed -= loss;
   unit.ct -= spell.delay * power;
   status.hex = { id: spellId, turnsLeft: spell.turns, speedLoss: loss };
+  // 13.65: a doubled Slow (Husk's Echo) is Gravity; a plain one replaces it with plain Slow
+  status.gravity = power >= 2 && spell.kind === 'hex' ? { kneeling: false } : null;
+}
+
+// ---------- Gravity (roadmap 13.65, conditions.json "gravity") ----------
+
+export function hasGravity(unit) {
+  return !!(unit && unit.status && unit.status.gravity);
+}
+
+export function isKneeling(unit) {
+  return !!(unit && unit.status && unit.status.gravity && unit.status.gravity.kneeling);
+}
+
+// The roll to stay standing (when Gravity lands) or to stand up again (at the start of each of its turns):
+// dice + the higher of Defense and Magic Defense, against the difficulty. Sets kneeling. Returns { total, kneeling }, or null.
+export function rollGravity(unit, random = Math.random) {
+  const g = unit && unit.status && unit.status.gravity;
+  if (!g) return null;
+  const G = conditions.gravity;
+  let total = Math.max(unit.defense || 0, unit.magicDefense || 0);
+  for (let i = 0; i < G.dice; i++) total += 1 + Math.floor(random() * 6);
+  g.kneeling = total < G.difficulty;
+  return { total, kneeling: g.kneeling };
 }
 
 export function hexOf(unit) {
@@ -469,7 +494,7 @@ export function applyPinned(unit) {
 
 export function isPinned(unit) {
   // (an arrow's pin, 19.6, or held by a foe's spirit that took over a clash, 28 Nov: no walking, no moving skills)
-  return !!(unit && ((unit.status && unit.status.pinned) || unit.heldBySpirit));
+  return !!(unit && ((unit.status && unit.status.pinned) || unit.heldBySpirit || isKneeling(unit))); // (kneeling under Gravity too, 13.65)
 }
 
 // ---------- The archer's Poison Weapon and Prime Bow (1.82) ----------
@@ -700,6 +725,7 @@ export function tickBuff(unit) {
     if (status.hex.turnsLeft <= 0) {
       unit.speed += status.hex.speedLoss;
       status.hex = null;
+      status.gravity = null; // (Gravity ends with its Slow, 13.65)
     }
   }
   if (status.enchant) {
@@ -763,6 +789,7 @@ export function statusTags(unit) {
   if (statusOf(unit).rooted) tags.push({ text: 'ROOTED', color: '#d9b77a' }); // Gaha standing his ground under Earth's Bulwark (no icon yet)
   if (statusOf(unit).stunned) tags.push({ text: 'STUNNED', color: '#ffe08a', icon: 'stunned' });
   if (statusOf(unit).disoriented) tags.push({ text: 'DISORIENTED', color: '#e3a8ff', icon: 'disoriented' }); // slammed into a wall
+  if (statusOf(unit).gravity) tags.push(statusOf(unit).gravity.kneeling ? { text: 'KNEELING', color: '#b48cff', icon: 'slow' } : { text: 'GRAVITY', color: '#b48cff' }); // an echoed Slow (13.65)
   if (statusOf(unit).pinned) tags.push({ text: 'PINNED', color: '#d9b77a' }); // the archer's Pinning Shot (19.6)
   if (unit.heldBySpirit) tags.push({ text: 'HELD', color: '#8fe0b0' }); // a foe's spirit took over the clash (28 Nov)
   // the Songstress (19.10): her Rhythm on her, her songs on whoever carries them

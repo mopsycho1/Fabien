@@ -392,6 +392,12 @@
       "anchor": "keep",
       "originX": 0.5,
       "originY": 0.8
+    },
+    "buff_gravity_cast": {
+      "frames": 6,
+      "anchor": "boxbase",
+      "originX": 0.5,
+      "originY": 0.9
     }
   }
 }

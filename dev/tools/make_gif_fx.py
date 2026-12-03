@@ -92,6 +92,8 @@ FILES = {
     'sfx_umbra_vortex': ('Umbra (Gadara\'s spell)/Purple Gravitational Vortex Animation.gif', 'keep', 0.5, 0.75),  # Singularity resolves
     # Layra's Slow (6.79, 21 Nov): folder INBOX/2026-11-19/email, ONLY=buff_slow_cast. "Animated Purple Gravity Vortex" (the denser one) is Gravity: it waits for 13.65.
     'buff_slow_cast': ('Animated Purple Gravity Vortex/Glowing Purple Slow Spell Animation.gif', 'boxbase', 0.5, 0.9),   # a ring on the floor, a column of light rising
+    # Gravity (13.65, 3 Dec): the echoed Slow, same folder, ONLY=buff_gravity_cast
+    'buff_gravity_cast': ('Animated Purple Gravity Vortex/Animated Purple Gravity Vortex.gif', 'boxbase', 0.5, 0.9),   # the same ring, stacked rings and a spiral
     # Gaha's Lunge (6.72, 21 Nov): folder INBOX/2026-11-19/email, ONLY=sfx_lunge_dust,sfx_lunge_impact
     'sfx_lunge_dust': ('Gaha updated character sheet/Gaha updated character sheet/Skill and Effect-Lunge/Dust from leap.gif', 'keep', 0.5, 0.85),       # where he leaves the ground
     'sfx_lunge_impact': ('Gaha updated character sheet/Gaha updated character sheet/Skill and Effect-Lunge/Attack impact animated.gif', 'keep', 0.5, 0.7),   # where the spear lands
@@ -216,7 +218,7 @@ def main():
             slots['spells'][name[4:]] = {**slots['spells'].get(name[4:], {}), **info}
         else:
             _, verse, part = name.split('_')
-            vid = {'swiftness': 'swiftness', 'fury': 'fury', 'stone': 'stone', 'renewal': 'renewal', 'haunt': 'haunt', 'blade': 'blade', 'slow': 'slow', 'kindle': 'kindle'}[verse]
+            vid = {'swiftness': 'swiftness', 'fury': 'fury', 'stone': 'stone', 'renewal': 'renewal', 'haunt': 'haunt', 'blade': 'blade', 'slow': 'slow', 'gravity': 'gravity', 'kindle': 'kindle'}[verse]
             slot = slots['buffs'].setdefault(vid, {'cast': 0, 'loop': 0, 'frameMs': 80, 'scale': 0.5, 'feetY': 0.4})
             slot[part] = len(frs); slot[part + 'Ms'] = ms[0]
         made.append(name)
