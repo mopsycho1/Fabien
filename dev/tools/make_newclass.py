@@ -122,6 +122,7 @@ RIM = {'leol': 0.09, 'thief': 0.05, 'songstress': 0.05}
 BACK = {'leol': 0.10, 'thief': 0.0, 'songstress': 0.0}   # deslab back: the band along the slab's back edges cleared by the edge's own colour (1.113)
 # (not on the Hammer Strike: its steel head lies on the tile and is the same grey as the tile's lit edge; restoring it by colour
 # picked his trousers instead, 26 Nov. That sheet keeps its edges until a cleaner cut: logged in 1.113)
+FEET = {'songstress': 0.35}   # 1.134: put back the gold on the tile's top (restore_feet)
 NO_BACK = ('leol_hstrike', 'leol_hraise', 'leol_down')   # (hammer raise and down: the band took his legs in one view, 26 Nov)
 
 def restore_steel(raw, a, min_px=30):
@@ -369,6 +370,7 @@ def cut_cell(sheet, i, cl, box, prefix):
         a = deslab(detile(a, common=COMMON[prefix]), geom=g, colour=False, rim=0.05 if sheet in NO_BACK else RIM[prefix], raw=raw, back=0 if sheet in NO_BACK else BACK[prefix]) if g and not sheet.endswith('ambush') else detile(a, common=COMMON[prefix])
         # (the ambush is a leap above the tile: its outline is not the slab's)
         if not sheet.endswith('ambush') and name not in NO_BODY: a = add_body(a, raw, g)   # 1.119: the feet and legs the colour clean-up took with the tile
+        if prefix in FEET: a = restore_feet(a, raw, g, FEET[prefix])   # 1.134: her gold boots on the tile
         # loose pieces low down (a shadow or blood under the victory pose)
         from scipy import ndimage as nd
         bb = Image.fromarray(a).getbbox()
@@ -379,6 +381,30 @@ def cut_cell(sheet, i, cl, box, prefix):
                 for i in range(1, n + 1):
                     if sz[i - 1] < 0.25 * sz.max() and tops[i - 1] > bb[1] + 0.72 * (bb[3] - bb[1]): a[lab == i, 3] = 0
     return a, raw
+
+def restore_feet(a, raw, g, gold=0.35):
+    """1.134 (Suleiman 30 Nov: "her legs disappear when she faces southeast"). The Songstress's boots are gold and stand on the
+    tile's top face; the floor clean-up and the body model both took them with the tile in her front views. Put back from the
+    untouched cut what lies on the top face and is gold (blue under "gold" times the red), not the tile's soft pink-grey or
+    her grey shadow, when it joins what is kept of her."""
+    from scipy import ndimage as nd
+    from detile import _poly_mask
+    if g is None: return a
+    h, w = raw.shape[:2]
+    xl, ylt, xr, yrt, xf, yft, yt, th = g
+    top = _poly_mask(h, w, [(xl, ylt), (xf, yft), (xr, yrt), (xl + xr - xf, yt)])
+    gone = top & (raw[..., 3] > 128) & (a[..., 3] < 20)
+    if gone.sum() < 20: return a
+    rgb = raw[..., :3].astype(float)
+    # gold and its dark brown straps have almost no blue (189 88 21, 108 44 14: blue a tenth of red); the tile is a soft
+    # pink-grey (172 113 97) and her shadow on it a duller grey (107 70 66): blue over half the red
+    cand = gone & (rgb[..., 2] < gold * rgb[..., 0]) & (rgb[..., 0] > 40)
+    cand = nd.binary_opening(cand, iterations=1)   # single specks of the tile's texture stay out
+    keep = a[..., 3] > 20
+    lab, n = nd.label(nd.binary_dilation(cand, iterations=1) | keep)
+    joined = cand & np.isin(lab, [i for i in np.unique(lab[keep]) if i])
+    out = a.copy(); out[joined] = raw[joined]
+    return out
 
 def drop_plates(a):
     """29 Nov, the Songstress: her compass plates stand BESIDE her (not under her, as on Leol's and the Thief's sheets), so the

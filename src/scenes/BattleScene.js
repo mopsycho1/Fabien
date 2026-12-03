@@ -106,7 +106,7 @@ import { testMode, setTestMode, fieldedEntries, startingLineUp } from '../lineup
 import { queueBattleArt, fighterIds, showLoadBar, retryFailedArt } from '../battleLoad.js';
 import { pauseBackgroundDownload } from '../prefetch.js';
 import { artUrl } from '../artUrl.js';
-import { MAPS, resolveMap, mapLook } from '../maps.js'; // the maps: the Hidden Cavern, Layered and Classic (11.13), and the old test map
+import { MAPS, resolveMap, mapLook, startsFor, rememberedStarts } from '../maps.js'; // the maps: the Hidden Cavern, Layered and Classic (11.13), and the old test map
 // The maps a battle can be fought on. A battle in story.json can name one
 // ("map": "cavern"); the game uses the Hidden Cavern otherwise.
 let mapData = MAPS.cavern; // the map of the battle being played (set in create)
@@ -350,13 +350,16 @@ export default class BattleScene extends Phaser.Scene {
     // (the map says where each unit starts: "starts" in its file)
     // A character the map has no start tile for (one added later, 18.30) stands on a free tile on its own side:
     // the nearest free tile to its side's start tiles, so it lines up with its team.
-    const taken = new Set(Object.values(mapData.starts || {}).map((t) => t[0] + ',' + t[1]));
+    // (18.67: the select's Start positions pick: the map's own tiles, or the opposite-sides ones)
+    this.startMode = (typeof window !== 'undefined' && window.__startsMode) || rememberedStarts();
+    const starts = startsFor(mapData, this.startMode);
+    const taken = new Set(Object.values(starts).map((t) => t[0] + ',' + t[1]));
     const startAt = (entry) => {
       const home = unitData.find((u) => u.id === entry.id);
       const swapped = home && home.side !== entry.side; // (moved to the other side, by the select or a balance run: no start tile of its own there)
-      const at = !swapped && mapData.starts && mapData.starts[entry.id];
+      const at = !swapped && starts[entry.id];
       if (at) return { ...entry, col: at[0], row: at[1] };
-      const mine = unitData.filter((u) => u.side === entry.side && mapData.starts && mapData.starts[u.id]).map((u) => mapData.starts[u.id]);
+      const mine = unitData.filter((u) => u.side === entry.side && starts[u.id]).map((u) => starts[u.id]);
       if (!mine.length) return entry;
       let best = null, bestD = Infinity;
       for (let c = 0; c < GRID_SIZE; c++) for (let r = 0; r < GRID_SIZE; r++) {
@@ -373,6 +376,8 @@ export default class BattleScene extends Phaser.Scene {
     this.lineUp = { alsoFighting: mapData.alsoFighting || [], sittingOut: mapData.sittingOut || [] };
     this.units = fieldedEntries(mapData, this.chosenLineUp).map((entry) => this.createUnit(buildUnit(startAt(entry), jobs)));
     for (const u of this.units) if (u.grip) u.attackName = gripAttackName(u); // Gadara: Fork Strike or Blade Strike
+    // on the flanks (18.67) the usual start facing (heroes up-right, enemies down-left) would look past the foe: face the nearest one
+    if (this.startMode === 'opposite') for (const u of this.units) if (u.alive && u.view) this.faceNearestOpponent(u);
 
     installLighting(this); // only with ?light in the address (roadmap 1.38)
     installFighterLight(this); // the torches and effects light the fighters (18.58, Settings: Fighter lighting)
@@ -1798,6 +1803,22 @@ export default class BattleScene extends Phaser.Scene {
       if (!sp.view || !sp.view.active) continue;
       const p = tileToScreen(sp.col, sp.row);
       sp.view.setPosition(p.x, p.y).setDepth(depthFor(sp.col, sp.row) + 1); // its base is the tile's middle, like a unit's feet (1.35)
+    }
+    // Kofi's spirits and the Thief's traps stand on tiles too (1.140: the spirits stayed where they were on the screen)
+    for (const sp of this.spirits || []) {
+      if (!sp.view || !sp.view.active) continue;
+      const p = tileToScreen(sp.col, sp.row);
+      sp.view.setPosition(p.x, p.y).setDepth(depthFor(sp.col, sp.row) + 1);
+    }
+    for (const sm of this.smokes || []) {
+      if (!sm.cloud || !sm.cloud.moveTo) continue;
+      const p = tileToScreen(sm.col, sm.row);
+      sm.cloud.moveTo(p.x, p.y, depthFor(sm.col, sm.row) + 2); // Smoke Bomb clouds too
+    }
+    for (const t of this.traps || []) {
+      if (!t.view || !t.view.active) continue;
+      const p = tileToScreen(t.col, t.row);
+      t.view.setPosition(p.x, p.y).setDepth(depthFor(t.col, t.row) + 0.3);
     }
     for (const u of this.units) if (u.alive) this.faceNearestOpponent(u);
     this.refreshEngagementMarks();

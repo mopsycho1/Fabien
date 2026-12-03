@@ -1288,6 +1288,7 @@
     "note_windup": "15 Nov (roadmap 6.52, 18.29): his drawn wind-up and release, four views each (dev/tools/make_gaha_windup.py). throw = the wind-up before Spear Throw, throwRelease = the release, strikeWindup = the same wind-up shown before his melee strike. Down-right is the down-left picture flipped.",
     "note_n18": "18 Nov sheets, wired 21 Nov (6.72, dev/tools/make_gaha_new.py): the new neutral (spear on the shoulder) is his standing in four facings, the battle damaged sheets his weak look in four facings, the Lunge leap and Lunge attack sheets the poses lungeLeap and lungeAttack (BattleScene.castLunge).",
     "note_attack_26nov": "26 Nov (1.106, Suleiman 23 Nov 07:26: \"Gaha is still using the skeleton we set up back when ... his lunge attack don't even animate right because he used that attack animation\"). CAUSE: his Attack played the old frame-by-frame thrust (gaha_thrust_0 to 5, thrustUp, 6.3, from the skeleton-era test), and BattleScene let those frames override any strike picture, the Lunge's own included. Those two moves are gone from here (the files stay in public/art); his Attack now strikes with his newest drawn thrust, the 18 Nov \"Gaha lunge attack\" sheet (four true views, the same as lungeAttack), after his drawn wind-up (strikeWindup).",
+    "note_walk": "1.132 (30 Nov, Baiyee: his walk looked like his body turning on the spot): his three old walk frames (gaha_iso_walk0 to 2, from his first look, up-left only) are no longer wired; he walks in code like every other fighter (src/codeWalk.js). The files stay in public/art.",
     "ruler": {
       "gaha_n_stand_upRight.png": {
         "footX": 0.61
@@ -1657,8 +1658,7 @@
         "footX": 0.527
       }
     },
-    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
-    "note_walk": "1.132 (30 Nov, Baiyee: his walk looked like his body turning on the spot): his three old walk frames (gaha_iso_walk0 to 2, from his first look, up-left only) are no longer wired; he walks in code like every other fighter (src/codeWalk.js). The files stay in public/art."
+    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here."
   },
   "h3": {
     "walkStyle": "sand",
@@ -3165,14 +3165,6 @@
           "file": "archer_ench_downRight.png",
           "originX": 0.5
         },
-        "upRight": {
-          "file": "archer_ench_upRight.png",
-          "originX": 0.4
-        },
-        "upLeft": {
-          "file": "archer_ench_upLeft.png",
-          "originX": 0.52
-        },
         "downLeft": {
           "file": "archer_ench_downLeft.png",
           "originX": 0.556
@@ -3184,14 +3176,6 @@
             "file": "archer_ench_downRight.png",
             "originX": 0.5
           },
-          "upRight": {
-            "file": "archer_ench_upRight.png",
-            "originX": 0.4
-          },
-          "upLeft": {
-            "file": "archer_ench_upLeft.png",
-            "originX": 0.52
-          },
           "downLeft": {
             "file": "archer_ench_downLeft.png",
             "originX": 0.556
@@ -3201,14 +3185,6 @@
           "downRight": {
             "file": "archer_ench_downRight.png",
             "originX": 0.5
-          },
-          "upRight": {
-            "file": "archer_ench_upRight.png",
-            "originX": 0.4
-          },
-          "upLeft": {
-            "file": "archer_ench_upLeft.png",
-            "originX": 0.52
           },
           "downLeft": {
             "file": "archer_ench_downLeft.png",
@@ -3220,20 +3196,13 @@
             "file": "archer_ench_downRight.png",
             "originX": 0.5
           },
-          "upRight": {
-            "file": "archer_ench_upRight.png",
-            "originX": 0.4
-          },
-          "upLeft": {
-            "file": "archer_ench_upLeft.png",
-            "originX": 0.52
-          },
           "downLeft": {
             "file": "archer_ench_downLeft.png",
             "originX": 0.556
           }
         }
-      }
+      },
+      "note_1137": "1.137 (3 Dec): the 29 Oct flaming-bow sheet has only front views (her face shows in all four). Facing up she now keeps her own back views (art.js coversFacing); the flame sparks stay on her."
     },
     "hurtFaces": [
       "archer_face_fall0.png",
@@ -3406,14 +3375,6 @@
       "archer_ench_downRight.png": {
         "scale": 2.68,
         "footX": 0.53
-      },
-      "archer_ench_upRight.png": {
-        "scale": 2.68,
-        "footX": 0.277
-      },
-      "archer_ench_upLeft.png": {
-        "scale": 2.68,
-        "footX": 0.545
       },
       "archer_ench_downLeft.png": {
         "scale": 2.68,
@@ -5338,20 +5299,28 @@
       },
       "guard": {
         "downLeft": {
-          "file": "gadara_guard_f1.png",
-          "originX": 0.144
+          "file": "gadara_guard_f2.png",
+          "originX": 0.143
         },
-        "upLeft": {
+        "downRight": {
+          "file": "gadara_guard_f4.png",
+          "originX": 0.14
+        },
+        "upRight": {
           "file": "gadara_guard_f3.png",
           "originX": 0.102
         }
       },
       "dodge": {
         "downLeft": {
-          "file": "gadara_guard_f1.png",
-          "originX": 0.144
+          "file": "gadara_guard_f2.png",
+          "originX": 0.143
         },
-        "upLeft": {
+        "downRight": {
+          "file": "gadara_guard_f4.png",
+          "originX": 0.14
+        },
+        "upRight": {
           "file": "gadara_guard_f3.png",
           "originX": 0.102
         }
@@ -5676,6 +5645,18 @@
         148,
         80
       ],
+      "gadara_guard_f2.png": [
+        20,
+        15,
+        75,
+        120
+      ],
+      "gadara_guard_f4.png": [
+        193,
+        20,
+        47,
+        157
+      ],
       "gadara_cleave_rear_f1.png": [
         57,
         8,
@@ -5855,8 +5836,11 @@
       "gadara_weak_f2.png": {
         "footX": 0.349
       },
-      "gadara_guard_f1.png": {
-        "footX": 0.185
+      "gadara_guard_f2.png": {
+        "footX": 0.232
+      },
+      "gadara_guard_f4.png": {
+        "footX": 0.331
       },
       "gadara_guard_f3.png": {
         "footX": 0.342
@@ -7285,8 +7269,7 @@
         "file": "thief_battle_1.png"
       },
       "downRight": {
-        "file": "thief_battle_1.png",
-        "flip": true
+        "file": "thief_battle_4.png"
       }
     },
     "weak": {
@@ -7301,8 +7284,7 @@
         "file": "thief_weak_1.png"
       },
       "downRight": {
-        "file": "thief_weak_1.png",
-        "flip": true
+        "file": "thief_weak_4.png"
       }
     },
     "poses": {
@@ -7333,8 +7315,7 @@
           "file": "thief_battle_1.png"
         },
         "downRight": {
-          "file": "thief_battle_1.png",
-          "flip": true
+          "file": "thief_battle_4.png"
         }
       },
       "ready": {
@@ -7349,8 +7330,7 @@
           "file": "thief_battle_1.png"
         },
         "downRight": {
-          "file": "thief_battle_1.png",
-          "flip": true
+          "file": "thief_battle_4.png"
         }
       },
       "guard": {
@@ -7364,8 +7344,7 @@
           "file": "thief_parry_3.png"
         },
         "downRight": {
-          "file": "thief_parry_3.png",
-          "flip": true
+          "file": "thief_parry_1.png"
         }
       },
       "dodge": {
@@ -7380,8 +7359,7 @@
           "file": "thief_dodge_1.png"
         },
         "downRight": {
-          "file": "thief_dodge_1.png",
-          "flip": true
+          "file": "thief_dodge_4.png"
         }
       },
       "hurt": {
@@ -7395,8 +7373,7 @@
           "file": "thief_hurt_3.png"
         },
         "downRight": {
-          "file": "thief_hurt_3.png",
-          "flip": true
+          "file": "thief_hurt_1.png"
         }
       },
       "down": {
@@ -7426,8 +7403,7 @@
           "file": "thief_victory_1.png"
         },
         "downRight": {
-          "file": "thief_victory_1.png",
-          "flip": true
+          "file": "thief_victory_4.png"
         }
       },
       "ambush": {
@@ -7501,6 +7477,7 @@
         "y": 0.0266
       }
     },
+    "note_1135": "1.135 (Suleiman 30 Nov: he 'isn't using the full range of his intercardinal points of view'). Read by the figure on facing_sheet.py: his battle stance (ready, windup), weak, dodge, guard (parry_1), hurt (hurt_1) and victory facing down-right now use their own drawn down-right views (battle_4, weak_4, dodge_4, parry_1, hurt_1, victory_4) in place of the down-left picture flipped. Up-left stays the up-right view flipped where no back view turned left was drawn.",
     "ruler": {
       "thief_stand_2.png": {
         "footX": 0.531
@@ -7508,11 +7485,11 @@
       "thief_stand_4.png": {
         "footX": 0.714
       },
-      "thief_stand_1.png": {
-        "footX": 0.367
-      },
       "thief_stand_3.png": {
         "footX": 0.654
+      },
+      "thief_stand_1.png": {
+        "footX": 0.367
       },
       "thief_battle_2.png": {
         "footX": 0.437
@@ -7520,11 +7497,17 @@
       "thief_battle_1.png": {
         "footX": 0.354
       },
+      "thief_battle_4.png": {
+        "footX": 0.255
+      },
       "thief_weak_2.png": {
         "footX": 0.436
       },
       "thief_weak_1.png": {
         "footX": 0.337
+      },
+      "thief_weak_4.png": {
+        "footX": 0.257
       },
       "thief_slash_2.png": {
         "footX": 0.357
@@ -7547,6 +7530,9 @@
       "thief_dodge_1.png": {
         "footX": 0.583
       },
+      "thief_dodge_4.png": {
+        "footX": 0.528
+      },
       "thief_hurt_2.png": {
         "footX": 0.391
       },
@@ -7555,6 +7541,9 @@
       },
       "thief_hurt_3.png": {
         "footX": 0.688
+      },
+      "thief_hurt_1.png": {
+        "footX": 0.449
       },
       "thief_down_1.png": {
         "footX": 0.471
@@ -7567,6 +7556,9 @@
       },
       "thief_victory_1.png": {
         "footX": 0.538
+      },
+      "thief_victory_4.png": {
+        "footX": 0.405
       },
       "thief_ambush_2.png": {
         "footX": 0.577
@@ -7633,17 +7625,17 @@
     },
     "battle": {
       "upLeft": {
-        "file": "songstress_battle_4.png"
+        "file": "songstress_drum_4.png"
       },
       "upRight": {
-        "file": "songstress_battle_4.png",
+        "file": "songstress_drum_4.png",
         "flip": true
       },
       "downLeft": {
-        "file": "songstress_battle_3.png"
+        "file": "songstress_drum_3.png"
       },
       "downRight": {
-        "file": "songstress_battle_3.png",
+        "file": "songstress_drum_3.png",
         "flip": true
       }
     },
@@ -7666,85 +7658,69 @@
     "poses": {
       "ready": {
         "upLeft": {
-          "file": "songstress_battle_4.png"
+          "file": "songstress_drum_4.png"
         },
         "upRight": {
-          "file": "songstress_battle_4.png",
+          "file": "songstress_drum_4.png",
           "flip": true
         },
         "downLeft": {
-          "file": "songstress_battle_3.png"
+          "file": "songstress_drum_3.png"
         },
         "downRight": {
-          "file": "songstress_battle_3.png",
+          "file": "songstress_drum_3.png",
           "flip": true
         }
       },
       "windup": {
         "upLeft": {
-          "file": "songstress_battle_4.png"
+          "file": "songstress_drum_4.png"
         },
         "upRight": {
-          "file": "songstress_battle_4.png",
+          "file": "songstress_drum_4.png",
           "flip": true
         },
         "downLeft": {
-          "file": "songstress_battle_3.png"
+          "file": "songstress_drum_3.png"
         },
         "downRight": {
-          "file": "songstress_battle_3.png",
+          "file": "songstress_drum_3.png",
           "flip": true
         }
       },
       "guard": {
         "upLeft": {
-          "file": "songstress_battle_4.png"
+          "file": "songstress_drum_4.png"
         },
         "upRight": {
-          "file": "songstress_battle_4.png",
+          "file": "songstress_drum_4.png",
           "flip": true
         },
         "downLeft": {
-          "file": "songstress_battle_3.png"
+          "file": "songstress_drum_3.png"
         },
         "downRight": {
-          "file": "songstress_battle_3.png",
+          "file": "songstress_drum_3.png",
           "flip": true
         }
       },
       "attack": {
         "upLeft": {
-          "file": "songstress_drum_4.png"
+          "file": "songstress_battle_4.png"
         },
         "upRight": {
-          "file": "songstress_drum_4.png",
+          "file": "songstress_battle_4.png",
           "flip": true
         },
         "downLeft": {
-          "file": "songstress_drum_3.png"
+          "file": "songstress_battle_3.png"
         },
         "downRight": {
-          "file": "songstress_drum_3.png",
+          "file": "songstress_battle_3.png",
           "flip": true
         }
       },
       "cast": {
-        "upLeft": {
-          "file": "songstress_drum_4.png"
-        },
-        "upRight": {
-          "file": "songstress_drum_4.png",
-          "flip": true
-        },
-        "downLeft": {
-          "file": "songstress_drum_3.png"
-        },
-        "downRight": {
-          "file": "songstress_drum_3.png",
-          "flip": true
-        }
-      },
-      "chant": {
         "upLeft": {
           "file": "songstress_battle_4.png"
         },
@@ -7757,6 +7733,22 @@
         },
         "downRight": {
           "file": "songstress_battle_3.png",
+          "flip": true
+        }
+      },
+      "chant": {
+        "upLeft": {
+          "file": "songstress_drum_4.png"
+        },
+        "upRight": {
+          "file": "songstress_drum_4.png",
+          "flip": true
+        },
+        "downLeft": {
+          "file": "songstress_drum_3.png"
+        },
+        "downRight": {
+          "file": "songstress_drum_3.png",
           "flip": true
         }
       },
@@ -7873,36 +7865,48 @@
         }
       }
     },
+    "portrait": "songstress_face.png",
+    "shout": "songstress_face_singing.png",
+    "portraitHurt": "songstress_face_startled.png",
+    "note_expressions": "Her seven faces (design sheet, dev/tools/make_songstress_faces.py): calm is the portrait, singing the cut-in cry (shout), startled the hurt face. Profile, back, looking up and eyes closed are cut but not wired.",
+    "clash": {
+      "file": "clash/songstress_clash.webp",
+      "tip": 0.966,
+      "name": {
+        "file": "clash/songstress_clash_name.webp",
+        "x": 0.5525,
+        "y": 0.0266
+      }
+    },
+    "note_1133": "1.133 (Suleiman 30 Nov: in her ready stance she was already drawn striking the drum). The 'Cardinal Drum' sheet has the stick ON the drum (the beat) and the 'Drumming' sheet has it raised (about to play): her battle stance, ready, windup, guard and chant now use the raised stick, her attack and cast the stick on the drum. 1.134: her front views are recut with their gold boots back (make_newclass.py restore_feet).",
     "ruler": {
       "songstress_stand_1.png": {
-        "footX": 0.41
-      },
-      "songstress_stand_3.png": {
-        "footX": 0.45
+        "footX": 0.403
       },
       "songstress_stand_4.png": {
-        "footX": 0.587
-      },
-      "songstress_battle_4.png": {
-        "scale": 1.2,
-        "footX": 0.478
-      },
-      "songstress_battle_3.png": {
-        "scale": 1.2,
-        "footX": 0.451
-      },
-      "songstress_weak_4.png": {
-        "scale": 1.15
-      },
-      "songstress_weak_3.png": {
-        "scale": 1.15
+        "footX": 0.605
       },
       "songstress_drum_4.png": {
         "scale": 1.15
       },
       "songstress_drum_3.png": {
         "scale": 1.15,
-        "footX": 0.449
+        "footX": 0.469
+      },
+      "songstress_weak_4.png": {
+        "scale": 1.15
+      },
+      "songstress_weak_3.png": {
+        "scale": 1.15,
+        "footX": 0.53
+      },
+      "songstress_battle_4.png": {
+        "scale": 1.2,
+        "footX": 0.479
+      },
+      "songstress_battle_3.png": {
+        "scale": 1.2,
+        "footX": 0.475
       },
       "songstress_hurt_4.png": {
         "scale": 1.1
@@ -7923,31 +7927,17 @@
         "footX": 0.56
       },
       "songstress_kneel_3.png": {
-        "scale": 1.1,
-        "footX": 0.546
+        "scale": 1.1
       },
       "songstress_down_1.png": {
         "scale": 0.9,
-        "footX": 0.472
+        "footX": 0.473
       },
       "songstress_down_4.png": {
         "scale": 0.9,
-        "footX": 0.473
+        "footX": 0.482
       }
     },
-    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here.",
-    "portrait": "songstress_face.png",
-    "shout": "songstress_face_singing.png",
-    "portraitHurt": "songstress_face_startled.png",
-    "note_expressions": "Her seven faces (design sheet, dev/tools/make_songstress_faces.py): calm is the portrait, singing the cut-in cry (shout), startled the hurt face. Profile, back, looking up and eyes closed are cut but not wired.",
-    "clash": {
-      "file": "clash/songstress_clash.webp",
-      "tip": 0.966,
-      "name": {
-        "file": "clash/songstress_clash_name.webp",
-        "x": 0.5525,
-        "y": 0.0266
-      }
-    }
+    "note_ruler": "Size ruler (roadmap 18.2): how much each picture is scaled when drawn so the head is the same size as in the standing picture (\"scale\"), where the ground is down the picture (\"feet\", 1 = the bottom edge), and where the feet are across it (\"footX\", checklist B3: that point sits on the middle of the tile). Written by dev/tools/ruler.py; hand corrections go in dev/tools/ruler_marks.json, not here."
   }
 }

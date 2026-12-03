@@ -18,6 +18,7 @@ MARKS = {
     'gadara_battle_f1.png': [165, 15, 5, 98], 'gadara_battle_f4.png': [25, 15, 180, 100], 'gadara_battle_f2.png': [145, 18, 3, 78], 'gadara_battle_f3.png': [8, 22, 170, 92],
     'gadara_weak_f3.png': [170, 20, 3, 120], 'gadara_weak_f2.png': [150, 22, 35, 75],
     'gadara_guard_f1.png': [185, 15, 15, 200], 'gadara_guard_f3.png': [215, 15, 148, 80],
+    'gadara_guard_f2.png': [20, 15, 75, 120], 'gadara_guard_f4.png': [193, 20, 47, 157],   # 1.136 (3 Dec): f2 blocks to the left; its butt end is behind his arm, carried on
     'gadara_cleave_rear_f1.png': [57, 8, 195, 78], 'gadara_cleave_rear_f3.png': [31, 45, 172, 10],
     'gadara_strike_f1.png': [172, 55, 5, 175], 'gadara_strike_f3.png': [185, 70, 244, 72],
     'gadara_cleave_land_f1.png': [120, 145, 15, 200], 'gadara_cleave_land_f3.png': [118, 112, 5, 172],

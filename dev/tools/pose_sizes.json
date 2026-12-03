@@ -552,6 +552,11 @@
     "size": 1.0,
     "why": "21 Nov, next to standing at the size drawn: head and feet",
     "h": 0.896
+   },
+   "gadara_guard": {
+    "size": 1.0,
+    "why": "3 Dec (1.136): recut with his left-blocking view (f2, head in profile, which the finder reads at 0.89); next to standing at the size drawn, head and feet match",
+    "h": 1.0
    }
   },
   "h5": {

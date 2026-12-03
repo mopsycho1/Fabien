@@ -149,12 +149,12 @@
    "upRight": {
     "file": "songstress_stand_1.png",
     "flip": false,
-    "sha1": "68c7e6d9e06f"
+    "sha1": "f6389216f0f0"
    },
    "downLeft": {
     "file": "songstress_stand_4.png",
     "flip": false,
-    "sha1": "2f9bf3b7cf3b"
+    "sha1": "27ef6f423670"
    }
   }
  }

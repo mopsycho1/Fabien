@@ -70,11 +70,20 @@ export function smokeCloud(scene, x, y, depth, { growMs = 130 } = {}) {
     cloud.setVisible(false); // no pictures: the puffs alone
   }
   // the drift and the breath: the cloud slides a little and swells and shrinks
-  const drift = scene.tweens.add({ targets: box, x: { from: x - 3, to: x + 3 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const driftAt = (cx) => scene.tweens.add({ targets: box, x: { from: cx - 3, to: cx + 3 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  let drift = driftAt(x);
   const breathe = scene.tweens.add({ targets: box, scaleX: 1.03, scaleY: 1.04, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   return {
     img: box,
     ms: growMs * smoke.cloud.length,
+    // the camera turned: the cloud goes to its tile's new place on the screen (1.140)
+    moveTo(nx, ny, nd) {
+      if (!box.active) return;
+      x = nx; y = ny; depth = nd;
+      drift.stop();
+      box.setPosition(nx, ny).setDepth(nd);
+      drift = driftAt(nx);
+    },
     clear(done) {
       if (!box.active) { if (done) done(); return 0; }
       puffs.stop(); // no new puffs; the old ones drift away

@@ -15,7 +15,7 @@
 import Phaser from 'phaser';
 import spells from './data/spells.json';
 import jobs from './data/jobs.json';
-import { tileToScreen, isInsideGrid, getHeight, depthFor } from './grid.js';
+import { tileToScreen, isInsideGrid, getHeight, depthFor, ROCK_LEVEL } from './grid.js';
 import { GRID_SIZE } from './config.js';
 import { getHitChance, getDamage, distance, hasClearShot } from './combat.js';
 import { applyBlinded, applyPoison, applyExposed, applyDisoriented, cooldownOf, canAfford } from './status.js';
@@ -273,7 +273,9 @@ export const newClassMethods = {
     if (!unit || !unit.alive) return;
     if (this.highest === undefined) {
       let h = 0;
-      for (let c = 0; c < GRID_SIZE; c++) for (let r = 0; r < GRID_SIZE; r++) h = Math.max(h, getHeight(c, r));
+      // only ground a fighter can stand on counts (19.12: on the layered cavern the two rocks at level 5 made it a height
+      // nobody could reach, so no one ever spotted him; now the lookouts, shrines and ledges at 3 do)
+      for (let c = 0; c < GRID_SIZE; c++) for (let r = 0; r < GRID_SIZE; r++) if (getHeight(c, r) < ROCK_LEVEL) h = Math.max(h, getHeight(c, r));
       this.highest = h;
     }
     if (getHeight(unit.col, unit.row) < this.highest) return;
@@ -371,7 +373,7 @@ export const newClassMethods = {
     view.fillStyle(0x2a1d12, 0.85).fillCircle(0, 0, 7).lineStyle(2, 0xe07a3a, 0.9).strokeCircle(0, 0, 7).fillStyle(0xe07a3a, 1).fillCircle(0, -1, 2);
     view.setPosition(p.x, p.y);
     view.setVisible(caster.side === 'hero');
-    this.boardObjects.push(view);
+    // (not in boardObjects: those are destroyed when the camera turns; placeEveryone moves it instead, 1.140)
     this.traps.push({ col: tile.col, row: tile.row, owner: caster, view });
     caster.stepsUsed = Infinity; caster.hasMoved = true; // he stays put this turn
     this.time.delayedCall(700, () => { if (caster.alive) this.showStanding(caster); onDone(); });

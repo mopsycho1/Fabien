@@ -38,7 +38,7 @@ STAND_PX = 300
 VIEWS = {
     'gadara_stand': {'downLeft': 1, 'downRight': 4, 'upLeft': 2, 'upRight': 3},   # 10.40: 1 faces down-left (was swapped)
     'gadara_battle': {'downLeft': 1, 'downRight': 4, 'upLeft': 2, 'upRight': 3},
-    'gadara_guard': {'downLeft': 1, 'upLeft': 3},
+    'gadara_guard': {'downLeft': 2, 'downRight': 4, 'upRight': 3},   # 1.136: read by the block (1, 3, 4 block to the upper right, 2 to the left; was 1 and 3 for the left facings)
     'gadara_strike': {'downLeft': 1, 'upRight': 3},
     'gadara_mask': {'downRight': 1, 'upLeft': 3},
     'gadara_unleash': {'downLeft': 4, 'upLeft': 3},
@@ -202,7 +202,7 @@ def feet_x(path):
 # ONLY=gadara_victory,alagara_victory cuts just those sheets and sets just their poses (POSE_OF) in art.json: some of
 # Gadara's older sources (INBOX/2026-11-06 and 2026-11-13b) are no longer on this Mac, so he cannot be cut whole again.
 ONLY = [x for x in os.environ.get('ONLY', '').split(',') if x]
-POSE_OF = {'gadara_victory': ('e5', ['victory']), 'alagara_victory': ('h5', ['victory'])}
+POSE_OF = {'gadara_victory': ('e5', ['victory']), 'gadara_guard': ('e5', ['guard', 'dodge']), 'alagara_victory': ('h5', ['victory'])}
 
 # Gadara's 13 Nov sheets (INBOX/2026-11-13b) are no longer on this Mac (21 Nov): a full recut keeps their pictures
 KEEP_IF_MISSING = {'gadara_hurt': ('e5', ['poses', 'hurt']), 'gadara_weak': ('e5', ['weak']), 'gadara_down': ('e5', ['poses', 'down'])}

@@ -266,7 +266,8 @@ export function standingFrame(id, facing, alert = false, buff = null, weak = fal
   const lookSet = look && ((!alert && look.standing) || look.battle); // enchanted: the flaming weapon (neutral or battle)
   // enchanted: the flame look, unless he is badly hurt and has a weak pose: the hurt look wins and the flame
   // effect is drawn over it by the aura (1.56)
-  if (lookSet && !(weak && entry.weak)) standing = lookSet;
+  // a look drawn only from the front (the archer's flaming bow, 1.137) keeps the base pictures for the facings it lacks
+  if (lookSet && coversFacing(lookSet, facing) && !(weak && entry.weak)) standing = lookSet;
   if (rooted && entry.rooted) standing = entry.rooted;
   return pickFacing(id, standing, facing);
 }
@@ -277,6 +278,12 @@ export function standingFrame(id, facing, alert = false, buff = null, weak = fal
 export function hasPaintedAura(id, buff) {
   const entry = art[id];
   return !!(entry && entry.auraPainted && entry.auraPainted.includes(buff));
+}
+
+// True if a set of facings has a picture for this facing, or its mirror (1.137: the archer's flaming-bow sheet has
+// only front views, so facing up she keeps her own back views instead of turning her face to the camera).
+function coversFacing(set, facing) {
+  return !!(set[facing] || set[OPPOSITE_SIDE[facing]]);
 }
 
 // The picture for a facing from a set of facings: the facing itself, or the
@@ -317,7 +324,9 @@ export function poseFrame(id, pose, side, facing = null) {
   const buffPose = form && (form[pose] || (near && form[near]));
   const el = entry.elementPoses ? elementOf(id) : null;
   const elPose = el && entry.elementPoses[el] && entry.elementPoses[el][pose];
-  const value = (look && look.poses && look.poses[pose]) || buffPose || elPose || (entry.poses && entry.poses[pose]) || (pose === 'attack' && entry.attack && entry.attack.right);
+  const lookPose = look && look.poses && look.poses[pose];
+  const wantFacing = facing || (side === 'left' ? 'downLeft' : 'downRight');
+  const value = (lookPose && (!isFacingSet(lookPose) || coversFacing(lookPose, wantFacing)) ? lookPose : null) || buffPose || elPose || (entry.poses && entry.poses[pose]) || (pose === 'attack' && entry.attack && entry.attack.right);
   if (!value) return null;
   if (isFacingSet(value)) return pickFacing(id, value, facing || (side === 'left' ? 'downLeft' : 'downRight'));
   return makeFrame(id, value, side === 'left');

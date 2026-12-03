@@ -3,7 +3,7 @@ import art from '../data/art.json';
 import jobs from '../data/jobs.json';
 import spells from '../data/spells.json';
 import bios from '../data/bios.json';
-import { MAPS, resolveMap, rememberMap, CAVERN_CHOICES, mapLook } from '../maps.js';
+import { MAPS, resolveMap, rememberMap, CAVERN_CHOICES, mapLook, START_CHOICES, rememberedStarts, rememberStarts } from '../maps.js';
 import { setMapLook } from '../board3d.js';
 import { framePanel, goldDiamond } from '../battleCard.js';
 import { textStyle } from '../hud.js';
@@ -82,6 +82,14 @@ export default class SelectScene extends Phaser.Scene {
     this.draw();
   }
 
+  // The Start positions pick (18.67): remembered on the device, read by the battle when it starts
+  pickStarts(id) {
+    if (id === rememberedStarts()) return;
+    rememberStarts(id);
+    play('click');
+    this.draw();
+  }
+
   // Test mode off (the story): the enemy side is the map's own, and none of those characters can be on the heroes' side
   lockEnemies() {
     if (testMode()) return;
@@ -145,6 +153,21 @@ export default class SelectScene extends Phaser.Scene {
         hit.on('pointerup', (ptr) => { if (Math.abs(ptr.y - ptr.downY) <= 12) this.pickMap(c.id); });
       });
       top = my + ph + S(10);
+      // Start positions (18.67): "Start: Standard" or "Start: Opposite sides", two pills under the map's; remembered too
+      const startNow = rememberedStarts();
+      const sy = top;
+      START_CHOICES.forEach((c, i) => {
+        const x = W / 2 + (i === 0 ? -m / 2 - pw : m / 2);
+        const on = c.id === startNow;
+        const g = add(this.add.graphics());
+        framePanel(g, x, sy, pw, ph, S(1) || 1, { alpha: on ? 0.9 : 0.55, line: on ? GOLD : 0x5a4630 });
+        if (on) g.fillStyle(0x8a5a1c, 0.55).fillRect(x + 3, sy + 3, pw - 6, ph - 6);
+        add(this.add.text(x + pw / 2, sy + ph / 2, c.label, textStyle(F.small, on ? '#f3e7c6' : '#9c8a66')).setOrigin(0.5));
+        const hit = add(this.add.rectangle(x, sy, pw, ph, 0x000000, 0.001).setOrigin(0, 0).setInteractive({ useHandCursor: true }));
+        hit.label = 'starts:' + c.id;
+        hit.on('pointerup', (ptr) => { if (Math.abs(ptr.y - ptr.downY) <= 12) this.pickStarts(c.id); });
+      });
+      top = sy + ph + S(10);
     }
 
     // the two sides

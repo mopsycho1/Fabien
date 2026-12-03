@@ -50,6 +50,7 @@ settings_for() {
     n116) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=h4,e1" ;; # Leol and the Thief (19.1, 19.2)
     n142) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=h4,e1" ;; # the Songstress (19.10)
     n143) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_KINGS=1 FABIEN_BENCH=" ;; # every fighter starts facing the other side (1.131)
+    n144) echo "FABIEN_MAP=cavern FABIEN_NEW=1 FABIEN_BENCH=e1" ;; # spirits, traps and smoke follow a camera turn (1.140); Detection high ground (19.12)
     n117) echo "FABIEN_MAP=cavern FABIEN_KINGS=1 FABIEN_BENCH=h4,e1" ;;
     n118) echo "FABIEN_MAP=cavern FABIEN_BENCH=h4,e1" ;; # Graphics 2.0 step 1 (26 Nov: 1.111, 18.56 to 18.61)
     n121) echo "FABIEN_MAP=cavern FABIEN_BENCH=h4" ;; # 27 Nov fixes (1.116 to 1.124)
