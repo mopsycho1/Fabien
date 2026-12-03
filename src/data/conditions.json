@@ -21,5 +21,168 @@
     "note": "Blinded (the archer's Smoke Bomb, roadmap 13.26): a unit next to the cloud cannot see. Until the end of its next turn every attack it makes has missPenalty less chance to hit (never below 5), and it cannot start a clash or take aim (Poison Arrow).",
     "missPenalty": 45,
     "turns": 1
+  },
+  "describe": {
+    "note": "Roadmap 18.40 (Suleiman 16 Nov: descriptions of status effects on the profile). The open unit card lists each status: its name, how many turns it has left, and this one line. Keys match src/statusText.js. A Verse or a hex uses its own text from spells.json; a song uses songs.json.",
+    "engaged": {
+      "name": "Engaged",
+      "text": "Locked in a clash with a foe: it can Press or try to Break away, not walk off."
+    },
+    "offBalance": {
+      "name": "Off-Balance",
+      "text": "Staggered: lower defense and evade, and weaker in a clash, until its own turn comes."
+    },
+    "exposed": {
+      "name": "Exposed",
+      "text": "Left open while Meditating: lower defense and evade until the trance ends."
+    },
+    "bloodied": {
+      "name": "Bloodied",
+      "text": "A stack for each hit taken (up to 3). While it Presses in a clash, each stack takes 1 off every hit."
+    },
+    "charge": {
+      "name": "Charge",
+      "text": "Damage the gauntlet soaked in Press, stored. Lose a beat and it all comes back as a counter-punch."
+    },
+    "riposte": {
+      "name": "Riposte",
+      "text": "Each Slip beat Gaha wins adds a stack; his next winning Slip hits harder. Losing a beat clears them."
+    },
+    "shield": {
+      "name": "Shield",
+      "text": "Aegis soaks this much damage before health is lost."
+    },
+    "ward": {
+      "name": "Ward",
+      "text": "Sudeen takes part of the damage aimed at allies next to him."
+    },
+    "wardOff": {
+      "name": "Ward off",
+      "text": "Sudeen has lowered his Ward: allies next to him are not covered."
+    },
+    "spearWard": {
+      "name": "Spear Ward",
+      "text": "Foes stepping into the 8 tiles round it are struck. The number is strikes left; it cannot move."
+    },
+    "holdTheLine": {
+      "name": "Hold the Line",
+      "text": "Rabdul stands firm: stronger Guard in a clash while it holds."
+    },
+    "bulwark": {
+      "name": "Bulwark",
+      "text": "Each beat in a row held in Guard: harder to push."
+    },
+    "hidden": {
+      "name": "Hidden",
+      "text": "Out of sight: foes chase the decoy and cannot target it."
+    },
+    "meditating": {
+      "name": "Meditating",
+      "text": "In a trance: its next turn is spent gathering magic."
+    },
+    "aiming": {
+      "name": "Aiming",
+      "text": "A Poison Arrow is drawn and flies at the start of its next turn."
+    },
+    "marked": {
+      "name": "Marked",
+      "text": "An archer is aiming a Poison Arrow at it."
+    },
+    "bleeding": {
+      "name": "Bleeding",
+      "text": "Loses health at the start of each of its turns (never the last point)."
+    },
+    "poison": {
+      "name": "Poison",
+      "text": "Loses health at the start of each of its turns (never the last point)."
+    },
+    "poisonBlade": {
+      "name": "Poison Blade",
+      "text": "Its next hit poisons the target."
+    },
+    "burn": {
+      "name": "Burn",
+      "text": "On fire: 2 damage at the start of each of its turns."
+    },
+    "enchanted": {
+      "name": "Enchanted",
+      "text": "Its weapon burns: extra fire damage on every hit."
+    },
+    "rooted": {
+      "name": "Rooted",
+      "text": "Standing its ground: it cannot be pushed, and it does not walk."
+    },
+    "stunned": {
+      "name": "Stunned",
+      "text": "Loses its next turn. It cannot dodge, and hits on it count as flank hits."
+    },
+    "disoriented": {
+      "name": "Disoriented",
+      "text": "Slammed into something: weaker attack, defense and evade, and magic hurts it more."
+    },
+    "pinned": {
+      "name": "Pinned",
+      "text": "An arrow pins it: it cannot walk this turn. It can still attack and cast."
+    },
+    "held": {
+      "name": "Held",
+      "text": "A foe's spirit holds it in the clash: no walking, and it can only strike the spirit."
+    },
+    "refrain": {
+      "name": "Refrain",
+      "text": "The Songstress's Refrain: this much is added to its next clash beat."
+    },
+    "primed": {
+      "name": "Primed",
+      "text": "Prime Bow is drawn: the next bow Attack has +4 attack and reaches 2 to 7 tiles."
+    },
+    "blinded": {
+      "name": "Blinded",
+      "text": "Smoke in its eyes: its attacks miss far more, and it cannot start a clash or take aim."
+    },
+    "drenched": {
+      "name": "Drenched",
+      "text": "Wet: lightning hurts it more, fire less, and it cannot be set alight."
+    },
+    "echo": {
+      "name": "Echo",
+      "text": "The decoy copies the next spell cast."
+    },
+    "spirit": {
+      "name": "Spirit",
+      "text": "Kofi's spirit stands on the board. The number is the moves it has left."
+    },
+    "singularity": {
+      "name": "Singularity",
+      "text": "Gadara is masked: at the start of his next turn, foes within 3 tiles are pulled toward him."
+    },
+    "mask": {
+      "name": "Mask",
+      "text": "Gadara's Mask Gauge (0 to 5). Shadow Passage and Singularity spend it."
+    },
+    "echoVerse": {
+      "name": "Echo Verse",
+      "text": "Alagara's second Verse, held in his Echo slot. He can swap it in once a turn."
+    },
+    "press": {
+      "name": "Press",
+      "text": "Its last clash stance: all-out attack. Beats Slip, loses to Guard."
+    },
+    "guard": {
+      "name": "Guard",
+      "text": "Its last clash stance: defend and counter. Beats Press, loses to Slip."
+    },
+    "slip": {
+      "name": "Slip",
+      "text": "Its last clash stance: dodge and reposition. Beats Guard, loses to Press."
+    },
+    "rhythm": {
+      "name": "Rhythm",
+      "text": "The Songstress's drum beat, which sets how strong her healing and her songs are."
+    },
+    "song": {
+      "name": "Song",
+      "text": "A Songstress song is carried: a bonus while it lasts."
+    }
   }
 }

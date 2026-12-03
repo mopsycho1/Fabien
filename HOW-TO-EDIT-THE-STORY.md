@@ -649,3 +649,8 @@ Rabdul (Oct 27, evening) keeps his job's own health (34) and is slower than Gaha
 - Her rules: src/data/songs.json: the Rhythm she starts in ("rhythms" "start"), Drumbeat per Rhythm ("drumbeat": "times", "mp", "bonus", "ignoreDefense"), what each song gives ("songs": "boosts" and "turns" for Heartened, Inspired, Steadied), the cap ("cap" 3), the blessing riders ("riders"), Heartening Presence ("presence": "radius" 2, "poise" 1).
 - Her pictures: dev/tools/make_newclass.py (cut with `MODE=cut ~/.fabien-tools/venv/bin/python dev/tools/make_newclass.py <work folder> songstress`), wired by dev/tools/wire_songstress.py, sizes in dev/tools/ruler_marks.json "h7"; faces by dev/tools/make_songstress_faces.py; her three song GIFs are drumbeat_wave, song_ritual and song_heal in dev/tools/make_gif_fx.py.
 - Clash banners for Leol, the Thief and the Songstress (6.101): dev/tools/make_clash_banners_29nov.py.
+
+## HUD polish, 3 Dec (roadmap 18.39 to 18.43)
+- What each status says on the open unit card: src/data/conditions.json "describe". Each status has a "name" and a "text" (one plain line). A Verse or a hex shows the first sentence of its own "text" in src/data/spells.json; a song its "text" in src/data/songs.json. How many lines the card shows before "+n more": STATUS_LINES at the top of src/scenes/BattleScene.js (4).
+- The long-press words for the Dig up and Summon rows: src/data/tooltips.json "buttons" "Dig up" and "Summon".
+- How far the board dims behind the large winners on a wide victory screen: src/data/ending.json "dim".

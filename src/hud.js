@@ -554,8 +554,8 @@ export function darkPanel(g, x, y, w, h, s = 1) {
   g.strokeRoundedRect(x + 3, y + 3, w - 6, h - 6, Math.max(2, r - 3));
 }
 
-// Suleiman's emblems per menu word (roadmap 6.53). Summon and Dig Up have no action in the game yet.
-const EMBLEM_FOR_WORD = { Skills: 'skills', Verses: 'skills', Blessings: 'blessings', Hexes: 'hexes', Meditate: 'meditate', Husk: 'husk', Haunt: 'haunt', Infuse: 'infuse', Press: 'press', Empower: 'empower' };
+// Suleiman's emblems per menu word (roadmap 6.53). Dig up and Summon are main rows since 18.43.
+const EMBLEM_FOR_WORD = { 'Dig up': 'digup', Summon: 'summon', Skills: 'skills', Verses: 'skills', Blessings: 'blessings', Hexes: 'hexes', Meditate: 'meditate', Husk: 'husk', Haunt: 'haunt', Infuse: 'infuse', Press: 'press', Empower: 'empower' };
 // Words shown differently from the label (the label stays: the game and the tests read it)
 const SHOWN_AS = { 'End turn': 'Wait' };
 

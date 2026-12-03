@@ -110,7 +110,9 @@ import { MAPS, resolveMap, mapLook, startsFor, rememberedStarts } from '../maps.
 // The maps a battle can be fought on. A battle in story.json can name one
 // ("map": "cavern"); the game uses the Hidden Cavern otherwise.
 let mapData = MAPS.cavern; // the map of the battle being played (set in create)
-import clashMeterData from '../data/clashMeter.json'; // his clash meter's slots (roadmap 8.21)
+import clashMeterData from '../data/clashMeter.json';
+import { describeStatuses, statusLine } from '../statusText.js'; // 18.40
+const STATUS_LINES = 4; // status descriptions on the open card before '+n more' (18.40) // his clash meter's slots (roadmap 8.21)
 import spells from '../data/spells.json';   // the Sage's spells
 
 // Says when a spell can be used, from its "use" tag in spells.json.
@@ -1041,10 +1043,13 @@ export default class BattleScene extends Phaser.Scene {
     this.slots = [row(), row(), row(), row()];
     this.halves = [row(), row()];
     this.lowHalves = [row(), row()];
+    // 18.43: Dig up (beside a buried or dropped prop) and Summon (Kofi's Call Spirit) as main rows of their own, with his emblems
+    this.digRow = row();
+    this.summonRow = row();
     // 1.118 (27 Nov): a list of skills or items shows every entry (no "More" pages): the entries after the first three go in
     // these rows. A list taller than the room scrolls inside itself (domHud).
     this.listRows = Array.from({ length: LIST_ROWS }, row);
-    for (const b of [...this.halves, ...this.lowHalves, ...this.listRows]) b.set(null);
+    for (const b of [...this.halves, ...this.lowHalves, ...this.listRows, this.digRow, this.summonRow]) b.set(null);
     // The grip along its top edge: drag it to put the menu anywhere (roadmap
     // 8.16, Suleiman 31 Oct 09:43 "see if you can make the battle ui movable").
     // It stays where you put it for the rest of the battle; double-tap the
@@ -1052,11 +1057,11 @@ export default class BattleScene extends Phaser.Scene {
     this.menuGrip = this.add.graphics();
     this.menuGripHit = this.add.rectangle(0, 0, 10, 10, 0x000000, 0.001).setOrigin(0, 0).setInteractive();
     this.menuGripHit.on('pointerdown', (pointer) => this.grabMenu(pointer));
-    this.menu = keep(dom(this.add.container(0, 0, [this.menuPanel, this.menuGrip, this.menuGripHit, this.menuHeader, ...[...this.slots, ...this.halves, ...this.lowHalves, ...this.listRows].map((b) => b.view)]).setDepth(5)));
+    this.menu = keep(dom(this.add.container(0, 0, [this.menuPanel, this.menuGrip, this.menuGripHit, this.menuHeader, ...[...this.slots, ...this.halves, ...this.lowHalves, this.digRow, this.summonRow, ...this.listRows].map((b) => b.view)]).setDepth(5)));
     // UI rework 16 Nov: while the skills or items list is open, the main commands stay beside it
     // (as in his mock-up). These rows copy the main menu; a tap on another command closes the list first.
     this.sidePanel = this.add.graphics();
-    this.sideRows = [0, 1, 2, 3, 4, 5].map(() => new MenuRow(this));
+    this.sideRows = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new MenuRow(this));
     for (const r of this.sideRows) r.set(null);
     this.sideMenu = keep(dom(this.add.container(0, 0, [this.sidePanel, ...this.sideRows.map((r) => r.view)]).setDepth(5).setVisible(false)));
     this.mainSpec = null;
@@ -1095,6 +1100,8 @@ export default class BattleScene extends Phaser.Scene {
     if (c.view.visible) add(c);
     else this.halves.forEach(add);
     this.listRows.forEach(add); // (1.118: the rest of a long list)
+    add(this.summonRow); // (18.43)
+    add(this.digRow);
     if (d.view.visible) add(d);
     else this.lowHalves.forEach(add);
     // with tap-to-move (8.5) the blue tiles are always there, so Move leaves the menu
@@ -1617,6 +1624,16 @@ export default class BattleScene extends Phaser.Scene {
       items.push(this.add.text(pad, y - S(2), (buff.effect || buff.name) + ': ' + buff.turnsLeft + ' turn' + (buff.turnsLeft === 1 ? '' : 's') + ' left', textStyle(small, buff.color)));
       y += line;
     }
+    // 18.40: what each status does, one plain line each, with the turns it has left (src/statusText.js)
+    const said = describeStatuses(unit);
+    for (const st of said.slice(0, STATUS_LINES)) {
+      // (wrapped a little narrower than the card: the HTML card's letters run a touch wider, and it must fit in this room)
+      const t = this.add.text(pad, y, statusLine(st), textStyle(small, '#d8c8a4', { wordWrap: { width: (w - 2 * pad) * 0.9 }, lineSpacing: S(1) }));
+      t.statusLine = st.name; // (tests find a line by its status)
+      items.push(t);
+      y += t.height + S(3);
+    }
+    if (said.length > STATUS_LINES) { items.push(this.add.text(pad, y, '+' + (said.length - STATUS_LINES) + ' more: hold the fighter to list them', textStyle(small, '#a89a78', { fontStyle: 'italic' }))); y += line; }
     if (viewing) items.push(this.add.text(w - pad, pad + S(2) + small * 1.2, 'viewing', textStyle(small, '#a89a78', { fontStyle: 'italic' })).setOrigin(1, 0));
 
     const h = y + pad - S(4);
@@ -1694,6 +1711,9 @@ export default class BattleScene extends Phaser.Scene {
     d.pages = [[magic ? mag : atk, ['DEF', now('defense'), unit.defense], ['SPD', speedNow, unit.speed], ['MOV', moveOf(unit), unit.move]], rest];
     d.buffLine = buff ? { text: (buff.effect || buff.name) + ': ' + buff.turnsLeft + ' turn' + (buff.turnsLeft === 1 ? '' : 's') + ' left', color: buff.color } : null;
     d.chips = tags.map((t) => ({ text: t.text, color: t.color, icon: iconUrl(t) }));
+    const said = describeStatuses(unit); // 18.40
+    d.statuses = said.slice(0, STATUS_LINES).map((st) => ({ line: statusLine(st), name: st.name, color: st.color, icon: st.icon && this.textures.exists('icon:' + st.icon) && this.domHud ? this.domHud.url('icon:' + st.icon) : null }));
+    d.moreStatuses = Math.max(0, said.length - STATUS_LINES);
     if (!active && unit.alive) { const wait = this.turnsUntil(unit); d.next = wait === 1 ? 'next' : wait ? 'in ' + wait : 'later'; }
     return d;
   }
@@ -2184,6 +2204,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const u of this.units) if (u.knockPending && !u.knock) u.knockPending = false; // (a push never drawn: its body goes by its tile again, 1.68)
     this.turnCount++;
     this.activeUnit = startNextTurn(this.units);
+    this.showClashMeters(); // (18.42)
     clearOffBalance(this.activeUnit); // it has found its footing again
     clearExposed(this.activeUnit);    // and it is on guard again after Meditating
     restoreMp(this.activeUnit, 1);     // magic points come back slowly, 1 a turn
@@ -2343,6 +2364,12 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
+  // 18.41: does this fighter show its status icons over its head now? Its turn, tapped (its card is up), or a target choice.
+  tagRowShown(u) {
+    if (!u.alive) return false;
+    return u === this.activeUnit || u === this.viewing || u === this.cardUnit || !!u.plateHold || this.time.now < (u.plateUntil || 0);
+  }
+
   // The tile outlines and the small red bars over the enemies (21 Nov, src/markers.js). Called every frame; a marker is only
   // redrawn when its state changes. In "rings" mode the thin ring on the ground shows instead and these hide.
   updateMarks() {
@@ -2367,6 +2394,13 @@ export default class BattleScene extends Phaser.Scene {
         // the one acting breathes a little brighter and dimmer
         u.tileMark.setAlpha(state === 'active' ? 0.78 + 0.22 * Math.sin(this.time.now / 330) : 1);
       } else u.markState = null;
+      // 18.41 (Suleiman 16 Nov: "the overhead ui's are becoming too invasive"): the status icons over a head show on the
+      // fighter whose turn it is, and on one tapped or that can be chosen as a target (as its health plate). Everyone's
+      // full list, with what each one does, is on the unit card (18.40).
+      if (u.tagRow && u.tagRow.active) {
+        const want = this.tagRowShown(u) ? 1 : 0;
+        if (u.tagRow.alpha !== want) u.tagRow.setAlpha(Phaser.Math.Clamp(u.tagRow.alpha + (want ? 0.12 : -0.08), 0, 1));
+      }
       const mini = u.miniBar;
       if (mini && mini.active) {
         const on = tiles && u.alive && !u.hidden && u.plate.alpha < 0.05; // (the full plate shows when it has to; then this steps aside)
@@ -2695,7 +2729,7 @@ export default class BattleScene extends Phaser.Scene {
     } else if (this.mode === 'engage') {
       text = 'Tap an orange tile to engage';
     } else if (this.mode === 'item') {
-      text = 'Choose an item (it takes your action)' + (this.sitesNear(unit).length ? '\nSomething is buried or dropped close by: tap Dig up.' : '');
+      text = 'Choose an item (it takes your action)';
     } else if (this.mode === 'itemTarget' && this.pendingTarget) {
       const it = ITEMS[this.selectedItem];
       text = it.name + (this.pendingTarget === unit ? ' on yourself' : ' on ' + this.pendingTarget.name) + ': ' + it.text + ' Tap again.';
@@ -2869,7 +2903,7 @@ export default class BattleScene extends Phaser.Scene {
     const isHero = unit.side === 'hero';
     const free = isHero && !unit.hasActed;
     const [a, b, c, d] = this.slots;
-    for (const half of [...this.halves, ...this.lowHalves, ...this.listRows]) half.set(null); // half buttons and list rows: only in some situations (below)
+    for (const half of [...this.halves, ...this.lowHalves, ...this.listRows, this.digRow, this.summonRow]) half.set(null); // half buttons and list rows: only in some situations (below)
 
     if (this.battleOver) {
       for (const slot of this.slots) slot.set(null);
@@ -3012,9 +3046,19 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       c.set(null);
     }
-    // Row 4: Items | End turn. Items needs something in the bag or something to dig up nearby.
+    // 18.43: Summon (Kofi's Call Spirit) and Dig up (next to a buried or dropped prop) get rows of their own
+    if (unit.spells && unit.spells.includes('callSpirit')) {
+      const sp = spells.callSpirit;
+      const wait = cooldownOf(unit, 'callSpirit');
+      const block = this.spiritBlock(unit, 'callSpirit');
+      this.summonRow.set('Summon' + (wait ? '  (' + wait + ')' : block ? '  ' + block : sp.mp ? '  ' + sp.mp + ' MP' : ''), 'star', free && canAfford(unit, 'callSpirit') && !block && !wait, () => this.chooseSpell('callSpirit'), {
+        emblem: 'summon', accent: Phaser.Display.Color.HexStringToColor(sp.color).color, selected: this.selectedSpell === 'callSpirit', pulse: free && this.spiritJustReady(unit), tip: buttonTip('Summon'),
+      });
+    }
+    if (this.sitesNear(unit).length > 0) this.digRow.set('Dig up', 'bag', free, () => this.digHere(), { emblem: 'digup', accent: 0xe4c27c, tip: buttonTip('Dig up') });
+    // Row 4: Items | End turn. Items needs something in the bag (Dig up is its own row now, 18.43).
     d.set(null);
-    const hasItems = heldItems(unit).length > 0 || this.sitesNear(unit).length > 0;
+    const hasItems = heldItems(unit).length > 0;
     this.lowHalves[0].set('Items', 'bag', free && hasItems, () => this.onItemsButton(), { accent: GOLD });
     this.lowHalves[1].set('End turn', 'hourglass', isHero, () => this.tapEndTurn(), { selected: this.endArmed === unit });
   }
@@ -3173,10 +3217,7 @@ export default class BattleScene extends Phaser.Scene {
       accent: Phaser.Display.Color.HexStringToColor(ITEMS[id].color).color,
       tip: { title: ITEMS[id].name, body: ITEMS[id].text },
     }));
-    if (this.sitesNear(unit).length > 0) {
-      list.push({ label: 'Dig up', enabled: !this.busy, onTap: () => this.digHere(), selected: false, accent: 0xe4c27c });
-    }
-    return list;
+    return list; // (Dig up was the last entry here; it is a main row since 18.43)
   }
 
   // Who an item could go to: the unit itself or an ally next to it, if it would help them.
@@ -5884,8 +5925,13 @@ export default class BattleScene extends Phaser.Scene {
     this.resultChampion = null;
     const champs = this.units.filter((u) => u.alive && u.side === (won ? 'hero' : 'enemy') && poseFrame(u.id, 'victory', 'right'));
     const champ = champs.find((u) => u.id === 'h5' || u.id === 'e5') || champs[0];
-    if (champ && wide) this.resultChampion = { unit: champ, image: champ.sprite, key: champ.sprite && champ.sprite.texture.key, place: 'board' };
-    else if (champ && py >= 130) {
+    if (champ && wide) {
+      this.resultChampion = { unit: champ, image: champ.sprite, key: champ.sprite && champ.sprite.texture.key, place: 'board' };
+      // 18.39 (Suleiman 16 Nov: "depicted over text largely and on the side of the screen so players can see the characters in
+      // their victory pose while reviewing their score sheet"): the winners stand large on the left, the score on the right
+      const lineup = this.victoryLineup(champ, colX - Math.max(60, W * 0.06));
+      if (lineup) this.resultChampion = lineup;
+    } else if (champ && py >= 130) {
       const fr = poseFrame(champ.id, 'victory', 'right', 'downRight');
       const tex = this.textures.exists(fr.key) ? this.textures.get(fr.key).getSourceImage() : null;
       if (tex) {
@@ -6001,6 +6047,57 @@ export default class BattleScene extends Phaser.Scene {
     // Restarting the scene builds a brand new battle from units.json
     addButton(won ? 'Play again' : 'Try again', 'back', () => this.scene.restart({ stepIndex: this.stepIndex, map: this.mapName, lineUp: this.chosenLineUp })); // the same line-up again (18.30)
     if (!wide && this.resultFrame) framePanel(this.resultFrame, colX - 22, py - 10, colW + 44, y + bh - py + K(30), this.lay.px, { alpha: 0.9 });
+  }
+
+  // 18.39: the fighters still standing drawn large in their victory poses, on the left of the result band (wide screens).
+  // The champion stands in the middle and in front; the others either side, a little smaller and further back. The
+  // pictures are the ones they show on the board now (their victory pose, from endBattle), at one shared scale so their
+  // sizes stay true to each other. The board behind dims further. Returns the champion's entry for resultChampion.
+  victoryLineup(champ, rightEdge) {
+    const W = this.scale.width, H = this.scale.height;
+    const won = champ.side;
+    const people = this.units.filter((u) => u.alive && u.side === won && u.sprite && u.sprite.visible !== false && u.sprite.texture && u.sprite.texture.key !== '__MISSING');
+    if (!people.length) return null;
+    // the champion in the middle, the others alternating either side of him
+    const rest = people.filter((u) => u !== champ).slice(0, 4);
+    const order = [];
+    rest.forEach((u, i) => (i % 2 ? order.push(u) : order.unshift(u)));
+    order.splice(Math.floor(order.length / 2) + (rest.length % 2 ? 1 : 0), 0, champ);
+    const left = Math.round(W * 0.03), areaW = rightEdge - left;
+    if (areaW < 200) return null;
+    const ground = Math.round(H * 0.8);
+    const tallest = Math.max(...people.map((u) => u.topY || u.sprite.displayHeight || 1)); // (topY: its standing height, not the pose's)
+    const want = Math.min(H * 0.5, areaW * 0.55); // the tallest winner's standing height on the screen
+    const k = want / tallest; // one scale for all, from their board size
+    const step = Math.min(areaW / Math.max(1, order.length), want * 0.5);
+    const x0 = left + areaW / 2 - (step * (order.length - 1)) / 2;
+    if (this.resultDim) this.tweens.add({ targets: this.resultDim, fillAlpha: endingRules.dim, duration: 400 }); // the board steps back
+    let mine = null;
+    this.resultLineup = [];
+    order.forEach((u, i) => {
+      const lead = u === champ;
+      const sp = u.sprite;
+      const size = lead ? 1 : 0.86;
+      const fx = x0 + i * step, fy = ground - (lead ? 0 : Math.round(H * 0.03));
+      const glow = this.ui(this.add.ellipse(fx, fy, want * 0.55 * size, want * 0.1 * size, lead ? 0xffd88a : 0xc9a35a, lead ? 0.28 : 0.16).setDepth(301));
+      const shade = this.ui(this.add.ellipse(fx, fy, want * 0.34 * size, want * 0.06 * size, 0x000000, 0.5).setDepth(301.1));
+      // his victory pose seen from the front (the board's faces the foes, often from behind); else what the board shows
+      const fr = poseFrame(u.id, 'victory', 'right', i < order.indexOf(champ) ? 'downRight' : i > order.indexOf(champ) ? 'downLeft' : 'downRight');
+      const front = fr && this.textures.exists(fr.key);
+      const fig = this.ui((front ? this.add.image(fx, fy + 16, fr.key).setOrigin(fr.originX === undefined ? 0.5 : fr.originX, fr.originY || 1).setFlipX(!!fr.flip)
+        : this.add.image(fx, fy + 16, sp.texture.key, sp.frame ? sp.frame.name : undefined).setOrigin(sp.originX, sp.originY).setFlipX(sp.flipX)).setDepth(lead ? 301.6 : 301.3).setAlpha(0));
+      // its true size: the fighter's one size times the ruler's scale for this picture (as on the board), then the shared k
+      const sc = front ? (u.baseScale || 1) * (fr.scale || 1) : Math.abs(sp.scaleX);
+      fig.setScale(sc * k * size);
+      if (!lead) fig.setTint(0xd8d0c4);
+      for (const o of [glow, shade]) { o.setAlpha(0); this.tweens.add({ targets: o, alpha: 1, duration: 400, delay: 120 + i * 90 }); }
+      this.tweens.add({ targets: fig, alpha: 1, y: fy, duration: 420, delay: 160 + i * 90, ease: 'Back.easeOut' });
+      this.resultLineup.push(fig);
+      if (lead) mine = { unit: u, image: fig, key: front ? fr.key : sp.texture.key, place: 'lineup' };
+    });
+    // the board's own figures fade back, so the large ones are the winners you see
+    for (const u of people) if (u.view) this.tweens.add({ targets: u.view, alpha: 0.25, duration: 400 });
+    return mine;
   }
 
   // ---------- Enemy turns ----------
@@ -9932,6 +10029,18 @@ export default class BattleScene extends Phaser.Scene {
 
   // ---------- Showing engagements and conditions ----------
 
+  // 18.42 (Suleiman 16 Nov: "it's covering the map, have it only appear when the players who are caught in a clash
+  // are on their active turn"): his clash meter shows over a locked pair only while one of the two has the turn.
+  clashMeterShown(u, v) {
+    const a = this.activeUnit;
+    return !!a && (a === u || a === v);
+  }
+
+  // At the start of each turn: show the meter of the pair whose turn it is, hide the others (18.42).
+  showClashMeters() {
+    for (const m of this.engageMarks || []) if (m.pair) m.setVisible(this.clashMeterShown(m.pair[0], m.pair[1]));
+  }
+
   // The orange line between two locked units, and crossed blades above them.
   refreshEngagementMarks() {
     for (const mark of this.engageMarks) mark.destroy();
@@ -9955,6 +10064,8 @@ export default class BattleScene extends Phaser.Scene {
       // His clash meter (roadmap 8.21, UI rework step 4): the raven skull over the bar of seven slots
       if (this.textures.exists('ui:clash_skull') && this.textures.exists('ui:clash_bar')) {
         const meter = this.clashMeter(u, v, mx, my);
+        meter.pair = [u, v];
+        meter.setVisible(this.clashMeterShown(u, v)); // 18.42: only on the turn of one of the two
         // drawn by the HTML HUD instead, sharp at any zoom (18.44): not drawn on the canvas
         if (this.domHud) meter.cameraFilter = this.cameras.main.id | this.uiCam.id;
         this.engageMarks.push(ground, meter);

@@ -140,6 +140,10 @@ const CSS = `
 #fabien-hud .card.open .chips { display: flex; gap: calc(var(--u) * 4); flex-wrap: nowrap; overflow: hidden; align-items: center; }
 #fabien-hud .card.open .chip { display: flex; align-items: center; gap: calc(var(--u) * 2); padding: 0 calc(var(--u) * 5); border: 1px solid #8a6a3a; border-radius: calc(var(--u) * 4); background: rgba(0,0,0,0.5); white-space: nowrap; }
 #fabien-hud .card.open .chip img { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
+#fabien-hud .card.open > * { flex: none; }
+#fabien-hud .card.open > .sdescs { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#fabien-hud .card.open .sdesc { color: #d8c8a4; line-height: 1.2; margin-bottom: calc(var(--u) * 3); }
+#fabien-hud .card.open .sdesc img { width: calc(var(--u) * 11); height: calc(var(--u) * 11); vertical-align: -0.15em; margin-right: calc(var(--u) * 3); }
 
 /* the command menu and the lists */
 #fabien-hud .menu { transform-origin: 0 0; }
@@ -647,7 +651,13 @@ export class DomHud {
     const chips = d.buffLine
       ? '<span style="font-size:var(--f-small);color:' + d.buffLine.color + '">' + esc(d.buffLine.text) + '</span>'
       : d.chips.map((c) => '<span class="chip" style="font-size:var(--f-small);color:' + c.color + '">' + (c.icon ? '<img src="' + c.icon + '" alt="">' : '') + esc(c.text) + '</span>').join('');
-    return CORNERS + top + rows + '<div class="chips">' + chips + (d.next ? '<span style="margin-left:auto;font-size:var(--f-small)" class="dim">Next turn: <b style="color:#e8b04a">' + esc(d.next) + '</b></span>' : '') + '<span class="dim" style="margin-left:' + (d.next ? 'calc(var(--u)*8)' : 'auto') + ';font-size:var(--f-small);font-style:italic">Tap: close</span></div>';
+    // 18.40: what each status does (the canvas card leaves the same room for them)
+    const said = (d.statuses || []).map((st) => {
+      const at = st.line.indexOf(': ');
+      return '<div class="sdesc" style="font-size:var(--f-small)">' + (st.icon ? '<img src="' + st.icon + '" alt="">' : '') + '<b style="color:' + st.color + '">' + esc(st.line.slice(0, at)) + '</b> ' + esc(st.line.slice(at + 2)) + '</div>';
+    }).join('') + (d.moreStatuses ? '<div class="sdesc dim" style="font-size:var(--f-small);font-style:italic">+' + d.moreStatuses + ' more: hold the fighter to list them</div>' : '');
+    const saidBox = said ? '<div class="sdescs">' + said + '</div>' : ''; // (the chips above never shrink; a line that runs long is cut at the bottom)
+    return CORNERS + top + rows + '<div class="chips">' + chips + (d.next ? '<span style="margin-left:auto;font-size:var(--f-small)" class="dim">Next turn: <b style="color:#e8b04a">' + esc(d.next) + '</b></span>' : '') + '<span class="dim" style="margin-left:' + (d.next ? 'calc(var(--u)*8)' : 'auto') + ';font-size:var(--f-small);font-style:italic">Tap: close</span></div>' + saidBox;
   }
 
   // Bottom right (or under the list): the skill being chosen
@@ -794,7 +804,7 @@ export class DomHud {
       + labels.map((t, i) => '<div class="opt" data-opt="' + i + '" style="font-size:var(--f-mid)">' + esc(t) + '</div>').join('') + '</div>');
   }
 
-  // His clash meter over every pair of locked fighters (BattleScene.clashMeter draws the same on the canvas)
+  // His clash meter over a pair of locked fighters while one of them has the turn (18.42; BattleScene.clashMeter draws the same on the canvas)
   syncClash() {
     const sc = this.scene, k = this.k;
     const cam = sc.cameras.main;
@@ -806,6 +816,7 @@ export class DomHud {
       for (const u of sc.units || []) {
         const v = u.engagedWith;
         if (!u.alive || !v || !u.view || !v.view || done.has(u) || sc.inCinematic) continue;
+        if (sc.clashMeterShown && !sc.clashMeterShown(u, v)) continue; // 18.42: only on the turn of one of the two
         done.add(u); done.add(v);
         pairs.push([u, v]);
       }

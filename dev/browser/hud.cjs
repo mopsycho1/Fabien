@@ -3,7 +3,7 @@
 // Checks, on each screen:
 //   - the overlay lies exactly over the canvas, and its words are real HTML (sharp at any size)
 //   - the old canvas HUD is no longer drawn (its menu is filmed by no camera)
-//   - a clash: the HUD steps aside while the clash banner plays, then his clash meter (HTML) stands
+//   - a clash: the HUD steps aside while the clash banner plays, then his clash meter (HTML) stands (only on the turn of one of the two, 18.42)
 //     between the two locked fighters and follows the camera
 //   - desktop: a mouse resting on a row shows its tooltip, in HTML, beside the menu
 //   - no page errors
@@ -116,6 +116,19 @@ const { openBattle } = require('./lib/play.cjs');
       check(view + ': the two fighters are locked after the banner', !!locked, String(locked));
       if (locked) {
         await sleep(1500); // (the camera may still be turning to the next unit)
+        // 18.42: the meter shows only while one of the two has the turn. Another fighter's turn: none; then one of the pair's.
+        const offTurn = await page.evaluate(() => {
+          const b = window.__game.scene.getScene('BattleScene');
+          const u = b.units.find((x) => x.alive && x.engagedWith);
+          b.__realActive = b.activeUnit;
+          b.activeUnit = b.units.find((x) => x.alive && x !== u && x !== u.engagedWith); b.showClashMeters();
+          return true;
+        });
+        await sleep(300);
+        const noneOff = await page.evaluate(() => !document.querySelector('#fabien-hud .clash'));
+        check(view + ': 18.42 no clash meter on the turn of a fighter outside the clash', offTurn && noneOff);
+        await page.evaluate(() => { const b = window.__game.scene.getScene('BattleScene'); b.activeUnit = b.units.find((x) => x.alive && x.engagedWith); b.showClashMeters(); });
+        await sleep(300);
         const m = await page.evaluate(() => {
           const b = window.__game.scene.getScene('BattleScene');
           const u = b.units.find((x) => x.alive && x.engagedWith), v = u.engagedWith, cam = b.cameras.main, c = b.game.canvas.getBoundingClientRect();
@@ -131,6 +144,7 @@ const { openBattle } = require('./lib/play.cjs');
         await page.screenshot({ path: out + '/hud_' + view + '_clash.png' });
         check(view + ': his clash meter (HTML) stands between the locked fighters', m && m.dx < 2 && m.dy < 2 && m.skull > 10, JSON.stringify(m));
         check(view + ': and the canvas meter is not drawn under it', m && m.canvasDrawn === false);
+        await page.evaluate(() => { const b = window.__game.scene.getScene('BattleScene'); b.activeUnit = b.__realActive; b.showClashMeters(); });
       }
       check(view + ': no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     } catch (e) {
