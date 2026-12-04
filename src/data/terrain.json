@@ -8,6 +8,11 @@
   "downhillPushExtra": 1,
   "sightHeight": 1.5,
   "sightHeightNote": "Line of sight (Suleiman, 29 Oct): arrows and thrown weapons fly from chest height to chest height, this many levels above the ground each unit stands on. A tile in between whose top reaches that line stops the shot. Magic, and techniques that pierce, are not stopped. With 1.5, a block 2 levels higher than both units hides the target; 1 level does not.",
+  "slopes": {
+    "jumpCost": 1,
+    "reachLevels": 2,
+    "note": "Ramps and half steps (roadmap 12.1 to 12.3, 4 Dec), only on a map with \"slopes\" (Hidden Cavern: Layered). A step that climbs a whole level (a jump) costs jumpCost steps; a half step (0.5 level) or walking up a ramp costs 1, as on flat ground. jumpCost is 1 (off) for now: measured 4 Dec, 12 bot battles each, heroes won 9 of 12 before slopes and 9 of 12 with jumpCost 1, but 12 of 12 with 1.5 and 23 of 24 with 2 (the enemy AI walks up to heroes who hold the high terraces and pays for every climb). Turn it up once the enemy AI holds high ground too (roadmap 12.4). Stepping down costs 1. An arrow or a thrown weapon shot from reachLevels or more levels above its target reaches one tile further. A fall (a push off a ledge) counts only a drop of more than half a level where the two tiles meet: sliding down a ramp or a half step is no fall. Line of sight reads a ramp's ground where the shot crosses it."
+  },
   "climbLimit": 1,
   "climbLimitNote": "Walking (roadmap 3.8): a unit can step up at most this many levels from one tile to the next; stepping down is always fine. Pushes have their own pushClimbLimit. Layra under a Verse of Swiftness ignores it (spells.json, swiftness, freeClimb).",
   "water": {

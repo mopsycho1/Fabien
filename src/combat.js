@@ -2,6 +2,7 @@ import { statMod, isStunned, isDisoriented, isDrenched, isBlinded, attackElement
 import conditions from './data/conditions.json';
 import rules from './data/engagement.json';
 import terrain from './data/terrain.json';
+import { slopeLift, slopeMap } from './grid.js';
 
 // How high a tile is. The battle screen hands in the real map (grid.js);
 // until then everything counts as flat ground.
@@ -48,7 +49,9 @@ export function hasClearShot(from, to) {
     const col = Math.floor(from.col + 0.5 + (to.col - from.col) * t);
     const row = Math.floor(from.row + 0.5 + (to.row - from.row) * t);
     if ((col === from.col && row === from.row) || (col === to.col && row === to.row)) continue;
-    if (heightOf(col, row) >= h0 + (h1 - h0) * t) return false;
+    // a ramp's ground is higher toward its high side (12.2): measure where the line crosses it
+    const lift = slopeLift(col, row, from.col + 0.5 + (to.col - from.col) * t - col - 0.5, from.row + 0.5 + (to.row - from.row) * t - row - 0.5);
+    if (heightOf(col, row) + lift >= h0 + (h1 - h0) * t) return false;
   }
   return true;
 }
@@ -174,7 +177,7 @@ export function getTargetsInRange(attacker, units) {
 // (no higher block in the way, see hasClearShot).
 export function inReach(attacker, spot) {
   const d = distance(attacker, spot);
-  if (d < 1 || d > attacker.range) return false;
+  if (d < 1 || d > attacker.range + highReach(attacker, spot)) return false;
   // an archer with a dagger in hand reaches only the next tile; with the bow there is no room to draw it there
   if (attacker.closeWeapon && attacker.weapon) {
     if (holdsDagger(attacker) ? d > 1 : d < 2) return false;
@@ -182,6 +185,14 @@ export function inReach(attacker, spot) {
   if (attacker.lineReach && d > 1) return attacker.col === spot.col || attacker.row === spot.row;
   if (shootsProjectiles(attacker) && !hasClearShot(attacker, spot)) return false;
   return true;
+}
+
+// High ground reaches further (roadmap 12.2, the slopes): an arrow or a thrown weapon shot from
+// terrain.json slopes.reachLevels or more levels above the target flies one tile further. Only on
+// a map with slopes (the layered cavern); a bow with a dagger in hand gets nothing.
+export function highReach(attacker, spot) {
+  if (!slopeMap() || !shootsProjectiles(attacker) || !spot || spot.col === undefined) return 0;
+  return heightEdge(attacker, spot) >= terrain.slopes.reachLevels - 1e-6 ? 1 : 0;
 }
 
 // Rolls the dice for one attack.

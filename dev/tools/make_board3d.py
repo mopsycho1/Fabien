@@ -49,10 +49,27 @@ def tile_to_screen(c, r, rot):
     return 360 + (vc - vr) * TW / 2, 400 + (vc + vr) * TH / 2 - H[r][c] * LH
 
 
+SLOPES = MAP.get('slopes')   # ramps (roadmap 12.1): the side a ramp rises toward, '.' flat
+DIRS = {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'W': (-1, 0)}
+
+
+def lift(c, r, fc, fr):
+    """grid.js slopeLift: how far over the tile's height the ground is at a spot inside it."""
+    s = DIRS.get(SLOPES[r][c]) if SLOPES else None
+    return s[0] * fc + s[1] * fr if s else 0
+
+
 def outline(c, r, rot):
+    """grid.js blockOutline: the top's corners lie on a ramp's slope, the foot is flat."""
     x, y = tile_to_screen(c, r, rot)
     hw, hh, d = TW / 2, TH / 2, BASE + H[r][c] * LH
-    return [(x, y - hh), (x + hw, y), (x + hw, y + d), (x, y + hh + d), (x - hw, y + d), (x - hw, y)]
+    vc, vr = to_view(c, r, rot)
+    hc, hr = from_view(vc, vr, rot)
+    def up(dvc, dvr):
+        mc, mr = from_view(vc + dvc, vr + dvr, rot)
+        return lift(c, r, mc - hc, mr - hr) * LH
+    t, rt, b, l = up(-.5, -.5), up(.5, -.5), up(.5, .5), up(-.5, .5)
+    return [(x, y - hh - t), (x + hw, y - rt), (x + hw, y + d), (x, y + hh + d), (x - hw, y + d), (x - hw, y - l)]
 
 
 def inside(px, py, pts):

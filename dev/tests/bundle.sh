@@ -19,6 +19,8 @@ import * as items from './src/items.js';
 import * as spellArt from './src/spellArt.js';
 import * as knockback from './src/knockback.js';
 import * as enemyAi from './src/enemyAi.js';
+import * as movement from './src/movement.js';
+window.__move = movement; // walking and its costs (12.2)
 import * as aiStyle from './src/aiStyle.js';
 import * as artLib from './src/art.js';
 import * as fxLayers from './src/fxLayers.js';

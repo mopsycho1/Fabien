@@ -1,7 +1,7 @@
 import { getReachableTiles } from './movement.js';
-import { distance, hasClearShot, shootsProjectiles } from './combat.js';
+import { distance, hasClearShot, shootsProjectiles, highReach } from './combat.js';
 import { moveOf, moveRules } from './status.js';
-import { getHeight, isInsideGrid } from './grid.js';
+import { getHeight, isInsideGrid, stepUp, stepCost, slopeMap } from './grid.js';
 import terrain from './data/terrain.json';
 
 // Walking distance to a foe (roadmap 14.2). On the wide cavern a foe can be 3 tiles away in a
@@ -10,24 +10,34 @@ import terrain from './data/terrain.json';
 // many steps it takes to walk from that tile to the foe, using the same climbing rule as
 // walking (stepping up at most "climb" levels, down is always fine). Fixed things that block
 // (pots, spikes) count; fighters do not, since they move. A tile with no way there is missing.
-function walkMapTo(foe, climb, blocked) {
+//
+// Slopes (12.2): the steps are what walking costs (a jump up a whole level costs more on the
+// layered cavern, a ramp or a half step costs 1), found the cheapest way. fly: every step costs 1.
+function walkMapTo(foe, climb, blocked, fly = false) {
   const out = new Map([[foe.col + ',' + foe.row, 0]]);
-  let front = [foe];
-  for (let step = 1; front.length > 0 && step < 60; step++) {
-    const next = [];
-    for (const t of front) {
-      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const col = t.col + dc;
-        const row = t.row + dr;
-        const key = col + ',' + row;
-        if (!isInsideGrid(col, row) || out.has(key) || blocked(col, row)) continue;
-        // we are walking backwards from the foe: the step goes from (col, row) up to t
-        if (getHeight(t.col, t.row) - getHeight(col, row) > climb) continue;
-        out.set(key, step);
-        next.push({ col, row });
-      }
+  const open = [{ col: foe.col, row: foe.row, c: 0 }];
+  const done = new Set();
+  while (open.length > 0) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) if (open[i].c < open[bi].c) bi = i;
+    const t = open.splice(bi, 1)[0];
+    const tkey = t.col + ',' + t.row;
+    if (done.has(tkey)) continue;
+    done.add(tkey);
+    if (t.c >= 60) continue;
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const col = t.col + dc;
+      const row = t.row + dr;
+      const key = col + ',' + row;
+      if (!isInsideGrid(col, row) || done.has(key) || blocked(col, row)) continue;
+      // we are walking backwards from the foe: the step goes from (col, row) up to t
+      const from = { col, row };
+      if (stepUp(from, t) > climb + 1e-6) continue;
+      const c = t.c + (fly ? 1 : stepCost(from, t));
+      if (out.has(key) && out.get(key) <= c) continue;
+      out.set(key, c);
+      open.push({ col, row, c });
     }
-    front = next;
   }
   return out;
 }
@@ -88,10 +98,11 @@ export function chooseMoveTile(unit, units, extraBlocked = () => false, only = n
   // walking distances to every foe (roadmap 14.2); a flier (Swiftness) passes over what blocks
   const rules = moveRules(unit);
   const climb = rules.climb ?? terrain.climbLimit ?? Infinity;
-  const walks = new Map(opponents.map((o) => [o, walkMapTo(o, climb, rules.fly ? () => false : extraBlocked)]));
+  const walks = new Map(opponents.map((o) => [o, walkMapTo(o, climb, rules.fly ? () => false : extraBlocked, rules.fly)]));
   const reachGap = (tile, o) => {
     const d = distance(tile, o);
-    const g = walkGap(tile, o, unit.range, walks.get(o));
+    // (an archer high above its foe reaches a tile further, 12.2)
+    const g = walkGap(tile, o, unit.range + highReach({ ...unit, col: tile.col, row: tile.row }, o), walks.get(o));
     if (g === 0 && shooter && d > 1 && !hasClearShot(tile, o)) return 1;
     return g;
   };
@@ -99,7 +110,9 @@ export function chooseMoveTile(unit, units, extraBlocked = () => false, only = n
 
   // Ranged units also like high ground (they aim better from above), and
   // keep a tile away from foes (right next to one, an archer only has a dagger).
-  const lift = (t) => (unit.range > 1 ? getHeight(t.col, t.row) - (opponents.some((o) => distance(t, o) <= 1) ? 3 : 0) : 0);
+  // On the layered cavern (slopes, 12.3) close fighters like high ground too: a clash started from above
+  // gets the opening bonus (terrain.json openingHeightBonusPerLevel). Only after reaching a foe counts.
+  const lift = (t) => (unit.range > 1 ? getHeight(t.col, t.row) - (opponents.some((o) => distance(t, o) <= 1) ? 3 : 0) : slopeMap() ? getHeight(t.col, t.row) : 0);
 
   // An archer keeps its distance: further from every foe is better (up to KEEP_AWAY).
   const room = (t) => Math.min(KEEP_AWAY, ...opponents.map((o) => distance(t, o)));
@@ -170,7 +183,7 @@ export function chooseAfterTile(unit, units, steps, extraBlocked = () => false, 
     if (opponents.some((o) => distance(unit, o) <= 1)) return null; // already in the fight
     const rules = moveRules(unit);
     const climb = rules.climb ?? terrain.climbLimit ?? Infinity;
-    const walks = new Map(opponents.map((o) => [o, walkMapTo(o, climb, rules.fly ? () => false : extraBlocked)]));
+    const walks = new Map(opponents.map((o) => [o, walkMapTo(o, climb, rules.fly ? () => false : extraBlocked, rules.fly)]));
     const gap = (t) => Math.min(...opponents.map((o) => walkGap(t, o, unit.range, walks.get(o)) - (isCaster(o) ? CASTER_DETOUR : 0)));
     score = (t) => [gap(t), distance(unit, t)];
   }

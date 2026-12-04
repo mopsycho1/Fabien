@@ -52,6 +52,10 @@ S = TW / math.sqrt(2)                                   # game pixels per unit a
 LU = LH / (S * COS)                                     # one level of height in units
 BU = BASE / (S * COS)                                   # the block under a height 0 tile
 HEIGHTS = MAP['heights']
+# Ramps (roadmap 12.1, 4 Dec): one letter per tile, '.' flat, or the side the ramp rises toward
+# (N = the row above). A ramp rises one level across its tile; HEIGHTS holds its middle.
+SLOPES = MAP.get('slopes')
+SLOPE_DIRS = {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'W': (-1, 0)}
 TERRAIN = MAP['terrain']
 TEX = os.path.join(ROOT, 'public', 'art', 'terrain')
 WATER_Z = -0.02                                         # the pool's surface, just under level 0 (lower and taps at its edge miss)
@@ -92,6 +96,24 @@ def tile_at_view(vc, vr, rot):
     if not (0 <= vc < N and 0 <= vr < N): return None
     c, r = from_view(vc, vr, rot)
     return HEIGHTS[r][c], TERRAIN[r][c]
+
+
+def slope_of(col, row):
+    return SLOPE_DIRS.get(SLOPES[row][col]) if SLOPES else None
+
+
+def tilt_ramp(bm, col, row, vc, vr, z, rot):
+    """Lay a ramp's top on its slope (12.1): every point of the tile is lifted by how far it is
+    toward the high side (half a level at the high edge, minus half at the low edge), fully at
+    the top and less and less down the block, so the foot stays flat and the sides follow."""
+    s = slope_of(col, row)
+    hc, hr = from_view(vc, vr, rot)
+    for v in bm.verts:
+        mc, mr = from_view(vc + (v.co.x - vc), vr + (-v.co.y - vr), rot)
+        fc = max(-0.5, min(0.5, mc - hc))
+        fr = max(-0.5, min(0.5, mr - hr))
+        w = max(0.0, min(1.0, (v.co.z + BU) / (z + BU)))
+        v.co.z += (s[0] * fc + s[1] * fr) * LU * w
 
 
 def top_z(h, kind):
@@ -745,7 +767,19 @@ def build_board(rot, rng):
             # (the plants are their own object: they are left out of the tile id render, so a fern
             # hanging over the next tile never changes which tile a tap there picks)
             pbm = bmesh.new()
-            plant_edges(pbm, bm, vc, vr, z, low_x, low_y, trng, kind, rot)
+            if slope_of(col, row):
+                # a ramp (12.1): worn stone treads across it, so the slope reads at a glance on a
+                # phone, then the whole tile is laid on its slope. No plants on it: it is a path.
+                sd = slope_of(col, row)
+                a, b = to_view(col, row, rot), to_view(col + sd[0], row + sd[1], rot)
+                dvc, dvr = b[0] - a[0], b[1] - a[1]          # the way up, in the view
+                for k in (-0.34, -0.12, 0.1, 0.32):
+                    cx_, cy_ = vc + dvc * k, -vr - dvr * k
+                    ax, ay = (0.045, 0.43) if dvc else (0.43, 0.045)
+                    add_box(bm, cx_ - ax, cx_ + ax, cy_ - ay, cy_ + ay, z - 0.01, z + 0.03, 3, 3)
+                tilt_ramp(bm, col, row, vc, vr, z, rot)
+            else:
+                plant_edges(pbm, bm, vc, vr, z, low_x, low_y, trng, kind, rot)
             FX.append(new_obj('plants_%d_%d' % (col, row), pbm, mats))
             # a ritual lamp at the tile's outer corner (drawLamp)
             if [col, row] in lamps:

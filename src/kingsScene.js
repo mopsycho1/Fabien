@@ -8,7 +8,7 @@
 import Phaser from 'phaser';
 import spells from './data/spells.json';
 import { GRID_SIZE, TILE_WIDTH, TILE_HEIGHT } from './config.js';
-import { tileToScreen, isInsideGrid, getHeight, depthFor } from './grid.js';
+import { tileToScreen, isInsideGrid, getHeight, depthFor, stepUp, tileTopPoints } from './grid.js';
 import { getHitChance, getDamage, distance, hasClearShot } from './combat.js';
 import { canBeCaught, startEngagement, startDuel, endDuel, isStanceDuel, shiftMomentum } from './engagement.js';
 import { applyOffBalance, clearOffBalance, isOffBalance, applyBuff, buffOf, applyExposed, applyDisoriented, startCooldown, cooldownOf, canAfford, moveRules, moveOf } from './status.js';
@@ -430,9 +430,7 @@ export const kingMethods = {
     this.clearTelegraph(caster);
     const objects = [];
     for (const t of singularityTiles(caster, GRID_SIZE)) {
-      const { x, y } = tileToScreen(t.col, t.row);
-      const hw = TILE_WIDTH / 2 - 4, hh = TILE_HEIGHT / 2 - 3;
-      const pts = [{ x, y: y - hh }, { x: x + hw, y }, { x, y: y + hh }, { x: x - hw, y }];
+      const pts = tileTopPoints(t.col, t.row, TILE_WIDTH / 2 - 4, TILE_HEIGHT / 2 - 3); // (on a ramp, on its slope: 12.1)
       const g = this.add.graphics().setDepth(depthFor(t.col, t.row) + 0.45);
       g.fillStyle(0x6a3cc8, 0.22).fillPoints(pts, true);
       g.lineStyle(2, 0xb48cff, 0.75).strokePoints(pts, true, true);
@@ -993,7 +991,7 @@ export const kingMethods = {
     for (let i = 1; i <= steps; i++) {
       const t = { col: unit.col + dc * i, row: unit.row + dr * i };
       if (!isInsideGrid(t.col, t.row) || this.spikeAt(t.col, t.row) || this.potAt(t.col, t.row)) break;
-      if (getHeight(t.col, t.row) - getHeight(prev.col, prev.row) > (rules.climb === undefined ? Infinity : rules.climb)) break;
+      if (stepUp(prev, t) > (rules.climb === undefined ? Infinity : rules.climb) + 1e-6) break;
       out.tiles.push(t);
       const who = this.getUnitAt(t.col, t.row);
       passed.push({ t, who });

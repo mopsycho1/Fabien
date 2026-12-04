@@ -15,7 +15,10 @@
 //   A wall in the way: it flies into the wall, flattens against it, bounces
 //   back and staggers. If the push killed it, the same start, then it lies
 //   down and dissolves (BattleScene.playDefeat).
-import { tileToScreen, depthFor, getHeight } from './grid.js';
+import { tileToScreen, depthFor, stepUp } from './grid.js';
+
+// The drop between two tiles where they meet (12.2): a ramp or a half step down is no fall.
+const dropOf = (a, b) => { const d = -stepUp(a, b); return d > 0.5 + 1e-6 ? d : 0; };
 import { LEVEL_HEIGHT } from './config.js';
 import { poseFrame } from './art.js';
 import { dustPuff, groundRing, screenShake } from './effects.js';
@@ -92,7 +95,7 @@ export function playKnockback(scene, unit, pushed, awayX = 0, label = null) {
   const start = pushed.from || path[0] || unit;
   const tiles = [start, ...path];
   let total = 0;
-  for (let i = 1; i < tiles.length; i++) total += stepTime(Math.max(0, getHeight(tiles[i - 1].col, tiles[i - 1].row) - getHeight(tiles[i].col, tiles[i].row)));
+  for (let i = 1; i < tiles.length; i++) total += stepTime(dropOf(tiles[i - 1], tiles[i]));
 
   // ---- small helpers ----
   const pose = (name) => scene.showPose(unit, name, -awayX); // it keeps facing whoever hit it
@@ -136,7 +139,7 @@ export function playKnockback(scene, unit, pushed, awayX = 0, label = null) {
     if (i >= tiles.length) return afterFlight();
     const a = tiles[i - 1];
     const b = tiles[i];
-    const levels = Math.max(0, getHeight(a.col, a.row) - getHeight(b.col, b.row));
+    const levels = dropOf(a, b);
     const from = tileToScreen(a.col, a.row);
     const to = tileToScreen(b.col, b.row);
     // drawing order follows the body: moving toward the camera it is in front at once;

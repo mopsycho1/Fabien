@@ -1,5 +1,5 @@
 import { GRID_SIZE, TILE_WIDTH, TILE_HEIGHT, GAME_WIDTH, GAME_HEIGHT, LEVEL_HEIGHT, BASE_DEPTH, BOARD_CENTER_X, BOARD_TOP_Y } from './config.js';
-import { tileToScreen, getHeight, tileSideDepth, depthFor, toView, fromView, viewToScreen } from './grid.js';
+import { tileToScreen, getHeight, tileSideDepth, depthFor, toView, fromView, viewToScreen, slopeOf, slopeLift, tileTopPoints } from './grid.js';
 import { artUrl } from './artUrl.js';
 
 // How the battlefield LOOKS: ground, cliff sides, shadows, the rocky
@@ -550,6 +550,7 @@ export function drawTileBlock(scene, col, row, map) {
     drawBridge(scene, col, row, map, { x, y, hw, hh, height, depth, rand });
     return;
   }
+  if (slopeOf(col, row)) return drawRampBlock(scene, col, row, kind);
   const leftKey = sideTexture(scene, 'left', height, variant);
   const rightKey = sideTexture(scene, 'right', height, 1 - variant);
   if (leftKey && rightKey) {
@@ -606,6 +607,42 @@ export function drawTileBlock(scene, col, row, map) {
   sides.strokePath();
 
   drawTop(scene, col, row, map, { x, y, hw, hh, height, depth, kind, rand, pictures: false });
+}
+
+// A ramp (roadmap 12.1) on the painted board (the layered cavern drawn in code: ?map=drawn and
+// the jsdom tests; the game itself shows the Blender board). The two sides the camera sees go
+// down from the tilted top to a flat foot, and the top is the ground's colour with a few lines
+// across the slope, like worn steps, lighter toward the high side so the slope reads.
+function drawRampBlock(scene, col, row, kind) {
+  const { x, y } = tileToScreen(col, row);
+  const depth = depthFor(col, row);
+  const sideDepth = tileSideDepth(col, row);
+  const colors = groundColors(kind);
+  const [t, r, b, l] = tileTopPoints(col, row);
+  const footY = y + sideDepth; // the left and right corners' foot (the block's bottom is flat)
+  const g = scene.add.graphics().setDepth(depth);
+  // the sides: left face (left corner to bottom corner), right face (bottom corner to right corner)
+  g.fillStyle(shade(colors.side, 0.85), 1).fillPoints([l, b, { x: b.x, y: footY + TILE_HEIGHT / 2 }, { x: l.x, y: footY }], true);
+  g.fillStyle(shade(colors.side, 0.62), 1).fillPoints([b, r, { x: r.x, y: footY }, { x: b.x, y: footY + TILE_HEIGHT / 2 }], true);
+  g.lineStyle(2, 0x1a1008, 0.45).lineBetween(b.x, b.y, b.x, footY + TILE_HEIGHT / 2);
+  // the top
+  const v = toView(col, row);
+  const lit = setting === 'cavern' ? lightAt(v.vc, v.vr) * (0.94 + 0.03 * getHeight(col, row)) : 1;
+  g.fillStyle(shade(colors.top, Math.min(1.15, lit)), 1).fillPoints([t, r, b, l], true);
+  // lines across the slope (each at one height), the high end lighter
+  const s = slopeOf(col, row);
+  const at = (fc, fr) => {
+    const p = toView(col + fc, row + fr); // (toView works with fractions: it is a turn and a flip)
+    return viewToScreen(p.vc, p.vr, getHeight(col, row) + slopeLift(col, row, fc, fr));
+  };
+  for (let i = 1; i <= 4; i++) {
+    const k = -0.5 + i / 5; // along the slope, from the low edge to the high edge
+    const a = at(s[0] * k + s[1] * 0.46, s[1] * k + s[0] * 0.46);
+    const c = at(s[0] * k - s[1] * 0.46, s[1] * k - s[0] * 0.46);
+    g.lineStyle(2, 0x1a1008, 0.28).lineBetween(a.x, a.y + 1.5, c.x, c.y + 1.5);
+    g.lineStyle(1.5, 0xf0dba8, 0.12 + 0.05 * i).lineBetween(a.x, a.y, c.x, c.y);
+  }
+  g.lineStyle(1.5, 0x1a1008, 0.4).strokePoints([t, r, b, l], true);
 }
 
 // The top of a tile: the ground, shadows from taller tiles behind it, and the

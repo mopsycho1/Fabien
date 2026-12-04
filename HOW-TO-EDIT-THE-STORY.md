@@ -659,3 +659,8 @@ Rabdul (Oct 27, evening) keeps his job's own health (34) and is slower than Gaha
 - Hold (a turn ended without acting comes back sooner): HOLD_CT at the top of src/turnOrder.js (30).
 - Gravity, the echoed Slow: src/data/conditions.json "gravity" ("difficulty" 15, "dice" 3, "defense" 2), and its card lines in "describe" ("gravity", "kneeling").
 - His hit flashes: src/data/fxSlots.json "hits" ("size" in body heights, "frameMs" his timing).
+
+## Slopes and half steps, 4 Dec (roadmap 12.1 to 12.3)
+- Where the ramps are: src/data/maps/cavern.json "slopes", one row of letters per board row: '.' flat, or N, E, S, W, the side the ramp rises toward (N is the row above). Give a ramp the height of its middle in "heights" (1.5 joins level 1 and level 2). A half step is just a height like 2.5 with '.' in "slopes".
+- After changing either, the Blender board must be rendered again (CLAUDE.md, "Blender board"), then `node dev/browser/slopes.cjs <out dir>` to look.
+- The rules: src/data/terrain.json "slopes": "jumpCost" (what a jump up a whole level costs in steps; 1 for now, roadmap 12.4) and "reachLevels" (how many levels above its target an arrow must be shot from to fly one tile further).

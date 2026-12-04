@@ -7,6 +7,7 @@ import {
   BOARD_CENTER_X,
   BOARD_TOP_Y,
 } from './config.js';
+import terrain from './data/terrain.json';
 
 // This file is the only place that knows how tiles are laid out on screen.
 // The battle rules only talk about columns and rows. Everything about how the
@@ -23,8 +24,94 @@ export function setTileHeights(map) {
 }
 
 // How high one tile is. Anything missing in the map counts as 0.
+// Heights go in half steps (roadmap 12.2): 1.5 is a half-step block, or the middle of a ramp.
+// A unit stands at this height (the middle of a ramp).
 export function getHeight(col, row) {
   return (heights[row] && heights[row][col]) || 0;
+}
+
+// ---------- Ramps and half steps (roadmap 12.1, 12.2) ----------
+
+// slopes[row] is a string with one letter per tile, like the terrain rows:
+//   '.' flat, or 'N', 'E', 'S', 'W': the tile is a ramp that rises toward that side.
+//   N is the row above (row - 1), S the row below, E the next column (col + 1), W col - 1.
+// A ramp rises one whole level across its tile: its low edge is half a level under its
+// height, its high edge half a level over. So a ramp of height 1.5 joins level 1 and level 2.
+let slopes = [];
+// What a full-level step up costs in steps (terrain.json slopes.jumpCost on a map with slopes,
+// 1 elsewhere). Climbing
+// a half step or walking up a ramp always costs 1: that is what they are for.
+let jumpCost = 1;
+
+const SLOPE_DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+
+export function setTileSlopes(rows) {
+  slopes = rows || [];
+  jumpCost = rows ? terrain.slopes.jumpCost : 1;
+}
+
+// Tests and balance runs only: try another jump cost (terrain.json slopes.jumpCost is the game's).
+export function setJumpCost(n) {
+  jumpCost = n;
+}
+
+// True on a map with ramps (the layered cavern): the slope rules (jump cost, high ground's
+// longer reach) are on there only, so Classic and the old test map play as before.
+export function slopeMap() {
+  return slopes.length > 0;
+}
+
+// The way a ramp rises, as [dCol, dRow], or null for a flat tile.
+export function slopeOf(col, row) {
+  const ch = slopes[row] && slopes[row][col];
+  return SLOPE_DIR[ch] || null;
+}
+
+// How far over or under the tile's height the ground is at a spot inside the tile.
+// fc, fr: the spot, from the tile's middle, in tiles (-0.5 to 0.5) along columns and rows.
+export function slopeLift(col, row, fc, fr) {
+  const s = slopeOf(col, row);
+  return s ? s[0] * fc + s[1] * fr : 0;
+}
+
+// The height of the ground along the tile's edge that faces (dc, dr) (one of the 4 sides).
+export function edgeHeight(col, row, dc, dr) {
+  return getHeight(col, row) + slopeLift(col, row, dc * 0.5, dr * 0.5);
+}
+
+// How many levels a unit climbs stepping from tile a to the next tile b (below 0: it steps
+// down). Measured where the two tiles meet, so walking up a ramp is no climb at all.
+export function stepUp(a, b) {
+  const dc = Math.sign(b.col - a.col), dr = Math.sign(b.row - a.row);
+  return edgeHeight(b.col, b.row, -dc, -dr) - edgeHeight(a.col, a.row, dc, dr);
+}
+
+// What one step from a to b costs: 1, or the map's jumpCost when it climbs more than half
+// a level (a jump up a whole level). Stepping down costs 1.
+export function stepCost(a, b) {
+  return stepUp(a, b) > 0.5 + 1e-6 ? jumpCost : 1;
+}
+
+// The four corners of a tile's top on screen (top, right, bottom, left), lying on its slope.
+// hw, hh: half the diamond's width and height (smaller for a highlight with a gap round it).
+// relative: true gives points round (0, 0), the tile's middle, for a Graphics placed there.
+export function tileTopPoints(col, row, hw = TILE_WIDTH / 2, hh = TILE_HEIGHT / 2, relative = false) {
+  const c = relative ? { x: 0, y: 0 } : tileToScreen(col, row);
+  const kx = hw / (TILE_WIDTH / 2), ky = hh / (TILE_HEIGHT / 2);
+  // each corner as [screen dx, screen dy, view column offset, view row offset]
+  const corners = [
+    [0, -hh, -ky / 2, -ky / 2],
+    [hw, 0, kx / 2, -kx / 2],
+    [0, hh, ky / 2, ky / 2],
+    [-hw, 0, -kx / 2, kx / 2],
+  ];
+  const { vc, vr } = toView(col, row);
+  const here = fromView(vc, vr);
+  return corners.map(([dx, dy, dvc, dvr]) => {
+    const m = fromView(vc + dvc, vr + dvr); // the corner in map columns and rows (fromView works with fractions)
+    const lift = slopeLift(col, row, m.col - here.col, m.row - here.row);
+    return { x: c.x + dx, y: c.y + dy - lift * LEVEL_HEIGHT };
+  });
 }
 
 // ---------- Turning the camera ----------
@@ -101,17 +188,17 @@ export function depthFor(col, row) {
 // The outline of a whole tile block as seen on screen: the top diamond plus
 // the sides below it. A list of points like [x1, y1, x2, y2, ...].
 function blockOutline(col, row) {
-  const { x, y } = tileToScreen(col, row);
-  const hw = TILE_WIDTH / 2;
-  const hh = TILE_HEIGHT / 2;
+  const { y } = tileToScreen(col, row);
   const d = tileSideDepth(col, row);
+  // the top's corners lie on the slope of a ramp (12.1); the sides go down to the block's foot
+  const [t, r, b, l] = tileTopPoints(col, row);
   return [
-    x, y - hh,        // top corner
-    x + hw, y,        // right corner
-    x + hw, y + d,    // right side, bottom
-    x, y + hh + d,    // bottom corner, bottom
-    x - hw, y + d,    // left side, bottom
-    x - hw, y,        // left corner
+    t.x, t.y,          // top corner
+    r.x, r.y,          // right corner
+    r.x, y + d,        // right side, bottom
+    b.x, y + TILE_HEIGHT / 2 + d, // bottom corner, bottom (the foot is flat)
+    l.x, y + d,        // left side, bottom
+    l.x, l.y,          // left corner
   ];
 }
 
@@ -165,6 +252,6 @@ export function isInsideGrid(col, row) {
 // True if the point (px, py) is on the top surface of this tile, even if part
 // of that surface is hidden behind a taller block in front of it.
 export function pointInTileTop(px, py, col, row) {
-  const { x, y } = tileToScreen(col, row);
-  return Math.abs(px - x) / (TILE_WIDTH / 2) + Math.abs(py - y) / (TILE_HEIGHT / 2) <= 1;
+  // (on a ramp the top is tilted: test the four corners as they lie on the slope, 12.1)
+  return pointInShape(px, py, tileTopPoints(col, row).flatMap((p) => [p.x, p.y]));
 }

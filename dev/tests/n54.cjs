@@ -35,7 +35,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('hero: after attacking without walking, the Move button still offers every step', gaha.hasActed && b.stepsLeft(gaha) === w.__status.moveOf(gaha) && b.slots[0].enabled && /Move/.test(b.slots[0].label.text), b.slots[0].label.text + ' left ' + b.stepsLeft(gaha));
   b.onMoveButton(); b.handleTap(4, 8);
   { const t = Date.now(); while ((b.busy || gaha.row !== 8) && Date.now() - t < 6000) await sleep(20); }
-  check('hero: and can walk after the attack', gaha.col === 4 && gaha.row === 8 && b.stepsLeft(gaha) === w.__status.moveOf(gaha) - 1, gaha.col + ',' + gaha.row);
+  check('hero: and can walk after the attack', gaha.col === 4 && gaha.row === 8 && b.stepsLeft(gaha) === w.__status.moveOf(gaha) - G.stepCost({ col: 4, row: 7 }, { col: 4, row: 8 }), gaha.col + ',' + gaha.row); /* 12.2: a jump up a whole level costs 2 on the layered cavern */
   b.refreshButtons();
   check('hero: but cannot act a second time', !b.slots[1].enabled);
 
@@ -76,7 +76,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   let ok = await turn(archer);
   check('archer: her turn ends', ok);
   check('archer: she shot (hit or miss)', archer.hasActed && shots === 1, 'hp ' + hp0 + ' to ' + gaha.hp);
-  check('archer: then stepped back to the end of her reach, still able to shoot him', dist(archer, gaha) === 5 && dist(archer, gaha) <= archer.range && C.hasClearShot(archer, gaha), archer.col + ',' + archer.row + ' dist ' + dist(archer, gaha));
+  check('archer: then stepped back to the end of her reach, still able to shoot him (12.2: a jump costs 2, so 4 away on the high terrace is fine too)', dist(archer, gaha) >= (G.slopeMap() ? 4 : 5) && dist(archer, gaha) <= archer.range && C.hasClearShot(archer, gaha), archer.col + ',' + archer.row + ' dist ' + dist(archer, gaha));
   check('archer: she walked no more than her move in the whole turn', archer.stepsUsed <= w.__status.moveOf(archer), archer.stepsUsed);
   { const p = G.tileToScreen(archer.col, archer.row); check('archer: and stands on the middle of her new tile', Math.hypot(archer.view.x - p.x, archer.view.y - p.y) < 0.5); }
 

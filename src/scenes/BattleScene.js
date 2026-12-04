@@ -13,6 +13,9 @@ import {
   screenToTile,
   isInsideGrid,
   setTileHeights,
+  setTileSlopes,
+  stepUp,
+  tileTopPoints,
   getHeight,
   tileSideDepth,
   depthFor,
@@ -21,7 +24,7 @@ import {
   getRotation,
   toView,
 } from '../grid.js';
-import { getReachableTiles, getPath } from '../movement.js';
+import { getReachableTiles, getPath, pathCost } from '../movement.js';
 import { startNextTurn, previewTurns, HOLD_CT } from '../turnOrder.js';
 import { getHitChance, getDamage, getTargetsInRange, inReach, rollAttack, usesCloseWeapon, holdsDagger, distance, isDistracted, chainTarget, chainDamage, setHeightLookup, heightAccuracy, hasClearShot, drenchedEffect, skyfallOn } from '../combat.js';
 import terrain from '../data/terrain.json'; // height rules: accuracy, falls, pushes, line of sight
@@ -254,6 +257,7 @@ export default class BattleScene extends Phaser.Scene {
     setSpiritMap(mapData); // (the ground Kofi's spirits and Alagara's Claim read, 13.72)
     setBoardShape(mapData.board);    // how many tiles, and how big (each map has its own)
     setTileHeights(mapData.heights); // tell grid.js how high each tile is
+    setTileSlopes(mapData.slopes);   // and which tiles are ramps (12.1; only the layered cavern has them)
     // and the attack rules, for shooting from high ground. A spike of Tayo's
     // Earth Drive counts as a tall block there, so it stops arrows (roadmap 4.2).
     setHeightLookup((c, r) => getHeight(c, r) + (this.spikeAt(c, r) ? SPIKE_LEVELS : 0));
@@ -2388,18 +2392,20 @@ export default class BattleScene extends Phaser.Scene {
       u.tileMark.setVisible(show);
       if (show) {
         const state = u === this.pendingTarget ? 'target' : u === this.activeUnit ? 'active' : u.side === 'hero' ? 'hero' : 'enemy';
-        if (u.markState !== state) {
+        const key = state + ':' + u.col + ',' + u.row; // (redrawn on a new tile too: a ramp tilts it, 12.1)
+        if (u.markKey !== key) {
           u.markState = state;
+          u.markKey = key;
           const look = TILE_LOOK[state];
           const g = u.tileMark.clear();
-          const pts = (k) => [{ x: 0, y: -hh * k }, { x: hw * k, y: 0 }, { x: 0, y: hh * k }, { x: -hw * k, y: 0 }];
+          const pts = (k) => tileTopPoints(u.col, u.row, hw * k, hh * k, true);
           if (look.fill) g.fillStyle(look.color, look.fill).fillPoints(pts(0.9), true);
           if (look.glow) g.lineStyle(look.width * 3.2, look.color, look.glow).strokePoints(pts(0.9), true);
           g.lineStyle(look.width, look.color, look.alpha).strokePoints(pts(0.9), true);
         }
         // the one acting breathes a little brighter and dimmer
         u.tileMark.setAlpha(state === 'active' ? 0.78 + 0.22 * Math.sin(this.time.now / 330) : 1);
-      } else u.markState = null;
+      } else { u.markState = null; u.markKey = null; }
       // 18.41 (Suleiman 16 Nov: "the overhead ui's are becoming too invasive"): the status icons over a head show on the
       // fighter whose turn it is, and on one tapped or that can be chosen as a target (as its health plate). Everyone's
       // full list, with what each one does, is on the unit card (18.40).
@@ -3720,7 +3726,7 @@ export default class BattleScene extends Phaser.Scene {
   // level the thrower stands above the target (spells.json).
   spellReach(caster, target, spell) {
     const lift = Math.max(0, getHeight(caster.col, caster.row) - getHeight(target.col, target.row));
-    return spell.range + lift * (spell.rangePerLevel || 0);
+    return spell.range + Math.floor(lift * (spell.rangePerLevel || 0)); // (whole tiles: a half step adds nothing, 12.2)
   }
 
   onPressButton() {
@@ -4113,7 +4119,7 @@ export default class BattleScene extends Phaser.Scene {
     unit.col = col;
     unit.row = row;
     unit.hasMoved = true;
-    unit.stepsUsed = (unit.stepsUsed || 0) + path.length;
+    unit.stepsUsed = (unit.stepsUsed || 0) + pathCost(startTile, path, moveRules(unit)); // a jump up a whole level costs more (12.2)
 
     let prev = { x: unit.view.x, y: unit.view.y };
     let prevTile = null;
@@ -4138,7 +4144,7 @@ export default class BattleScene extends Phaser.Scene {
           const fromDepth = fromTile ? depthFor(fromTile.col, fromTile.row) : unit.view.depth - 1;
           unit.view.setDepth(Math.max(fromDepth, depthFor(tile.col, tile.row)) + 1);
           // a big leap when Layra hops up to a high spot under Swiftness; otherwise a glide
-          const climb = fromTile ? getHeight(tile.col, tile.row) - getHeight(fromTile.col, fromTile.row) : 0;
+          const climb = fromTile ? stepUp(fromTile, tile) : 0; // (measured where the tiles meet: a ramp is no climb, 12.2)
           const leap = climb > terrain.climbLimit;
           const walk = !leap && !buffOf(unit) && walkFrames(unit.id, unit.facing);
           if (walk) {
@@ -4204,7 +4210,9 @@ export default class BattleScene extends Phaser.Scene {
 
   // How many more tiles a unit can walk this turn.
   stepsLeft(unit) {
-    return Math.max(0, moveOf(unit) - (unit.stepsUsed || 0));
+    // (a jump up a whole level costs 1.5 on the layered cavern, 12.2: half a step left over is no step)
+    const left = Math.max(0, moveOf(unit) - (unit.stepsUsed || 0));
+    return left < 1 ? 0 : left;
   }
 
   // ---------- Walk up and attack (tap an enemy) ----------
@@ -4295,12 +4303,11 @@ export default class BattleScene extends Phaser.Scene {
 
   // A bright outline around a tile's top.
   tileEdge(tile, color) {
-    const { x, y } = tileToScreen(tile.col, tile.row);
     const hw = TILE_WIDTH / 2 - 4;
     const hh = TILE_HEIGHT / 2 - 3;
     const g = this.add.graphics().setDepth(depthFor(tile.col, tile.row) + 0.55);
     g.lineStyle(3, color, 1);
-    g.strokePoints([{ x, y: y - hh }, { x: x + hw, y }, { x, y: y + hh }, { x: x - hw, y }], true);
+    g.strokePoints(tileTopPoints(tile.col, tile.row, hw, hh), true); // (on a ramp it lies on the slope, 12.1)
     return g;
   }
 
@@ -6708,7 +6715,7 @@ export default class BattleScene extends Phaser.Scene {
       return this.isBlocked(c, r);
     };
     const isFree = (c, r, fc, fr) =>
-      isInsideGrid(c, r) && !blocked(c, r) && getHeight(c, r) - getHeight(fc, fr) <= terrain.pushClimbLimit;
+      isInsideGrid(c, r) && !blocked(c, r) && stepUp({ col: fc, row: fr }, { col: c, row: r }) <= terrain.pushClimbLimit + 1e-6;
     let path = displacementPath(loser, winner, steps, isFree);
     if (path.length > 0 && getHeight(path[0].col, path[0].row) < getHeight(loser.col, loser.row)) {
       path = displacementPath(loser, winner, steps + terrain.downhillPushExtra, isFree); // downhill: further
@@ -6716,7 +6723,9 @@ export default class BattleScene extends Phaser.Scene {
     let levels = 0;
     let prev = { col: loser.col, row: loser.row };
     for (const step of path) {
-      levels += Math.max(0, getHeight(prev.col, prev.row) - getHeight(step.col, step.row));
+      // a fall is a drop where the two tiles meet (12.2): sliding down a ramp or a half step is no fall
+      const drop = -stepUp(prev, step);
+      if (drop > 0.5 + 1e-6) levels += drop;
       prev = step;
     }
     return { held: false, path, levels, slam: path.length < steps };
@@ -7005,7 +7014,7 @@ export default class BattleScene extends Phaser.Scene {
     const climb = moveRules(winner).climb;
     const options = [[1, 0], [-1, 0], [0, 1], [0, -1]]
       .map(([dc, dr]) => ({ col: winner.col + dc, row: winner.row + dr }))
-      .filter((t) => isInsideGrid(t.col, t.row) && !this.isBlocked(t.col, t.row) && Math.abs(getHeight(t.col, t.row) - getHeight(winner.col, winner.row)) <= climb);
+      .filter((t) => isInsideGrid(t.col, t.row) && !this.isBlocked(t.col, t.row) && Math.abs(stepUp(winner, t)) <= climb + 1e-6);
     const reach = (t) => (inReach({ ...winner, col: t.col, row: t.row }, foe) ? 1 : 0);
     options.sort((a, b) => reach(b) - reach(a));
     return options[0] || null;
@@ -7781,7 +7790,7 @@ export default class BattleScene extends Phaser.Scene {
     let prev = { col: user.col, row: user.row };
     for (let i = 1; i <= d - spell.reach; i++) {
       const tile = { col: user.col + dc * i, row: user.row + dr * i };
-      if (!isInsideGrid(tile.col, tile.row) || this.isBlocked(tile.col, tile.row) || Math.abs(getHeight(tile.col, tile.row) - getHeight(prev.col, prev.row)) > climb) return null;
+      if (!isInsideGrid(tile.col, tile.row) || this.isBlocked(tile.col, tile.row) || Math.abs(stepUp(prev, tile)) > climb + 1e-6) return null;
       path.push(tile);
       prev = tile;
     }
@@ -8384,7 +8393,7 @@ export default class BattleScene extends Phaser.Scene {
     for (let k = 1; k < d; k++) {
       const t = { col: unit.col + dc * k, row: unit.row + dr * k };
       if (!isInsideGrid(t.col, t.row) || this.isBlocked(t.col, t.row)) return null;
-      if (getHeight(t.col, t.row) - getHeight(prev.col, prev.row) > (spell.climb ?? 1)) return null;
+      if (stepUp(prev, t) > (spell.climb ?? 1) + 1e-6) return null;
       path.push(t);
       prev = t;
     }
@@ -9385,9 +9394,8 @@ export default class BattleScene extends Phaser.Scene {
       const col = unit.col + dc, row = unit.row + dr;
       if (R > 1 && (distance(unit, { col, row }) < 2 || distance(unit, { col, row }) > R || !hasClearShot(unit, { col, row }))) continue; // Suppressive Fire's reach
       if (!isInsideGrid(col, row)) continue;
-      const p = tileToScreen(col, row);
-      const hw = TILE_WIDTH / 2 * 0.86, hh = TILE_HEIGHT / 2 * 0.86;
-      g.lineStyle(2, c, 0.55).fillStyle(c, 0.12).fillPoints([{ x: p.x, y: p.y - hh }, { x: p.x + hw, y: p.y }, { x: p.x, y: p.y + hh }, { x: p.x - hw, y: p.y }], true).strokePoints([{ x: p.x, y: p.y - hh }, { x: p.x + hw, y: p.y }, { x: p.x, y: p.y + hh }, { x: p.x - hw, y: p.y }], true);
+      const pts = tileTopPoints(col, row, TILE_WIDTH / 2 * 0.86, TILE_HEIGHT / 2 * 0.86);
+      g.lineStyle(2, c, 0.55).fillStyle(c, 0.12).fillPoints(pts, true).strokePoints(pts, true);
     }
     unit.zoneMark = g;
     this.boardObjects.push(g);
@@ -10899,10 +10907,9 @@ export default class BattleScene extends Phaser.Scene {
     const edge = Phaser.Display.Color.ValueToColor(color).lighten(28).color;
     const added = [];
     for (const tile of tiles) {
-      const { x, y } = tileToScreen(tile.col, tile.row);
       const hw = TILE_WIDTH / 2 - Math.max(5, TILE_WIDTH * 0.06);
       const hh = TILE_HEIGHT / 2 - Math.max(3, TILE_HEIGHT * 0.06);
-      const pts = [{ x, y: y - hh }, { x: x + hw, y }, { x, y: y + hh }, { x: x - hw, y }];
+      const pts = tileTopPoints(tile.col, tile.row, hw, hh); // a ramp's highlight lies on its slope (12.1)
       const diamond = this.add.graphics().setDepth(depthFor(tile.col, tile.row) + 0.5);
       diamond.fillStyle(color, alpha * boardRules.tiles.fill).fillPoints(pts, true); // soft: the painted floor shows through (M10, 17.11)
       diamond.lineStyle(7, edge, 0.3).strokePoints(pts, true, true); // the glow round the edge
@@ -11014,10 +11021,8 @@ export default class BattleScene extends Phaser.Scene {
     const was = this.hoverUnit;
     this.hoverUnit = null;
     if (tile) {
-      const { x, y } = tileToScreen(tile.col, tile.row);
-      const hw = TILE_WIDTH / 2 - 3, hh = TILE_HEIGHT / 2 - 2;
       this.hoverMark = this.add.graphics().setDepth(depthFor(tile.col, tile.row) + 0.55);
-      this.hoverMark.lineStyle(2, 0xfff4d6, 0.85).strokePoints([{ x, y: y - hh }, { x: x + hw, y }, { x, y: y + hh }, { x: x - hw, y }], true, true);
+      this.hoverMark.lineStyle(2, 0xfff4d6, 0.85).strokePoints(tileTopPoints(tile.col, tile.row, TILE_WIDTH / 2 - 3, TILE_HEIGHT / 2 - 2), true, true);
       const unit = this.getUnitAt(tile.col, tile.row);
       if (unit && unit.alive && !(unit.hidden && unit.side !== 'hero')) {
         this.hoverUnit = unit;
