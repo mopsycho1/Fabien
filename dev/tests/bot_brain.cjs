@@ -68,8 +68,10 @@ module.exports = function makeBrain(w, tally) {
         b.onAssistButton(); await waitIdle();
         if (u.hasActed) { note('bot assist'); return; }
       }
-      // the two kings (Phase 10) on the heroes' side play the same kit AI as when they are enemies (src/kingsScene.js)
-      if (u.grip || u.attune) {
+      // the two kings (Phase 10) on the heroes' side play the same kit AI as when they are enemies (src/kingsScene.js);
+      // so does Kofi's spirit (13.83: src/spirits.js runSpiritTurn, its skills, Imbue and Strike)
+      if (u.grip || u.attune || u.isSpirit) {
+        if (u.isSpirit) note('bot spirit turn');
         const turn = b.turnCount;
         note('bot king turn');
         b.runEnemyTurn();
@@ -305,6 +307,17 @@ module.exports = function makeBrain(w, tally) {
       if (plan) {
         await walkTo(plan.t.col, plan.t.row);
         // Kofi marks a healthy foe with Haunt before bolting it
+        // Kofi (13.83): Call Spirit through the real buttons when his AI would (a tile next to him), then Haunt
+        if (u.spells.includes('callSpirit') && b.spiritChoice) {
+          const call = b.spiritChoice(u);
+          if (call && Math.random() < 0.85) {
+            b.onSpellButton(); b.chooseSpell('callSpirit');
+            if (b.mode === 'huskTile') { b.handleTap(call.target.col, call.target.row); b.handleTap(call.target.col, call.target.row); }
+            await waitIdle();
+            if (u.hasActed) { used('callSpirit'); await stepBack(); return; }
+            b.cancelMode();
+          }
+        }
         if (u.spells.includes('haunt') && St.canAfford(u, 'haunt') && !St.isDisoriented(plan.target) && plan.target.hp > plan.target.maxHp * 0.6 && dist(u, plan.target) <= 4 && Math.random() < 0.5 && await cast('haunt', plan.target)) { await stepBack(); return; }
         // a fighter starts a clash only where it is the stronger one and a friend can use it
         const pins = melee ? E.engageTargets(u, b.units).filter((p) => p === plan.target && E.contestEdge(u, p) >= 1 && friends.some((f) => f !== u && dist(f, p) <= 4)) : [];

@@ -26,6 +26,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   const said = []; const ft = b.floatText.bind(b); b.floatText = (u, t, ...r) => { said.push(t); return ft(u, t, ...r); };
   const homeZoom = b.cameras.main.zoom;
   const poses = []; const spz = b.showPose.bind(b); b.showPose = (u, pose, ...r) => { if (u === kofi) poses.push(pose); return spz(u, pose, ...r); };
+  const kind0 = b.spiritKindAt(kofi); const name0 = w.__spellsAll.callSpirit.spirits[kind0].name.toUpperCase(); // (13.83: his Reading picks it)
   let done = false; const t0 = Date.now();
   if (CLASSIC) { b.castSpell(kofi, { col: 3, row: 6 }, 'callSpirit', () => { done = Date.now() - t0; }); } else { b.castSpell(kofi, { col: 4, row: 0 }, 'callSpirit', () => { done = Date.now() - t0; }); } // (11.13: Classic keeps its tiles from before 11.10)
   await sleep(150);
@@ -39,14 +40,14 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('the tile cracks with runes (a ring and cracks, glowing)', runes.length >= 2, runes.length);
   await sleep(1000);
   const sp = b.spiritOf(kofi);
-  check('the Ember Spirit has risen by now', sp && sp.kind === 'ember');
-  const banner = b.children.list.find((o) => o.type === 'Container' && o.list && o.list.some((c) => c.type === 'Text' && c.text === 'EMBER SPIRIT'));
-  check('its name banner sweeps across: EMBER SPIRIT', !!banner || said.includes('EMBER SPIRIT'));
+  check('the spirit his Reading gives has risen by now', sp && sp.kind === kind0, kind0);
+  const banner = b.children.list.find((o) => o.type === 'Container' && o.list && o.list.some((c) => c.type === 'Text' && c.text === name0));
+  check('its name banner sweeps across: ' + name0, !!banner || said.includes(name0));
   const t = Date.now(); while (!done && Date.now() - t < 8000) await sleep(30);
   b.showPose = spz;
   check('...then casts (his cast pose)', poses.includes('cast'), poses.join(','));
-  check('the first summon takes about 3 seconds before its first move (2.7 to 4.5 s with the move)', done >= 2700 && done <= 4600, done);
-  check('...its first move came (Ember Lash)', said.includes('Ember Lash'));
+  check('the first summon takes about 3 seconds (2.6 to 4 s)', done >= 2600 && done <= 4000, done);
+  check('...then the spirit waits for its own turn: on the turn order, its meter empty (13.83)', sp && b.units.includes(sp) && sp.ct === 0);
   check('...the cut-in is over and the camera is back', !b.inCinematic && Math.abs(b.cameras.main.zoom - homeZoom) < 0.05, b.cameras.main.zoom.toFixed(2));
   check('...the dimming is gone', !dim.active || dim.alpha < 0.05);
 
@@ -57,7 +58,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   await sleep(100);
   check('a later summon is the short one', b.summoning && b.summoning.first === false);
   let tt = Date.now(); while (!done && Date.now() - tt < 8000) await sleep(30);
-  check('...about 1.5 seconds before its move (1.2 to 2.6 s with the move)', done >= 1200 && done <= 2600, done);
+  check('...about 1.5 seconds (1.1 to 2.2 s)', done >= 1100 && done <= 2200, done);
 
   // ---------- a tap skips it ----------
   park(); b.placeUnit(kofi, 2, 7); b.placeUnit(bull, 7, 7); kofi.mp = 9; b.activeUnit = kofi; b.spiritShowSeen = false;

@@ -150,8 +150,10 @@
     },
     "spirit": {
       "name": "Spirit",
-      "text": "Kofi's spirit stands on the board. The number is the moves it has left."
+      "text": "Kofi's spirit is on the board, a unit of his side with its own turns. The number is the turns it has left before it fades."
     },
+    "soothed": { "name": "Soothed", "text": "The Tide Spirit's Soothing Tide: +3 health at the start of each of its next turns. A new one refreshes it; it does not stack." },
+    "spiritTurns": { "name": "Spirit", "text": "A spirit lives 2 of its own turns, then fades. It also fades if Kofi falls. It fights with its Strike and one skill per summoning, or merges into an ally with Imbue." },
     "singularity": {
       "name": "Singularity",
       "text": "Gadara is masked: at the start of his next turn, foes within 3 tiles are pulled toward him."

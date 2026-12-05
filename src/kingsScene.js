@@ -786,7 +786,7 @@ export const kingMethods = {
   },
   castClaim(caster, target, spell, onDone) {
     let taken = null;
-    const sp = !target.status ? this.spiritAt(target.col, target.row) : null;
+    const sp = target.isSpirit ? target : !target.status ? this.spiritAt(target.col, target.row) : null; // (a spirit is a unit since 13.83)
     if (sp) { // a spirit's tile (10.56): its element's Verse for 2 turns
       const verse = this.claimVerse(sp);
       taken = verse;

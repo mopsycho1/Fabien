@@ -123,10 +123,14 @@ export function chooseMoveTile(unit, units, extraBlocked = () => false, only = n
   //  - archers: first, a tile it can shoot someone from; among those, the one
   //    furthest from every foe, then a caster in reach, then high ground, then
   //    fewest steps. If it can't shoot from anywhere, it closes the gap.
+  // Kofi's Ember Spirit (13.83): its Scorch burns everyone next to it at the start of its turn, so a tile next to a foe's
+  // Ember counts as a tile further from striking (unless the unit is Drenched: it cannot be lit)
+  const embers = units.filter((o) => o.alive && o.isSpirit && o.kind === 'ember' && o.side !== unit.side);
+  const scorched = (t) => (embers.length && !(unit.status && unit.status.drenched) && embers.some((e) => distance(t, e) === 1) ? 1 : 0);
   const score = (t) => {
     const steps = distance(unit, t);
-    if (!shooter) return [gap(t), -lift(t), steps];
-    return canShoot(t) ? [0, -room(t), gap(t), -lift(t), steps] : [1, gap(t), -room(t), -lift(t), steps];
+    if (!shooter) return [gap(t) + scorched(t), -lift(t), steps];
+    return canShoot(t) ? [scorched(t), -room(t), gap(t), -lift(t), steps] : [1, gap(t) + scorched(t), -room(t), -lift(t), steps];
   };
   const better = (a, b) => {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];

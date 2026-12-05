@@ -21,6 +21,7 @@ function pack(value, units, depth = 0) {
   if (value === null || typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value !== 'object' || depth > 5) return undefined;
   if (units.includes(value)) return { __unit: value.id };
+  if (value.isSpirit) return undefined; // (Kofi's spirit is saved on its own, 13.83)
   if (Array.isArray(value)) return value.map((v) => pack(v, units, depth + 1)).filter((v) => v !== undefined);
   const proto = Object.getPrototypeOf(value);
   if (proto !== null && !(proto.constructor && proto.constructor.name === 'Object')) return undefined; // a Phaser object, not plain data
@@ -43,7 +44,7 @@ function unpack(value, byId) {
 
 // The battle as plain data. Called by the battle between two turns.
 export function snapshot(scene) {
-  const units = scene.units;
+  const units = scene.units.filter((u) => !u.isSpirit); // (Kofi's spirits are units since 13.83, saved on their own below)
   return {
     v: 1,
     map: scene.mapName,
@@ -90,8 +91,8 @@ export function clearSave() {
 // Puts the saved numbers back on the fighters. Returns false (and changes nothing) if the
 // save does not match the fighters on the board. The battle then draws what changed.
 export function applySave(scene, save) {
-  const byId = Object.fromEntries(scene.units.map((u) => [u.id, u]));
-  if (save.units.length !== scene.units.length || save.units.some((s) => !byId[s.id])) return false;
+  const byId = Object.fromEntries(scene.units.filter((u) => !u.isSpirit).map((u) => [u.id, u]));
+  if (save.units.length !== Object.keys(byId).length || save.units.some((s) => !byId[s.id])) return false;
   for (const s of save.units) {
     const u = byId[s.id];
     const data = unpack(s.data, byId);

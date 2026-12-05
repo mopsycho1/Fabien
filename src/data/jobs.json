@@ -280,5 +280,53 @@
     "spells": ["rhythmMending", "rhythmGuarding", "rhythmStriking", "praiseSong", "mendingChant", "rallyingRefrain", "catchBreath"],
     "passives": { "heartening": true },
     "stats": { "hp": 30, "mp": 12, "attack": 2, "defense": 3, "magicAttack": 4, "magicDefense": 5, "accuracy": 85, "evade": 10, "speed": 9, "move": 3, "range": 3 }
+  },
+  "spiritEmber": {
+    "name": "Spirit of Fire",
+    "badge": "E",
+    "note": "13.83: Kofi's Ember Spirit as a unit (Suleiman's 'Kofi's Spirits, Unit Kit Sheet', 4 Dec, numbers at a Reading of 3; placeholders). The glass brawler. Passive Scorch (start of its turn: everyone next to it burns, friend or foe). Active Kindled Burst, once per summoning. 'spirit' marks a spirit (src/spirits.js); 'main' is the stat the Reading raises; 'clashStart' false: it cannot start a clash or be pulled into one (only Kofi's swap puts it in one).",
+    "spirit": "ember", "main": "attack", "clashStart": false,
+    "attackName": "Strike", "attackEffect": "slash",
+    "stats": { "hp": 12, "attack": 6, "defense": 1, "magicAttack": 3, "magicDefense": 2, "accuracy": 85, "evade": 10, "speed": 9, "move": 3, "range": 1 },
+    "contest": { "style": "overpower", "power": 6, "guard": 2, "agility": 3 },
+    "stances": { "press": "strong", "guard": "weak", "slip": "weak", "break": "weak" },
+    "spells": ["kindledBurst", "imbue"],
+    "passives": { "scorch": true }
+  },
+  "spiritTide": {
+    "name": "Spirit of Water",
+    "badge": "T",
+    "note": "13.83: the healer. Passive Soothing Tide (start of its turn: everyone next to it, friend or foe, is Soothed, +3 health at the start of each of its next 2 turns; Baiyee 4 Dec: +3, the sheet said +5). Active Tide Surge, once per summoning.",
+    "spirit": "tide", "main": "magicAttack", "clashStart": false,
+    "attackName": "Strike", "attackEffect": "bash",
+    "stats": { "hp": 14, "attack": 3, "defense": 2, "magicAttack": 4, "magicDefense": 4, "accuracy": 85, "evade": 10, "speed": 8, "move": 3, "range": 1 },
+    "contest": { "style": "defence", "power": 2, "guard": 5, "agility": 3 },
+    "stances": { "press": "weak", "guard": "average", "slip": "weak", "break": "weak" },
+    "spells": ["tideSurge", "imbue"],
+    "passives": { "soothingTide": true }
+  },
+  "spiritStone": {
+    "name": "Spirit of Earth",
+    "badge": "S",
+    "note": "13.83: the holder. Passive Unmoving (a turn ended without moving: Rooted until its next turn, half damage, no push). The only spirit that can start a clash (Baiyee 4 Dec). Active Earthen Grip, once per summoning. Bulwark stays with Sudeen (Baiyee 4 Dec).",
+    "spirit": "stone", "main": "defense",
+    "attackName": "Strike", "attackEffect": "bash",
+    "stats": { "hp": 20, "attack": 5, "defense": 4, "magicAttack": 1, "magicDefense": 3, "accuracy": 82, "evade": 4, "speed": 6, "move": 2, "range": 1 },
+    "contest": { "style": "defence", "power": 4, "guard": 8, "agility": 1 },
+    "stances": { "press": "average", "guard": "strong", "slip": "weak", "break": "weak" },
+    "spells": ["earthenGrip", "imbue"],
+    "passives": { "unmoving": true }
+  },
+  "spiritGale": {
+    "name": "Spirit of Storm",
+    "badge": "G",
+    "note": "13.83: the skirmisher, the fastest and most fragile unit. Passive Gust (its Strike pushes the target 1 tile, the normal push rules). Active Gale Rush, once per summoning.",
+    "spirit": "gale", "main": "speed", "clashStart": false,
+    "attackName": "Strike", "attackEffect": "slash",
+    "stats": { "hp": 9, "attack": 4, "defense": 0, "magicAttack": 4, "magicDefense": 2, "accuracy": 88, "evade": 18, "speed": 12, "move": 4, "range": 1 },
+    "contest": { "style": "evasion", "power": 2, "guard": 1, "agility": 8 },
+    "stances": { "press": "weak", "guard": "weak", "slip": "strong", "break": "strong" },
+    "spells": ["galeRush", "imbue"],
+    "passives": { "gust": true }
   }
 }

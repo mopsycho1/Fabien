@@ -39,14 +39,15 @@ const DEFAULT_CTX = { random: Math.random, heightOf: () => 0 };
 // A melee unit: it fights next to its foe and has a fighting style.
 // (A spearman reaches 2 tiles but is still a close fighter: "melee" in jobs.json.)
 export function isMelee(unit) {
-  return !!unit.contest && (unit.range === 1 || !!unit.melee);
+  return !!unit.contest && (unit.range === 1 || !!unit.melee) && unit.clashStart !== false; // (a spirit other than Stone cannot start a clash, 13.83)
 }
 
 // A unit that can be caught in a clash: any unit with clash numbers. That is
 // every fighter, and archers too (who then cannot shoot until they get free).
 // Casters like the Sage have none, so they cannot be caught.
+// Kofi's spirits other than Stone (clashStart false) cannot be caught either: only his swap puts them in a clash (13.83).
 export function canBeCaught(unit) {
-  return !!unit.contest;
+  return !!unit.contest && unit.clashStart !== false;
 }
 
 export function styleOf(unit) {
@@ -66,7 +67,6 @@ export function canEngage(attacker, target) {
     canBeCaught(target) &&
     !attacker.engagedWith &&
     !target.engagedWith &&
-    !attacker.heldBySpirit && // held by a foe's spirit (it took over a clash, 28 Nov): it fights only the spirit
     distance(attacker, target) === 1
   );
 }
@@ -459,9 +459,12 @@ export function resolveBeat(actor, actorStance, holder, holderStance, ctx = DEFA
     actorRoll, holderRoll, actorScore, holderScore, margin, empowered,
   };
 
+  // Earthen Grip (the Stone Spirit, 13.83): the gripped foe cannot Break away for the first beats of the clash
+  const gripped = (actor.gripBeats || 0) > 0;
+  for (const u of [actor, holder]) if (u.gripBeats > 0) u.gripBeats -= 1;
   // Breaking away: succeed and the clash is over, fail and lose a little ground
   if (actorStance === 'break') {
-    const success = margin >= 0;
+    const success = margin >= 0 && !gripped;
     if (!success) shiftMomentum(holder, 1);
     return { ...base, kind: 'break', success, winner: success ? actor : holder, loser: success ? null : actor, shift: success ? 0 : 1, decisive: false };
   }

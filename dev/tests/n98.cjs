@@ -29,7 +29,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   let pick = b.shamanChoice(k);
   check('a hurt friend in reach gets Renewal first (his own spell again, 13.82)', pick && pick.id === 'kofiRenewal' && pick.target === mates[0], pick && pick.id);
   k.status.cooldowns = { kofiRenewal: 1 }; pick = b.shamanChoice(k);
-  check('water, Renewal waiting: a hurt friend in reach gets a Tide Spirit beside him', pick && pick.id === 'callSpirit' && dist(pick.target, mates[0]) <= 1 && b.spiritKindAt(k, pick.target) === 'tide', pick && pick.id + ' ' + JSON.stringify(pick.target));
+  check('water, Renewal waiting: a hurt friend in reach gets a Tide Spirit (next to Kofi, as near the friend as it can, 13.83)', pick && pick.id === 'callSpirit' && dist(pick.target, k) === 1 && dist(pick.target, mates[0]) <= 2 && b.spiritKindAt(k, pick.target) === 'tide', pick && pick.id + ' ' + JSON.stringify(pick.target));
   // 2. himself on low health, nobody else near: a Tide Spirit beside himself
   stage([5, 3]); k.hp = Math.round(k.maxHp * 0.3); /* (plain floor round him, away from the others; 11.10: the stairs, 5,1 is by the shrine fire now) */
   pick = b.shamanChoice(k);

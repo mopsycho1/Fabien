@@ -33,7 +33,7 @@ const allTexts = (sc) => { const out = []; const walk = (o) => { if (o.type === 
     if (!b.__balWatch) {
       b.__balWatch = true;
       const st = b.startTurn.bind(b); b.startTurn = (...a) => {
-        if (b.__bal && !b.battleOver) b.__bal.rounds += 1 / Math.max(1, b.units.filter((x) => x.alive).length);
+        if (b.__bal && !b.battleOver && !(b.activeUnit && b.activeUnit.isSpirit)) b.__bal.rounds += 1 / Math.max(1, b.units.filter((x) => x.alive && !x.isSpirit).length); /* (13.83: a spirit's turn is no fighter's turn) */
         if (process.env.BAL_LOG && b.activeUnit && b.activeUnit.label === process.env.BAL_LOG) console.log('LOG   end of turn at', b.activeUnit.col + ',' + b.activeUnit.row, 'zone', b.activeUnit.zone ? b.activeUnit.zone.name : '-');
         // what the turn that just ended was spent on (balance pass 18.32): clash, attack, skill, item, dig, or nothing (walk / wait)
         if (b.__bal && b.__turnWho) { const k = b.__turnWho.side + ' ' + (b.__turnInClash ? 'clash' : b.__turnAct || 'walk or wait'); b.__bal.spent = b.__bal.spent || {}; b.__bal.spent[k] = (b.__bal.spent[k] || 0) + 1; }

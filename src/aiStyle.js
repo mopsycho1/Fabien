@@ -68,7 +68,15 @@ export function sortTargets(unit, targets, units, dmg, opening = (t) => (isOffBa
     if (style.focus === 'nearest') return -distance(unit, t) * 100 - t.hp;
     return (isCaster(t) ? 5 : 0) - t.hp; // weakest (a caster breaks a near tie, as before)
   };
-  return [...targets].sort((a, b) => kill(b) - kill(a) || opening(b) - opening(a) || focusScore(b) - focusScore(a));
+  // Kofi's spirits (13.83): the Gale first (fast, fragile, it shoves friends around), a Tide next to hurt foes it would heal
+  // next; any other spirit after the fighters (it fades in 2 turns by itself)
+  const spiritPull = (t) => {
+    if (!t.isSpirit) return 0;
+    if (t.kind === 'gale') return 2;
+    if (t.kind === 'tide' && units.some((o) => o.alive && o.side === t.side && o !== t && distance(o, t) === 1 && o.hp < o.maxHp)) return 1;
+    return -1;
+  };
+  return [...targets].sort((a, b) => kill(b) - kill(a) || spiritPull(b) - spiritPull(a) || opening(b) - opening(a) || focusScore(b) - focusScore(a));
 }
 
 // The tiles it can walk to this turn (and its own), with the scene's blocking rule.

@@ -29,6 +29,7 @@ __export(combat_exports, {
   hasClearShot: () => hasClearShot,
   heightAccuracy: () => heightAccuracy,
   heightEdge: () => heightEdge,
+  highReach: () => highReach,
   holdsDagger: () => holdsDagger,
   inReach: () => inReach,
   isDistracted: () => isDistracted,
@@ -224,20 +225,22 @@ var spells_default = {
     short: "SPIRIT",
     kind: "callSpirit",
     color: "#8fe0b0",
-    range: 3,
-    mp: 3,
+    range: 1,
+    mp: 4,
     cooldown: 3,
-    turns: 3,
-    size: 0.62,
+    lifespan: 2,
+    readingBase: 3,
+    hpPerPoint: 2,
+    pointsPerMain: 2,
     use: "tile",
-    note: "13.72 (decided by Baiyee 27 Nov; it replaces Infuse in Kofi's kit). Every number picked by Claude (Suleiman's 12 Nov sheet: 3 MP, a spirit by the reading; the rest is ours): range 3 (his sheet said next to him; 3 lets the ground choose), mp 3, ready again after 3 turns, turns 3 = it uses its move when it comes and at the start of Kofi's next 2 turns, then fades; size = its height as a share of Kofi's. The tile picks the spirit (src/spirits.js natureAt): by a lamp Ember, water Tide, sand or rubble Stone, high ground (2 levels or more) Gale; plain floor: what Kofi reads.",
+    note: "13.83 (Suleiman's 'Kofi's Spirits, Unit Kit Sheet', 4 Dec; Baiyee's answers 4 Dec): 4 MP, an empty tile next to Kofi. Kofi's Reading picks the spirit and its strength (the form locks at the summoning). The spirit is a UNIT of Kofi's side (jobs.json spiritEmber, spiritTide, spiritStone, spiritGale): its own turns on the speed meter (it arrives with an empty meter), its own Move, Strike, passive and one active skill per summoning, or Imbue. It fades after 2 of its own turns, when it breaks, or when Kofi falls. One spirit at a time. Reading above 3: +2 health a point (readingBase, hpPerPoint) and +1 to its main stat for every 2 points (pointsPerMain). Ready again after 3 turns (ours). Was 13.72: 3 MP, a tile up to 3 away, the ground picked the spirit, one move at the start of Kofi's turns.",
     spirits: {
-      ember: { name: "Ember Spirit", element: "fire", color: "#ff8a3c", hp: 8, move: "Ember Lash", damage: 4, text: "Ember Lash: 4 damage to every foe next to it, and they burn." },
-      tide: { name: "Tide Spirit", element: "water", color: "#6ab8ff", hp: 8, move: "Tide Mend", heal: 5, text: "Tide Mend: 5 health to every ally next to it (Kofi too) and one weak status lifted (poison, burn, blinded, disoriented)." },
-      stone: { name: "Stone Spirit", element: "earth", color: "#c9a060", hp: 14, move: "Stone Ward", guard: 2, text: "Stone Ward: every ally next to it takes 2 less from each hit (never below 1). A wall the foes must walk round, the toughest spirit." },
-      gale: { name: "Gale Spirit", element: "storm", color: "#b4f0b4", hp: 8, move: "Gale Burst", damage: 2, push: 1, text: "Gale Burst: every foe next to it takes 2 and is blown 1 tile away (into a wall or a unit: a slam)." }
+      ember: { name: "Ember Spirit", job: "spiritEmber", element: "fire", color: "#ff8a3c", move: "Kindled Burst", text: "Ember (Fire): the glass brawler. Scorch: everyone next to it burns at the start of its turn, friend or foe. Kindled Burst once. Imbue: Fury." },
+      tide: { name: "Tide Spirit", job: "spiritTide", element: "water", color: "#6ab8ff", move: "Tide Surge", text: "Tide (Water): the healer. Soothing Tide: everyone next to it is Soothed (+3 for 2 turns), friend or foe. Tide Surge once. Imbue: Renewal." },
+      stone: { name: "Stone Spirit", job: "spiritStone", element: "earth", color: "#c9a060", move: "Earthen Grip", text: "Stone (Earth): the holder. Unmoving: Rooted when it holds still; the only spirit that starts clashes. Earthen Grip once. Imbue: Earth's Bulwark." },
+      gale: { name: "Gale Spirit", job: "spiritGale", element: "storm", color: "#b4f0b4", move: "Gale Rush", text: "Gale (Storm): the skirmisher. Gust: its Strike pushes 1 tile. Gale Rush once. Imbue: Swiftness." }
     },
-    text: "Raises a small spirit on an empty tile up to 3 away; the ground picks which. By a lamp: Ember (burns the foes next to it). Water: Tide (heals the allies next to it). Sand or rubble: Stone (allies next to it take 2 less a hit). High ground: Gale (blows the foes next to it away). Plain floor: the spirit of what Kofi reads. It uses its move when it comes and at the start of his next 2 turns, then fades; foes can break it. One spirit at a time. Ready again after 3 turns."
+    text: "4 MP. Calls a spirit onto an empty tile next to Kofi; what he reads picks it (Fire: Ember, Water: Tide, Earth: Stone, Storm: Gale) and a strong Reading makes it tougher. It takes its own turns (its meter starts empty), with its passive, one active skill per summoning, a Strike, or Imbue to merge into an ally. It fades after 2 of its own turns, or when Kofi falls. One at a time. Ready again after 3 turns."
   },
   spiritSwap: {
     name: "Spirit Swap",
@@ -1392,6 +1395,111 @@ var spells_default = {
     use: "self",
     note: "19.10: free (no MP), her action this turn. Exposed in Striking uses Meditate's numbers (-2 defense, -10 evade until her next turn).",
     text: "Rest the turn: +5 MP. In Striking she is Exposed until her next turn (-2 defense, -10 evade). Tap again to rest."
+  },
+  kindledBurst: {
+    name: "Kindled Burst",
+    button: "Kindled Burst",
+    short: "BURST",
+    kind: "kindledBurst",
+    element: "fire",
+    color: "#ff8a3c",
+    mp: 0,
+    uses: 1,
+    use: "self",
+    damage: 5,
+    burningDamage: 10,
+    recoil: 3,
+    note: "13.83 (Ember, active, once per summoning: 'uses' 1 counts per spirit, a new spirit has its own). Allies are spared. Fire: half on a Drenched foe (terrain.json water.fireTimes).",
+    text: "Once per summoning. Every foe next to it takes 5 fire damage, 10 if it is already Burning (half if Drenched). The Ember Spirit takes 3 in return (never its last point). Allies are spared. Tap again to use."
+  },
+  tideSurge: {
+    name: "Tide Surge",
+    button: "Tide Surge",
+    short: "SURGE",
+    kind: "tideSurge",
+    element: "water",
+    color: "#6ab8ff",
+    mp: 0,
+    uses: 1,
+    use: "self",
+    turns: 2,
+    note: "13.83 (Tide, active, once per summoning). Drenched: lightning x1.5, fire x0.5, cannot be set alight, a burn is put out (terrain.json water).",
+    text: "Once per summoning. Every foe next to it is Drenched for 2 turns: lightning hurts it 1.5 times, fire half, it cannot be set alight. Sets up Layra's lightning. Tap again to use."
+  },
+  earthenGrip: {
+    name: "Earthen Grip",
+    button: "Earthen Grip",
+    short: "GRIP",
+    kind: "earthenGrip",
+    element: "earth",
+    color: "#c9a060",
+    mp: 0,
+    uses: 1,
+    use: "enemy",
+    range: 2,
+    noBreakBeats: 2,
+    note: "13.83 (Stone, active, once per summoning). A foe within 2 tiles in a straight line, one that can be caught in a clash. A foe 2 away is dragged to the tile next to the spirit (a pull; the tile between must be free and not too high to climb).",
+    text: "Once per summoning. Grabs a foe up to 2 tiles away in a straight line, drags it next to the spirit and starts a clash. It cannot Break away for the first 2 beats."
+  },
+  galeRush: {
+    name: "Gale Rush",
+    button: "Gale Rush",
+    short: "RUSH",
+    kind: "galeRush",
+    element: "storm",
+    color: "#b4f0b4",
+    mp: 0,
+    uses: 1,
+    use: "tile",
+    range: 4,
+    damage: 3,
+    push: 1,
+    note: "13.83 (Gale, active, once per summoning). A straight dash up to 4 tiles through units, never misses, ends on an empty tile. Each foe passed takes 3 storm damage and is pushed 1 tile sideways (the normal push rules: into a wall or a unit, a slam).",
+    text: "Once per summoning. Dashes up to 4 tiles in a straight line, through units, to an empty tile. Every foe it passes takes 3 and is shoved 1 tile sideways. Never misses."
+  },
+  imbue: {
+    name: "Imbue",
+    button: "Imbue",
+    short: "IMBUE",
+    kind: "imbue",
+    color: "#8fe0b0",
+    mp: 0,
+    use: "ally",
+    turns: 2,
+    verses: { ember: "fury", tide: "renewal", stone: "stone", gale: "swiftness" },
+    weakUpTo: 2,
+    strongFrom: 5,
+    strongExtraTurns: 1,
+    kofiPower: 0.5,
+    note: "13.83 (sheet 1a; Baiyee 4 Dec: the spirit's action only, no MP, from a tile next to the ally; Kofi can be imbued at half strength). The spirit walks (its Move) to a tile next to the ally and merges: it is gone and the ally has the blessing for 2 turns (a new blessing replaces the old one; doubled on the class it suits, like Layra's Verses). Strength by the Reading the spirit was called with: 1 to 2 half, 3 to 4 full, 5 or more full and 1 turn longer (the 'small perk').",
+    text: "The spirit walks to an ally and merges into it: Ember gives Fury, Tide Renewal, Stone Earth's Bulwark (Stone), Gale Swiftness, for 2 turns. A weak Reading gives half, a strong one a turn more. Kofi only at half strength. The spirit is gone."
+  },
+  scorch: {
+    name: "Scorch",
+    button: "Scorch",
+    short: "SCORCH",
+    kind: "passive",
+    element: "fire",
+    color: "#ff8a3c",
+    burn: 2,
+    turns: 3,
+    mp: 0,
+    use: "self",
+    text: "Ember Spirit's passive: at the start of its turn everyone next to it, friend or foe, is set Burning (2 a turn for 3 turns, never the last point). A Drenched unit cannot be lit."
+  },
+  soothed: {
+    name: "Soothed",
+    button: "Soothed",
+    short: "SOOTHED",
+    kind: "passive",
+    element: "water",
+    color: "#7fd6c4",
+    heal: 3,
+    turns: 2,
+    mp: 0,
+    use: "self",
+    note: "13.83: Tide Spirit's Soothing Tide. Baiyee 4 Dec: +3 a turn for 2 turns (the sheet said +5). Refreshes, does not stack, puts out a burn.",
+    text: "Tide Spirit's passive: at the start of its turn everyone next to it, friend or foe, is Soothed: +3 health at the start of each of its next 2 turns, and a burn is put out."
   }
 };
 
@@ -1578,6 +1686,185 @@ var conditions_default = {
     note: "Blinded (the archer's Smoke Bomb, roadmap 13.26): a unit next to the cloud cannot see. Until the end of its next turn every attack it makes has missPenalty less chance to hit (never below 5), and it cannot start a clash or take aim (Poison Arrow).",
     missPenalty: 45,
     turns: 1
+  },
+  describe: {
+    note: "Roadmap 18.40 (Suleiman 16 Nov: descriptions of status effects on the profile). The open unit card lists each status: its name, how many turns it has left, and this one line. Keys match src/statusText.js. A Verse or a hex uses its own text from spells.json; a song uses songs.json.",
+    engaged: {
+      name: "Engaged",
+      text: "Locked in a clash with a foe: it can Press or try to Break away, not walk off."
+    },
+    offBalance: {
+      name: "Off-Balance",
+      text: "Staggered: lower defense and evade, and weaker in a clash, until its own turn comes."
+    },
+    exposed: {
+      name: "Exposed",
+      text: "Left open while Meditating: lower defense and evade until the trance ends."
+    },
+    bloodied: {
+      name: "Bloodied",
+      text: "A stack for each hit taken (up to 3). While it Presses in a clash, each stack takes 1 off every hit."
+    },
+    charge: {
+      name: "Charge",
+      text: "Damage the gauntlet soaked in Press, stored. Lose a beat and it all comes back as a counter-punch."
+    },
+    riposte: {
+      name: "Riposte",
+      text: "Each Slip beat Gaha wins adds a stack; his next winning Slip hits harder. Losing a beat clears them."
+    },
+    shield: {
+      name: "Shield",
+      text: "Aegis soaks this much damage before health is lost."
+    },
+    ward: {
+      name: "Ward",
+      text: "Sudeen takes part of the damage aimed at allies next to him."
+    },
+    wardOff: {
+      name: "Ward off",
+      text: "Sudeen has lowered his Ward: allies next to him are not covered."
+    },
+    spearWard: {
+      name: "Spear Ward",
+      text: "Foes stepping into the 8 tiles round it are struck. The number is strikes left; it cannot move."
+    },
+    holdTheLine: {
+      name: "Hold the Line",
+      text: "Rabdul stands firm: stronger Guard in a clash while it holds."
+    },
+    bulwark: {
+      name: "Bulwark",
+      text: "Each beat in a row held in Guard: harder to push."
+    },
+    hidden: {
+      name: "Hidden",
+      text: "Out of sight: foes chase the decoy and cannot target it."
+    },
+    meditating: {
+      name: "Meditating",
+      text: "In a trance: its next turn is spent gathering magic."
+    },
+    aiming: {
+      name: "Aiming",
+      text: "A Poison Arrow is drawn and flies at the start of its next turn."
+    },
+    marked: {
+      name: "Marked",
+      text: "An archer is aiming a Poison Arrow at it."
+    },
+    bleeding: {
+      name: "Bleeding",
+      text: "Loses health at the start of each of its turns (never the last point)."
+    },
+    poison: {
+      name: "Poison",
+      text: "Loses health at the start of each of its turns (never the last point)."
+    },
+    poisonBlade: {
+      name: "Poison Blade",
+      text: "Its next hit poisons the target."
+    },
+    burn: {
+      name: "Burn",
+      text: "On fire: 2 damage at the start of each of its turns."
+    },
+    enchanted: {
+      name: "Enchanted",
+      text: "Its weapon burns: extra fire damage on every hit."
+    },
+    rooted: {
+      name: "Rooted",
+      text: "Standing its ground: it cannot be pushed, and it does not walk."
+    },
+    stunned: {
+      name: "Stunned",
+      text: "Loses its next turn. It cannot dodge, and hits on it count as flank hits."
+    },
+    disoriented: {
+      name: "Disoriented",
+      text: "Slammed into something: weaker attack, defense and evade, and magic hurts it more."
+    },
+    pinned: {
+      name: "Pinned",
+      text: "An arrow pins it: it cannot walk this turn. It can still attack and cast."
+    },
+    held: {
+      name: "Held",
+      text: "A foe's spirit holds it in the clash: no walking, and it can only strike the spirit."
+    },
+    refrain: {
+      name: "Refrain",
+      text: "The Songstress's Refrain: this much is added to its next clash beat."
+    },
+    primed: {
+      name: "Primed",
+      text: "Prime Bow is drawn: the next bow Attack has +4 attack and reaches 2 to 7 tiles."
+    },
+    blinded: {
+      name: "Blinded",
+      text: "Smoke in its eyes: its attacks miss far more, and it cannot start a clash or take aim."
+    },
+    drenched: {
+      name: "Drenched",
+      text: "Wet: lightning hurts it more, fire less, and it cannot be set alight."
+    },
+    echo: {
+      name: "Echo",
+      text: "The decoy copies the next spell cast."
+    },
+    spirit: {
+      name: "Spirit",
+      text: "Kofi's spirit is on the board, a unit of his side with its own turns. The number is the turns it has left before it fades."
+    },
+    soothed: { name: "Soothed", text: "The Tide Spirit's Soothing Tide: +3 health at the start of each of its next turns. A new one refreshes it; it does not stack." },
+    spiritTurns: { name: "Spirit", text: "A spirit lives 2 of its own turns, then fades. It also fades if Kofi falls. It fights with its Strike and one skill per summoning, or merges into an ally with Imbue." },
+    singularity: {
+      name: "Singularity",
+      text: "Gadara is masked: at the start of his next turn, foes within 3 tiles are pulled toward him."
+    },
+    mask: {
+      name: "Mask",
+      text: "Gadara's Mask Gauge (0 to 5). Shadow Passage and Singularity spend it."
+    },
+    echoVerse: {
+      name: "Echo Verse",
+      text: "Alagara's second Verse, held in his Echo slot. He can swap it in once a turn."
+    },
+    press: {
+      name: "Press",
+      text: "Its last clash stance: all-out attack. Beats Slip, loses to Guard."
+    },
+    guard: {
+      name: "Guard",
+      text: "Its last clash stance: defend and counter. Beats Press, loses to Slip."
+    },
+    slip: {
+      name: "Slip",
+      text: "Its last clash stance: dodge and reposition. Beats Guard, loses to Press."
+    },
+    rhythm: {
+      name: "Rhythm",
+      text: "The Songstress's drum beat, which sets how strong her healing and her songs are."
+    },
+    song: {
+      name: "Song",
+      text: "A Songstress song is carried: a bonus while it lasts."
+    },
+    gravity: {
+      name: "Gravity",
+      text: "An echoed Slow: a stronger pull. Each turn it rolls to stand; failing, it kneels."
+    },
+    kneeling: {
+      name: "Kneeling",
+      text: "Pressed down by Gravity: it cannot walk and its defense is 2 lower. It can still attack next to it and cast."
+    }
+  },
+  gravity: {
+    note: "Gravity (roadmap 13.65; Suleiman 19 Nov, Layra_Sage_Updated_Kit_Gravity.pdf, his proposed ruling; numbers picked by Claude 3 Dec, best feasible): a Slow doubled by Husk's Echo on the same target is Gravity. The Slow's own numbers and 2 turns still apply. The target rolls `dice` six-sided dice plus the higher of its Defense and its Magic Defense; `difficulty` or more and it stays standing, below and it is KNEELING: it cannot walk (or use a skill that moves it), and its defense is `defense` lower. It can still attack next to it, cast and fight in a clash; no lost turn. At the start of each of its turns while Gravity lasts it rolls again to stand up. Gravity ends with the Slow. difficulty 15: a fighter with 3 in its better defense kneels about 6 times in 10.",
+    dice: 3,
+    difficulty: 15,
+    defense: 2
   }
 };
 
@@ -1592,6 +1879,11 @@ var terrain_default = {
   downhillPushExtra: 1,
   sightHeight: 1.5,
   sightHeightNote: "Line of sight (Suleiman, 29 Oct): arrows and thrown weapons fly from chest height to chest height, this many levels above the ground each unit stands on. A tile in between whose top reaches that line stops the shot. Magic, and techniques that pierce, are not stopped. With 1.5, a block 2 levels higher than both units hides the target; 1 level does not.",
+  slopes: {
+    jumpCost: 1,
+    reachLevels: 2,
+    note: `Ramps and half steps (roadmap 12.1 to 12.3, 4 Dec), only on a map with "slopes" (Hidden Cavern: Layered). A step that climbs a whole level (a jump) costs jumpCost steps; a half step (0.5 level) or walking up a ramp costs 1, as on flat ground. jumpCost is 1 (off) for now: measured 4 Dec, 12 bot battles each, heroes won 9 of 12 before slopes and 9 of 12 with jumpCost 1, but 12 of 12 with 1.5 and 23 of 24 with 2 (the enemy AI walks up to heroes who hold the high terraces and pays for every climb). Turn it up once the enemy AI holds high ground too (roadmap 12.4). Stepping down costs 1. An arrow or a thrown weapon shot from reachLevels or more levels above its target reaches one tile further. A fall (a push off a ledge) counts only a drop of more than half a level where the two tiles meet: sliding down a ramp or a half step is no fall. Line of sight reads a ramp's ground where the shot crosses it.`
+  },
   climbLimit: 1,
   climbLimitNote: "Walking (roadmap 3.8): a unit can step up at most this many levels from one tile to the next; stepping down is always fine. Pushes have their own pushClimbLimit. Layra under a Verse of Swiftness ignores it (spells.json, swiftness, freeClimb).",
   water: {
@@ -1722,6 +2014,7 @@ function statMod(unit, stat) {
   const exposed = statusOf(unit).exposed;
   if (exposed && exposed[stat]) mod -= exposed[stat];
   if (isDisoriented(unit) && ["attack", "defense", "evade"].includes(stat)) mod -= conditions_default.disoriented[stat];
+  if (stat === "defense" && isKneeling(unit)) mod -= conditions_default.gravity.defense;
   if (stat === "defense") mod += wardDefense(unit);
   mod += songMod(unit, stat);
   return mod;
@@ -1805,6 +2098,9 @@ function affinityTimes(unit, spellId) {
   const a = spells_default[spellId] && spells_default[spellId].affinity;
   return a && a.jobs.includes(unit.job) ? a.times : 1;
 }
+function isKneeling(unit) {
+  return !!(unit && unit.status && unit.status.gravity && unit.status.gravity.kneeling);
+}
 function isStunned(unit) {
   return !!(unit && unit.status && unit.status.stunned);
 }
@@ -1841,6 +2137,25 @@ function attackElement(unit) {
   return unit.element || null;
 }
 
+// src/config.js
+var GAME_WIDTH = 720;
+var BOARD_CENTER_X = GAME_WIDTH / 2;
+
+// src/grid.js
+var slopes = [];
+var SLOPE_DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+function slopeMap() {
+  return slopes.length > 0;
+}
+function slopeOf(col, row) {
+  const ch = slopes[row] && slopes[row][col];
+  return SLOPE_DIR[ch] || null;
+}
+function slopeLift(col, row, fc, fr) {
+  const s = slopeOf(col, row);
+  return s ? s[0] * fc + s[1] * fr : 0;
+}
+
 // src/combat.js
 var heightOf = () => 0;
 function setHeightLookup(fn) {
@@ -1867,7 +2182,8 @@ function hasClearShot(from, to) {
     const col = Math.floor(from.col + 0.5 + (to.col - from.col) * t);
     const row = Math.floor(from.row + 0.5 + (to.row - from.row) * t);
     if (col === from.col && row === from.row || col === to.col && row === to.row) continue;
-    if (heightOf(col, row) >= h0 + (h1 - h0) * t) return false;
+    const lift = slopeLift(col, row, from.col + 0.5 + (to.col - from.col) * t - col - 0.5, from.row + 0.5 + (to.row - from.row) * t - row - 0.5);
+    if (heightOf(col, row) + lift >= h0 + (h1 - h0) * t) return false;
   }
   return true;
 }
@@ -1938,13 +2254,17 @@ function getTargetsInRange(attacker, units) {
 }
 function inReach(attacker, spot) {
   const d = distance(attacker, spot);
-  if (d < 1 || d > attacker.range) return false;
+  if (d < 1 || d > attacker.range + highReach(attacker, spot)) return false;
   if (attacker.closeWeapon && attacker.weapon) {
     if (holdsDagger(attacker) ? d > 1 : d < 2) return false;
   }
   if (attacker.lineReach && d > 1) return attacker.col === spot.col || attacker.row === spot.row;
   if (shootsProjectiles(attacker) && !hasClearShot(attacker, spot)) return false;
   return true;
+}
+function highReach(attacker, spot) {
+  if (!slopeMap() || !shootsProjectiles(attacker) || !spot || spot.col === void 0) return 0;
+  return heightEdge(attacker, spot) >= terrain_default.slopes.reachLevels - 1e-6 ? 1 : 0;
 }
 function rollAttack(attacker, defender, random = Math.random) {
   const hitChance = getHitChance(attacker, defender);
@@ -1967,6 +2287,7 @@ function rollAttack(attacker, defender, random = Math.random) {
   hasClearShot,
   heightAccuracy,
   heightEdge,
+  highReach,
   holdsDagger,
   inReach,
   isDistracted,

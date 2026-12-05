@@ -76,7 +76,7 @@ let fails = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL '
   check('...waiting: he goes on to his other skills', !pick || pick.id !== 'kofiRenewal');
 
   // ---------- the rest of the kit is untouched ----------
-  check('Call Spirit, Haunt and Spirit Swap as they were', S.callSpirit.mp === 3 && S.callSpirit.cooldown === 3 && S.callSpirit.range === 3 && S.haunt.kind === 'haunt' && S.spiritSwap.free === true);
+  check('Call Spirit (13.83: 4 MP, next to him), Haunt and Spirit Swap as they were', S.callSpirit.mp === 4 && S.callSpirit.cooldown === 3 && S.callSpirit.range === 1 && S.haunt.kind === 'haunt' && S.spiritSwap.free === true);
 
   check('no page errors', errors.filter((e) => !/focus\(\)/.test(e)).length === 0, errors.slice(0, 2).join(' | '));
   console.log(fails ? 'FAILED' : 'ALL PASSED');

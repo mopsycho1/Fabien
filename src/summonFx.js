@@ -245,7 +245,7 @@ const ARRIVE = {
     sp.view.setAlpha(0);
     scene.tweens.add({ targets: sp.view, alpha: 1, duration: 300 * f });
     const o = { t: 0 };
-    scene.tweens.add({ targets: o, t: 1, duration: 420 * f, ease: 'Sine.easeOut', onUpdate: () => { sp.body.scaleX = sp.bodyScale * Math.cos((1 - o.t) * Math.PI * 3); } });
+    scene.tweens.add({ targets: o, t: 1, duration: 420 * f, ease: 'Sine.easeOut', onUpdate: () => { (sp.sprite || sp.body).scaleX = sp.bodyScale * Math.cos((1 - o.t) * Math.PI * 3); } });
   },
 };
 function lift(scene, sp, by, ms, ease) {
@@ -284,7 +284,7 @@ export function spiritFade(scene, sp, onGone) {
   const done = () => { v.destroy(); if (onGone) onGone(); };
   if (sp.kind === 'ember') { // it burns away upwards in embers
     specks(scene, x, y, 0xffa040, 16, { up: 90, spread: 30, ms: 900, depth: v.depth + 1 });
-    if (sp.body.setTint) sp.body.setTint(0xffb070);
+    if ((sp.sprite || sp.body).setTint) (sp.sprite || sp.body).setTint(0xffb070);
     scene.tweens.add({ targets: v, y: v.y - 16, alpha: 0, scaleX: 0.6, duration: 620, ease: 'Quad.easeIn', onComplete: done });
   } else if (sp.kind === 'tide') { // it sinks into a mist
     for (let i = 0; i < few(6); i++) {
@@ -302,8 +302,8 @@ export function spiritFade(scene, sp, onGone) {
       const st = scene.add.rectangle(x + (Math.random() - 0.5) * 20, y + (Math.random() - 0.5) * 30, 18, 2, c, 0.8).setDepth(v.depth + 1).setBlendMode(Phaser.BlendModes.ADD);
       scene.tweens.add({ targets: st, x: st.x + 50 + Math.random() * 30, y: st.y - 20, scaleX: 2, alpha: 0, duration: 600, onComplete: () => st.destroy() });
     }
-    const o = { t: 0 }, s0 = sp.bodyScale || sp.body.scaleX;
-    scene.tweens.add({ targets: o, t: 1, duration: 560, onUpdate: () => { sp.body.scaleX = s0 * Math.cos(o.t * Math.PI * 4) * (1 - o.t); } });
+    const o = { t: 0 }, s0 = sp.bodyScale || (sp.sprite || sp.body).scaleX;
+    scene.tweens.add({ targets: o, t: 1, duration: 560, onUpdate: () => { (sp.sprite || sp.body).scaleX = s0 * Math.cos(o.t * Math.PI * 4) * (1 - o.t); } });
     scene.tweens.add({ targets: v, y: v.y - 22, alpha: 0, duration: 560, ease: 'Quad.easeIn', onComplete: done });
   }
   return true;

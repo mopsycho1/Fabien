@@ -68,7 +68,7 @@ export function wardShare(unit, damage) {
   return share > 0 ? { warder: w, share } : null;
 }
 
-function statusOf(unit) {
+export function statusOf(unit) {
   if (!unit.status) unit.status = { offBalance: false, buff: null, hex: null, cooldowns: {}, exposed: null };
   return unit.status;
 }
@@ -434,8 +434,9 @@ export function clearStun(unit) {
 
 // At the end of his turn: if he didn't move, he stands his ground until his
 // next turn (half damage, can't be pushed). Returns true if he did.
+// The Stone Spirit's Unmoving (13.83) works the same way: still for a turn, Rooted until its next one.
 export function settleRooted(unit) {
-  const guard = verseEffect(unit, 'stillGuard');
+  const guard = verseEffect(unit, 'stillGuard') || (unit.passives && unit.passives.unmoving);
   statusOf(unit).rooted = !!guard && !unit.hasMoved;
   return statusOf(unit).rooted;
 }
@@ -494,7 +495,7 @@ export function applyPinned(unit) {
 
 export function isPinned(unit) {
   // (an arrow's pin, 19.6, or held by a foe's spirit that took over a clash, 28 Nov: no walking, no moving skills)
-  return !!(unit && ((unit.status && unit.status.pinned) || unit.heldBySpirit || isKneeling(unit))); // (kneeling under Gravity too, 13.65)
+  return !!(unit && ((unit.status && unit.status.pinned) || isKneeling(unit))); // (kneeling under Gravity too, 13.65)
 }
 
 // ---------- The archer's Poison Weapon and Prime Bow (1.82) ----------
@@ -791,7 +792,8 @@ export function statusTags(unit) {
   if (statusOf(unit).disoriented) tags.push({ text: 'DISORIENTED', color: '#e3a8ff', icon: 'disoriented' }); // slammed into a wall
   if (statusOf(unit).gravity) tags.push(statusOf(unit).gravity.kneeling ? { text: 'KNEELING', color: '#b48cff', icon: 'slow' } : { text: 'GRAVITY', color: '#b48cff' }); // an echoed Slow (13.65)
   if (statusOf(unit).pinned) tags.push({ text: 'PINNED', color: '#d9b77a' }); // the archer's Pinning Shot (19.6)
-  if (unit.heldBySpirit) tags.push({ text: 'HELD', color: '#8fe0b0' }); // a foe's spirit took over the clash (28 Nov)
+  if (unit.status && unit.status.soothed) tags.push({ text: 'SOOTHED', color: '#7fd6c4', count: unit.status.soothed.turnsLeft }); // the Tide Spirit's Soothing Tide (13.83)
+  if (unit.isSpirit) tags.push({ text: 'TURNS ' + unit.movesLeft, color: (unit.S && unit.S.color) || '#8fe0b0', count: unit.movesLeft }); // a spirit's life (13.83)
   // the Songstress (19.10): her Rhythm on her, her songs on whoever carries them
   if (unit.rhythm && songRules.rhythms[unit.rhythm]) tags.push({ text: songRules.rhythms[unit.rhythm].short, color: songRules.rhythms[unit.rhythm].color });
   for (const id of Object.keys(songsOn(unit))) tags.push({ text: songRules.songs[id].short, color: songRules.songs[id].color });

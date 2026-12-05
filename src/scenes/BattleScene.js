@@ -45,7 +45,7 @@ import { aiKitMethods } from '../aiKit.js'; // each fighter's whole kit and play
 import { newClassMethods, NEW_KINDS, NEW_TILE_KINDS, slingStone } from '../newClasses.js';
 import { songstressMethods, SONG_KINDS, SONG_SELF_KINDS, drumbeatDamage } from '../songstress.js'; // the Songstress (19.10)
 import songRules from '../data/songs.json';
-import { spiritMethods, SPIRITS, setSpiritMap } from '../spirits.js'; // Kofi's spirits and the ground's elements (13.72) // Leol and the Thief (19.1, 19.2) // the two kings' moves and AI (Phase 10)
+import { spiritMethods, SPIRITS, setSpiritMap, SPIRIT_KINDS, SPIRIT_SELF_KINDS } from '../spirits.js'; // Kofi's spirits and the ground's elements (13.72) // Leol and the Thief (19.1, 19.2) // the two kings' moves and AI (Phase 10)
 import { feedMask, feedMaskOnce, maskFromHits, forkSecond, gripBonus, gripAttackName, KING_RULES, soakShield, tickShield } from '../kings.js';
 import { hasArt, artHeight, standingFrame, standingKeys, artHeightPx, poseFrame, moveFrames, walkFrames, walkStyle, clashArt, textureKey, hasPaintedAura, portraitKey, shoutKey, moodFaceKey, ALERT_RANGE, HURT_FACE_AT, setLookLookup, setBuffLookup, setElementLookup, artHasLook, artHasWeak, swingFxOf, hasChannelFx } from '../art.js';
 import { codeStep, sandStep, settle, dropWalk } from '../codeWalk.js';
@@ -1828,12 +1828,7 @@ export default class BattleScene extends Phaser.Scene {
       const p = tileToScreen(sp.col, sp.row);
       sp.view.setPosition(p.x, p.y).setDepth(depthFor(sp.col, sp.row) + 1); // its base is the tile's middle, like a unit's feet (1.35)
     }
-    // Kofi's spirits and the Thief's traps stand on tiles too (1.140: the spirits stayed where they were on the screen)
-    for (const sp of this.spirits || []) {
-      if (!sp.view || !sp.view.active) continue;
-      const p = tileToScreen(sp.col, sp.row);
-      sp.view.setPosition(p.x, p.y).setDepth(depthFor(sp.col, sp.row) + 1);
-    }
+    // (Kofi's spirits are units since 13.83: they are placed with everyone; 1.140)
     for (const sm of this.smokes || []) {
       if (!sm.cloud || !sm.cloud.moveTo) continue;
       const p = tileToScreen(sm.col, sm.row);
@@ -2237,6 +2232,7 @@ export default class BattleScene extends Phaser.Scene {
       this.time.delayedCall(poisoned > 0 ? 450 : 0, () => this.floatText(burnt, 'Burn -' + burned, '#ff8a3c', { pop: true }));
     }
     this.renewalTick(this.activeUnit, poisoned > 0 || burned > 0 ? 900 : 0); // Kofi's Renewal heals at the start of the turn (1.49, 1.51)
+    this.tickSoothed(this.activeUnit, poisoned > 0 || burned > 0 ? 1100 : 200); // the Tide Spirit's Soothed (13.83)
     this.refreshWater(); // anyone standing in the water is Drenched (roadmap 11.4)
     // Tayo's spikes stand for 2 of his turns, then crumble (roadmap 4.2)
     this.tickSpikes(this.activeUnit);
@@ -2486,6 +2482,7 @@ export default class BattleScene extends Phaser.Scene {
     // the turn is over: every fighter stands in his stance, in the look he has now (26 Nov: bot battles caught Gaha left in his
     // Swift guard picture after the Verse ran out, Layra in her blessing float, Sudeen in a wind-up after a push, the Bull in
     // his old look after starting a clash). showStanding keeps a held look (a charge, an aim, a meditation, a clash stance).
+    this.spiritTurnEnds(this.activeUnit); // a spirit: one of its 2 turns gone, then it fades (13.83; before the stances below)
     for (const u of this.units) this.backToStance(u);
     if (this.activeUnit.storedSwitch) { // Alagara's Active Verse ran out: his stored one takes over (10.47)
       const id = this.activeUnit.storedSwitch;
@@ -2723,12 +2720,8 @@ export default class BattleScene extends Phaser.Scene {
         a.target.name + ': ' + getHitChance(from, a.target) + '% to hit, ' + getDamage(unit, a.target) + ' damage' +
         (notes.length ? ' (' + notes.join(', ') + ')' : '') + '.' + jump +
         '\nTap it again to go' + (a.options.length > 1 ? ', or a blue tile to stand elsewhere.' : '.');
-    } else if (this.mode === 'attack' && this.pendingSpirit) {
-      const sp = this.pendingSpirit;
-      const left = Math.max(0, sp.hp - this.spiritDamage(unit));
-      text = 'Strike the ' + SPIRITS[sp.kind].name + ': ' + this.spiritDamage(unit) + ' damage, ' + (left ? left + ' left of ' + sp.hp + '.' : 'it breaks.') + '\nTap it again to strike.';
     } else if (this.mode === 'attack') {
-      text = this.heldSpirit(unit) ? 'Held by the spirit: strike it to get free.' : 'Tap a red tile to choose a target';
+      text = 'Tap a red tile to choose a target';
     } else if (this.mode === 'engage' && this.pendingTarget && isStanceDuel()) {
       const target = this.pendingTarget;
       const bonus = openingHeightBonus(unit, target, CONTEST_CTX);
@@ -3016,7 +3009,7 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       const left = this.stepsLeft(unit);
       // pinned by the archer's arrow (19.6) the row says so: on 26 Nov Baiyee found Sudeen "can't move at all" with no word why
-      const label = isPinned(unit) ? (unit.heldBySpirit ? 'Held: no move' : isKneeling(unit) ? 'Kneeling: no move' : 'Pinned: no move') : unit.hasMoved && left > 0 ? 'Move  ' + left + ' left' : 'Move';
+      const label = isPinned(unit) ? (isKneeling(unit) ? 'Kneeling: no move' : 'Pinned: no move') : unit.hasMoved && left > 0 ? 'Move  ' + left + ' left' : 'Move';
       a.set(label, 'walk', isHero && left > 0, () => this.onMoveButton(), { selected: this.mode === 'move', tip: isPinned(unit) ? (isKneeling(unit) ? { title: 'Kneeling', body: 'Gravity presses this fighter down: no walking. It rolls to stand up at the start of each of its turns. Attacks next to it and casting still work.' } : unit.heldBySpirit ? { title: 'Held', body: 'A foe\'s spirit took over the clash and holds this fighter: no walking, and its attack can only strike the spirit. Break it to get free.' } : { title: 'Pinned', body: 'An arrow pins this fighter to the ground: no walking this turn. Attacks and skills still work.' }) : undefined });
     }
     const weaponIcon = unit.attackType === 'magic' ? 'lightning' : unit.jobName === 'Spearman' ? 'spear' : 'sword';
@@ -3506,15 +3499,21 @@ export default class BattleScene extends Phaser.Scene {
     if (!spell || !unit) return null;
     if (spell.kind === 'shadowStep') return this.shadowStepTiles(unit);
     if (spell.kind === 'callSpirit') return this.spiritTiles(unit);
+    if (spell.kind === 'galeRush') return this.rushTiles(unit); // the Gale Spirit's dash (13.83)
     return null;
   }
   // What the hint line says while one of those tiles is being picked.
   tileHint(unit, id, tile) {
     const spell = spells[id];
     if (spell.kind === 'callSpirit') {
-      if (!tile) return 'Call Spirit: the ground picks the spirit. By a lamp: Ember. Water: Tide.\nSand or rubble: Stone. High ground: Gale. Plain floor: what he reads.';
-      const k = this.spiritKindAt(unit, tile);
+      const k = this.spiritKindAt(unit);
+      if (!tile) return 'Call Spirit: he reads ' + this.reading(unit).element + ' (' + this.reading(unit).points + '): the ' + SPIRITS[k].name + '.\nTap a tile next to him.';
       return 'Call the ' + SPIRITS[k].name + ' here? Tap it again.\n' + SPIRITS[k].text;
+    }
+    if (spell.kind === 'galeRush') {
+      if (!tile) return 'Gale Rush: tap a tile up to 4 away in a straight line.';
+      const n = this.rushFoes(unit, { col: tile.col, row: tile.row }).length;
+      return 'Rush here' + (n ? ' through ' + n + (n > 1 ? ' foes' : ' foe') + ' (3 each, shoved aside)' : '') + '? Tap it again.';
     }
     return tile ? 'Step through the shadows to this tile? Tap it again.' : 'Shadow Step (1 mask): tap a tile up to 3 away. He keeps his action.';
   }
@@ -3586,7 +3585,7 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     // Prime Bow (1.82), Spear Ward and Hold the Line (19.4): tap it again to use it
-    if ((spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind)) && this.selectedSpell === id && this.mode === 'spellTarget') {
+    if ((spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind) || SPIRIT_SELF_KINDS.includes(spell.kind)) && this.selectedSpell === id && this.mode === 'spellTarget') {
       this.pendingTarget = unit;
       this.confirmSpell();
       return;
@@ -3670,7 +3669,7 @@ export default class BattleScene extends Phaser.Scene {
     this.mode = 'spellTarget';
     const foesOnly = ['praise', 'hornCharge', 'sweep', 'pin', 'haunt', 'hex', 'throw', 'poison', 'toss', 'charge', 'lunge', 'double', 'javelin', 'dive', 'elementBlast', 'concussive', 'hammerStrike', 'ambush', 'steal'].includes(spell.kind);
     const friendsOnly = spell.kind === 'mending' || spell.kind === 'heal' || spell.kind === 'infuse' || spell.kind === 'renew' || spell.kind === 'allySwap' || spell.kind === 'smokePellet';
-    this.targetsInRange = spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind) || (spell.kind === 'enchant' && spell.self) ? [unit] : KING_KINDS.includes(spell.kind) ? this.kingTargets(unit, id) : this.units.filter(
+    this.targetsInRange = spell.kind === 'prime' || spell.kind === 'zoneWard' || spell.kind === 'coat' || SONG_SELF_KINDS.includes(spell.kind) || (spell.kind === 'enchant' && spell.self) ? [unit] : KING_KINDS.includes(spell.kind) ? this.kingTargets(unit, id) : SPIRIT_KINDS.includes(spell.kind) ? this.spiritSkillTargets(unit, id) : this.units.filter(
       (u) =>
         u.alive && this.canSee(unit, u) && (spell.kind === 'hornCharge' ? !!this.hornLine(unit, u, spell) : spell.kind === 'charge' ? !!this.chargeTile(unit, u, spell) : spell.kind === 'lunge' ? !!this.lungeSpot(unit, u, spell) : distance(unit, u) <= this.spellReach(unit, u, spell)) &&
         (spell.kind !== 'dive' || !!this.sweepSpot(unit, u)) && // the dive needs a free tile next to the foe to land on
@@ -3978,12 +3977,6 @@ export default class BattleScene extends Phaser.Scene {
 
     // Choosing a target: first tap shows the odds, second tap attacks
     if (this.mode === 'attack') {
-      const sp = this.spiritAt(col, row); // a foe's spirit (28 Nov)
-      if (sp && (this.spiritTargets || []).includes(sp)) {
-        if (sp === this.pendingSpirit) this.confirmSpiritStrike();
-        else this.previewSpiritStrike(sp);
-        return;
-      }
       const target = this.getUnitAt(col, row);
       if (target && this.targetsInRange.includes(target)) {
         if (target === this.pendingTarget) {
@@ -4385,11 +4378,10 @@ export default class BattleScene extends Phaser.Scene {
   startAttack() {
     const unit = this.activeUnit;
     if (unit.engagedWith) return; // locked units cannot make ordinary attacks
-    // held by a foe's spirit (it took over a clash): only the spirit can be struck (28 Nov)
-    this.targetsInRange = this.heldSpirit(unit) ? [] : getTargetsInRange(unit, this.units.filter((u) => this.canSee(unit, u)));
-    this.spiritTargets = this.foeSpiritsInReach(unit); // a foe's spirits in reach can be struck too (28 Nov)
+    // (a foe's spirit is a unit since 13.83: it is in this list like any foe)
+    this.targetsInRange = getTargetsInRange(unit, this.units.filter((u) => this.canSee(unit, u)));
 
-    if (this.targetsInRange.length === 0 && this.spiritTargets.length === 0) {
+    if (this.targetsInRange.length === 0) {
       this.showMessage('No enemy in range');
       return;
     }
@@ -4406,29 +4398,13 @@ export default class BattleScene extends Phaser.Scene {
       }
       this.showHighlights(area, 0xe05a47, { alpha: 0.16 });
     }
-    this.showHighlights([...this.targetsInRange, ...this.spiritTargets].map((t) => ({ col: t.col, row: t.row })), 0xe05a47, { keep: unit.range > 1 });
+    this.showHighlights(this.targetsInRange.map((t) => ({ col: t.col, row: t.row })), 0xe05a47, { keep: unit.range > 1 });
     this.refreshStatus();
-  }
-
-  // First tap on a foe's spirit: pick it (the hint shows the blow); the second tap strikes (28 Nov).
-  previewSpiritStrike(sp) {
-    play('select');
-    this.pendingTarget = null;
-    this.pendingSpirit = sp;
-    this.refreshStatus();
-  }
-  confirmSpiritStrike() {
-    const attacker = this.activeUnit;
-    const sp = this.pendingSpirit;
-    this.cancelMode();
-    this.busy = true;
-    this.strikeSpirit(attacker, sp, () => { this.busy = false; this.refreshButtons(); this.refreshStatus(); });
   }
 
   // First tap on an enemy: pick it and show the odds.
   previewAttack(target) {
     play('select');
-    this.pendingSpirit = null;
     this.pendingTarget = target;
     this.aimCharge(target); // the held charge pose turns toward the pick
     this.refreshOutlines();
@@ -4499,7 +4475,8 @@ export default class BattleScene extends Phaser.Scene {
       this.dropPrime(attacker);
       this.floatText(attacker, 'Primed shot', spells.primeBow.color, { rise: 40 });
     }
-    const lethal = result.hit && target.hp === 0;
+    // (breaking a spirit is no FINISHING BLOW: the cut-in waits on a fall the spirit never plays, it fades instead, 13.83)
+    const lethal = result.hit && target.hp === 0 && !target.isSpirit;
     let pushed = null;
     if (variant && result.hit && target.alive) {
       if (fire && !isDrenched(target)) applyBurn(target, moveId); // Wildfire: it burns for a few turns (not a Drenched unit: the fire hisses out)
@@ -4510,6 +4487,14 @@ export default class BattleScene extends Phaser.Scene {
           endDuel(target);
           this.refreshEngagementMarks();
         }
+      }
+    }
+    // the Gale Spirit's Gust (13.83): its Strike pushes the target a tile (the normal push rules: a wall or a unit, a slam)
+    if (!variant && result.hit && target.hp > 0 && target.alive && !target.isDecoy && attacker.passives && attacker.passives.gust) {
+      pushed = this.pushLoser(target, attacker, 1);
+      if (target.engagedWith && distance(target, target.engagedWith) > 1) {
+        endDuel(target);
+        this.refreshEngagementMarks();
       }
     }
     const playPush = () => {
@@ -4656,8 +4641,6 @@ export default class BattleScene extends Phaser.Scene {
   // it (and builds up its stacks). Returns { damage, note }.
   // A hit that does damage also breaks a Sage's meditation and an archer's aim.
   landHit(target, damage) {
-    const stone = damage > 0 ? this.stoneGuard(target) : 0; // next to a Stone Spirit of its side: 2 less (13.72)
-    if (stone) damage = Math.max(1, damage - stone);
     if (isRooted(target) && damage > 0) damage = Math.max(1, Math.round(damage * rootedShare())); // Gaha standing his ground
     const landed = takeHit(target, damage);
     // Alagara's Aegis (10.46) soaks what is left, up to its points
@@ -4753,6 +4736,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     this.refreshTurnStrip(); // take it out of the turn order bar
     this.spiritsFall(unit); // Kofi's spirit goes with him (13.72)
+    if (unit.isSpirit) this.removeSpirit(unit, 'Broken'); // a spirit breaks: off the board and the turn order (13.83)
     if (unit === this.activeUnit) this.watchDeadTurn(unit); // it fell in its own turn: the turn must still end (27 Nov freeze)
   }
 
@@ -5843,8 +5827,9 @@ export default class BattleScene extends Phaser.Scene {
   // Returns 'victory' if no enemies are left, 'defeat' if no heroes are left,
   // and null if the battle goes on.
   checkBattleEnd() {
-    const heroesLeft = this.units.some((u) => u.alive && u.side === 'hero');
-    const enemiesLeft = this.units.some((u) => u.alive && u.side === 'enemy');
+    // (Kofi's spirits do not count: a side with only a spirit left has lost, 13.83)
+    const heroesLeft = this.units.some((u) => u.alive && u.side === 'hero' && !u.isSpirit);
+    const enemiesLeft = this.units.some((u) => u.alive && u.side === 'enemy' && !u.isSpirit);
 
     if (!enemiesLeft) return 'victory';
     if (!heroesLeft) return 'defeat';
@@ -6155,6 +6140,8 @@ export default class BattleScene extends Phaser.Scene {
       this.enemyEngagedTurn(unit);
       return;
     }
+    // Kofi's spirit plays its own kit (src/spirits.js runSpiritTurn, 13.83)
+    if (unit.isSpirit) return this.runSpiritTurn(unit);
 
     // It looks after itself first: a healing item when hurt, a cure when poisoned (roadmap 5.4)
     const itemId = enemyItemChoice(unit);
@@ -6452,12 +6439,12 @@ export default class BattleScene extends Phaser.Scene {
     const sideRested = this.lastEnemyClashTurn === undefined || this.turnCount - this.lastEnemyClashTurn >= (engagementRules.enemyClashGap || 0);
     const rested = sideRested && (!unit.lastEngagedTurn || this.turnCount - unit.lastEngagedTurn > 6);
     const seen = this.enemyEyes();
-    // a foe's spirit, before clashes and skills, when striking it makes sense: held by it; or this blow breaks it and its
-    // next move matters (and no foe in reach can be finished instead). src/spirits.js spiritToStrike (28 Nov)
-    const spiritMark = this.spiritToStrike(unit, this.heldSpirit(unit) ? [] : getTargetsInRange(unit, seen), true);
+    // a foe's spirit, before clashes and skills, when breaking it makes sense: the Gale (fast and fragile), or any spirit
+    // this blow breaks whose next turn matters (no foe in reach can be finished instead). src/spirits.js spiritToBreak (13.83)
+    const spiritMark = this.spiritToBreak(unit, getTargetsInRange(unit, seen));
     if (spiritMark) {
       this.busy = true;
-      this.strikeSpirit(unit, spiritMark, () => { this.busy = false; this.enemyWrapUp(unit); });
+      this.performAttack(unit, spiritMark, () => { this.busy = false; this.enemyWrapUp(unit); });
       return;
     }
     const pins = engageTargets(unit, seen).filter((t) => !t.isDecoy && allyNear(t));
@@ -6569,15 +6556,7 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
 
-    const targets = this.heldSpirit(unit) ? [] : getTargetsInRange(unit, seen); // (held by a spirit: only the spirit, 28 Nov)
-
-    // nobody else in reach: a foe's spirit in reach is struck (src/spirits.js spiritToStrike, 28 Nov)
-    const spiritLast = targets.length === 0 ? this.spiritToStrike(unit, targets) : null;
-    if (spiritLast) {
-      this.busy = true;
-      this.strikeSpirit(unit, spiritLast, () => { this.busy = false; this.enemyWrapUp(unit); });
-      return;
-    }
+    const targets = getTargetsInRange(unit, seen); // (a foe's spirit is one of them, 13.83)
 
     if (targets.length === 0) {
       // nobody to strike: a foe's barricade next to it is broken down instead (19.1)
@@ -7604,6 +7583,7 @@ export default class BattleScene extends Phaser.Scene {
     if (SONG_KINDS.includes(spell.kind)) return this.castSong(caster, target, id, onDone); // the Songstress (19.10)
     if (spell.kind === 'haunt') return this.castHaunt(caster, target, spell, onDone);
     if (spell.kind === 'callSpirit') return this.castCallSpirit(caster, target, spell, onDone); // Kofi (13.72)
+    if (SPIRIT_KINDS.includes(spell.kind)) return this.castSpiritSkill(caster, target, id, onDone); // the spirits' own skills (13.83)
     if (spell.kind === 'renew') return this.castSpell(caster, target, spell.gives, onDone, true); // Kofi's Renewal (28 Nov): the Verse, cast as Infuse cast it
     if (spell.kind === 'infuse') {
       // the blessing for what he reads, always a spirit's Verse that lasts (1.49): Stone, Swiftness, Fury or
@@ -11174,7 +11154,6 @@ export default class BattleScene extends Phaser.Scene {
     this.pendingTarget = null;
     this.pendingTile = null;
     this.spellTiles = null; // (Claim's spirit tiles, 10.56)
-    this.spiritTargets = []; this.pendingSpirit = null; // (a foe's spirit to strike, 28 Nov)
     this.passengers = []; // (Shadow Passage's picks, 10.53)
     this.approach = null;
     this.targetsInRange = [];
